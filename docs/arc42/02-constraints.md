@@ -1,0 +1,26 @@
+# 2. Constraints
+
+## 2.1 Technical Constraints
+
+| Constraint | Consequence |
+|------------|-------------|
+| **No root** | No screen mirroring hacks, no patching Android Auto, no system-app privileges. Only public APIs. |
+| **No Play Store** | Android Auto hides apps that weren't installed by the Play Store unless the user turns on *Developer settings → Unknown sources* in the Android Auto app. Required once per phone. |
+| **Android for Cars App Library** | The only supported way to put a third-party UI on Android Auto. UI is built from host-rendered *templates*. Arbitrary views (including `WebView`) aren't allowed in templates. |
+| **Category rules** | The *Browser* category doesn't exist. Only **navigation** apps (`androidx.car.app.category.NAVIGATION`) get a drawable `Surface`, via `AppManager.setSurfaceCallback`. We have to use that category to draw web content. |
+| **Touch input on the surface** | Delivered through `SurfaceCallback` (`onClick` from Car API level 5; `onScroll`, `onFling`, `onScale` from level 2). Scrolling is only delivered in *pan mode*. |
+| **Text input** | Only the host keyboard via `SearchTemplate`. The host may lock it while the car is moving. |
+| **Template limits** | The action strip holds at most 4 actions, and screen-stack depth is limited. Rich UI (navbar, tabs) has to be drawn on the surface ourselves. |
+| **Platform** | Kotlin, minSdk 26, targetSdk 36, Car App Library 1.7, Gradle 9 / AGP 9. |
+
+## 2.2 Organisational Constraints
+
+| Constraint | Consequence |
+|------------|-------------|
+| Single developer, hobby project | Prefer simple, well-known libraries (Room, AndroidX). No backend. |
+| Distribution through GitHub Releases | The release signing key is kept outside the repository (CI secret). Users update by hand or through an in-app update check. |
+
+## 2.3 Conventions
+
+- Architecture documentation: arc42 in `docs/arc42/`, diagrams in Mermaid.
+- Code: Kotlin official style. Package `be.capicharge`.

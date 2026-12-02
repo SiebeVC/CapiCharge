@@ -1,0 +1,88 @@
+# 9. Architecture Decisions
+
+## ADR-1: Render web content through a VirtualDisplay on the navigation surface
+
+**Status:** accepted (to be confirmed by the spike in [chapter 11](11-risks-and-technical-debt.md))
+
+**Context.** Car App Library templates can't contain a `WebView`, and there's no browser category. The only way for a
+third-party app to draw freely on Android Auto is the `Surface` given to navigation apps.
+
+**Options.**
+1. Navigation category + `Surface` + `VirtualDisplay` + `Presentation` with a `WebView`.
+2. Render the WebView off-screen to bitmaps and draw them on the surface with a `Canvas`.
+3. Use the unofficial, pre-Car-App-Library projection API (`CarActivity`) that some sideloaded apps use.
+4. Mirror the phone screen to the car (needs root or system tweaks).
+
+**Decision.** Option 1. It uses only public APIs, gives hardware-accelerated rendering with real view input handling, and
+works without root.
+
+**Consequences.** The app is declared as a navigation app, which would block Play Store approval (irrelevant: we
+sideload). Input arrives only through `SurfaceCallback`. Option 2 is the fallback if virtual displays turn out to be
+unreliable on some phones. Options 3 and 4 are rejected: 3 is undocumented and breaks with Android Auto updates, 4 breaks the
+no-root constraint.
+
+## ADR-2: Draw the navbar on the surface
+
+**Context.** Template action strips are limited to 4 actions and fixed styling. The user wants a navbar with any number of
+shortcuts.
+
+**Decision.** The navbar is an Android view inside the `Presentation`: a horizontally scrolling row with navigation buttons
+and shortcut buttons. Template action strips hold only actions that need host UI (Address → keyboard, Tabs → list,
+Add shortcut).
+
+**Consequences.** Full control over layout and number of shortcuts. The navbar has to follow car-UI rules by hand: touch
+targets of at least 76 dp, high contrast, day/night colours from `CarContext.isDarkMode`.
+
+## ADR-3: Room for tabs and shortcuts
+
+**Context.** Tabs and shortcuts must survive disconnects, app kills and reboots (F4). They're small, ordered lists that both
+the car and phone screens observe.
+
+**Options.** Room; DataStore with JSON; `SharedPreferences`.
+
+**Decision.** Room for tabs and shortcuts (ordering, partial updates, reactive `Flow` queries, migrations). DataStore
+Preferences for the few settings. Logins are kept by WebView's own cookie and storage persistence; we don't copy cookies.
+
+**Consequences.** Schema migrations are needed with each schema change. Room schemas are exported and committed.
+
+## ADR-4: Distribute as a signed APK on GitHub Releases
+
+**Context.** No Play Store (F5). Users need a trusted, repeatable download, and updates must install over the existing app
+without losing data.
+
+**Decision.** GitHub Actions builds and signs a release APK on each `v*` tag and attaches it to a GitHub Release. The app
+checks the Releases API for a newer version and links to it. No self-installing updater.
+
+**Consequences.** The signing key must be kept safe and never change. Losing it means users must uninstall (losing
+their tabs and logins) to update. Back up the keystore outside GitHub.
+
+## ADR-5: Use Android System WebView
+
+**Context.** We need a browser engine.
+
+**Options.** Android System WebView; GeckoView (Firefox engine); a custom Chromium build.
+
+**Decision.** Android System WebView. It's on every phone, updated by the system, small APK, and integrates with views on a
+`Presentation`.
+
+**Consequences.** Some sites behave differently than in Chrome. No extensions. If a WebView limitation becomes a blocker,
+GeckoView is the fallback (adds ~50 MB to the APK).
+
+## ADR-6: Two text input paths: car keyboard and phone
+
+**Context.** Typing URLs and filling in web forms is needed. The car keyboard is only reachable through `SearchTemplate`
+and may be locked while driving. The phone is always available but needs the user to pick it up.
+
+**Decision.** Support both, behind one `TextInputBroker` that knows the current target (address bar or focused web field).
+
+**Consequences.** A small injected script tracks focused fields. The phone screen must show what the text will go into.
+
+## ADR-7: Driving lock with an opt-in passenger mode
+
+**Context.** Browsing while driving is dangerous, but passengers may want to use the car screen while moving.
+
+**Decision.** Web content is locked whenever the car isn't known to be parked. A **passenger mode** setting (off by
+default, only changeable on the phone, with a confirmation) turns the lock off.
+
+**Consequences.** Needs the `CAR_SPEED` permission. Head units that don't report speed are treated as moving, so passenger
+mode is needed there to browse at all. The responsibility for passenger mode lies with the user.
