@@ -16,8 +16,9 @@
 | Session (browser) | The open tabs (URL, title, scroll position, active tab) plus logins (cookies and site storage). |
 | Session (Car App Library) | `androidx.car.app.Session`: one connection between the app and the car screen. |
 | Pinned site / shortcut | A user-defined site (label + URL) shown on Home and in the tab overview. |
-| Sideloading | Installing an app from an APK file instead of an app store. |
+| Installer package | The app Android records as having installed an app. `adb install -i com.android.vending` records the Play Store. |
+| Sideloading | Installing an app from an APK file instead of an app store. CapiCharge is sideloaded with adb. |
 | Surface | A drawing buffer provided by the host to navigation apps, shown on the car screen. |
 | Template | Host-rendered UI building block (list, pane, search, navigation) that car apps fill with data. |
-| Unknown sources | Android Auto developer setting that lets apps not installed from the Play Store show up in the car. |
+| Unknown sources | Android Auto developer setting that lets apps not installed from the Play Store show up in the car. Required for CapiCharge (ADR-4). |
 | `VirtualDisplay` | An Android display whose output goes to a given `Surface`. Here: the car surface. |

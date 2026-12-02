@@ -12,13 +12,15 @@ flowchart LR
     HU[Car head unit]
     Web[(Websites)]
     GH[(GitHub Releases)]
+    PC[PC with adb]
 
     Driver -- touch, keyboard --> HU
     Driver -- manage shortcuts, type URLs --> App
     HU <-- projection: video out, touch in --> AA
     AA <-- Car App Library --> App
     App -- HTTPS --> Web
-    Driver -- download APK --> GH
+    PC -- download APK --> GH
+    PC -- adb install as Play Store --> App
 ```
 
 | Partner | Input to CapiCharge | Output from CapiCharge |
@@ -28,6 +30,7 @@ flowchart LR
 | Android Auto | Surface, touch events | Templates, frames drawn on the surface |
 | Websites | HTML, JS, media | HTTP requests, cookies |
 | GitHub Releases | Latest version metadata, APK | Update check (optional) |
+| PC with adb | The APK, installed with the Play Store as installer | – |
 
 ## 3.2 Technical Context
 

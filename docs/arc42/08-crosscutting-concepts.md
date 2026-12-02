@@ -42,8 +42,9 @@ template-only UI don't apply here, because of ADR-1.
 | `onScale(fx, fy, factor)` | 2 | `WebView.zoomBy(factor)` |
 
 - The manifest sets `androidx.car.app.minCarApiLevel = 5` so `onClick` is always available.
-- Scroll and fling are only delivered in **pan mode**. `BrowserScreen` adds `Action.PAN` to the map action strip and keeps the
-  app in pan mode while a page is shown.
+- The Car App Library documents scroll and fling as pan-mode events. In the P0 spike (Android Auto 18.1, Car API level 8,
+  DHU) scroll events arrived **without** entering pan mode. `BrowserScreen` still adds `Action.PAN` to the map action
+  strip as a fallback for hosts that need it.
 - Coordinates arrive in surface pixels, the same as the virtual display, so only the stable-area offset has to be applied.
 - Rotary controllers and touchpads (head units without a touchscreen) aren't supported in version 1.
 

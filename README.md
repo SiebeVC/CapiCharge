@@ -29,16 +29,19 @@ Needs JDK 17 or newer. The JDK that ships with Android Studio works.
 
 ## Test on the Desktop Head Unit (DHU)
 
-1. Install the APK on a phone: `./gradlew installDebug`.
+1. Install on a phone as a Play Store app: `scripts/install-as-play.sh app` (needs USB debugging).
 2. On the phone, open Android Auto settings, tap the version number 10 times to
-   turn on developer mode, then choose **⋮ → Start head unit server**.
+   turn on developer mode. In **⋮ → Developer settings**, check **Unknown sources**
+   (needed for apps not installed by the Play Store). Then choose
+   **⋮ → Start head unit server**. Changing the phone's USB mode stops the server.
 3. Forward the port and start the DHU:
    ```
    adb forward tcp:5277 tcp:5277
    %LOCALAPPDATA%\Android\Sdk\extras\google\auto\desktop-head-unit.exe
    ```
    (Install "Android Auto Desktop Head Unit Emulator" from the SDK Manager if it's missing.)
-4. Open CapiCharge from the DHU's app launcher.
+4. Accept the authorization prompt on the phone the first time, then open CapiCharge
+   from the DHU's app launcher.
 
 Debug builds accept any host. Release builds accept only the hosts in the
 library's allowlist (see `CapiChargeCarAppService`).

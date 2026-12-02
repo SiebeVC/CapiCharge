@@ -42,6 +42,10 @@ any screen.
 - `./gradlew assembleDebug` builds; `./gradlew test` runs the unit tests.
 - Needs JDK 17+. The `java` on PATH may be too old; use Android Studio's JDK:
   `JAVA_HOME="/c/Program Files/Android/Android Studio/jbr"`.
+- **Installing on the phone:** always use `scripts/install-as-play.sh <module>` (e.g. `app`, `spike`). It installs with
+  `adb install -i com.android.vending`, so the app looks like it came from the Play Store. Never use
+  `./gradlew installDebug` or a plain `adb install`. Android Auto 18.1 still denies adb installs unless its developer
+  setting *Unknown sources* is on (ADR-4); the setting applies from the next car/DHU connection.
 - A project hook (`.claude/hooks/test-before-push.js`) runs `gradlew test` before every `git push` and blocks the push
   if any test fails. Fix the tests; don't bypass the hook.
 

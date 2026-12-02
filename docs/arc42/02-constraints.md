@@ -5,7 +5,7 @@
 | Constraint | Consequence |
 |------------|-------------|
 | **No root** | No screen mirroring hacks, no patching Android Auto, no system-app privileges. Only public APIs. |
-| **No Play Store** | Android Auto hides apps that weren't installed by the Play Store unless the user turns on *Developer settings → Unknown sources* in the Android Auto app. Required once per phone. |
+| **Not on the Play Store** | Android Auto hides apps that weren't really installed by the Play Store. Recording the Play Store as installer with `adb install -i com.android.vending` isn't enough: Android Auto 18.1 also sees that adb started the install and denies the app. So Android Auto's developer setting *Unknown sources* must be on (once per phone). Installs need a PC with adb and USB debugging on the phone. |
 | **Android for Cars App Library** | The only supported way to put a third-party UI on Android Auto. UI is built from host-rendered *templates*. Arbitrary views (including `WebView`) aren't allowed in templates. |
 | **Category rules** | The *Browser* category doesn't exist. Only **navigation** apps (`androidx.car.app.category.NAVIGATION`) get a drawable `Surface`, via `AppManager.setSurfaceCallback`. We have to use that category to draw web content. |
 | **Touch input on the surface** | Delivered through `SurfaceCallback` (`onClick` from Car API level 5; `onScroll`, `onFling`, `onScale` from level 2). Scrolling is only delivered in *pan mode*. |
@@ -18,7 +18,7 @@
 | Constraint | Consequence |
 |------------|-------------|
 | Single developer, hobby project | Prefer simple, well-known libraries (Room, AndroidX). No backend. |
-| Distribution through GitHub Releases | The release signing key is kept outside the repository (CI secret). Users update by hand or through an in-app update check. |
+| Installation through adb | Every install and update needs the phone on a PC. Release APKs are kept on GitHub Releases; the signing key is kept outside the repository (CI secret). |
 
 ## 2.3 Conventions
 

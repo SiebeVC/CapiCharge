@@ -29,7 +29,7 @@ flowchart LR
 | [P3](#p3-nav-rail-and-pinned-sites) | The design's nav rail, address pill and Home screen with your pinned sites | Pin, open, rename, reorder, unpin sites |
 | [P4](#p4-text-input) | Type URLs and fill in web forms | Car keyboard and phone "Send to car" |
 | [P5](#p5-tabs-and-sessions) | Several tabs, everything restored | Tabs and logins survive disconnects and reboots |
-| [P6](#p6-distribution) | Install and update from an APK | Signed releases on GitHub, update check, setup guide |
+| [P6](#p6-distribution) | Install and update with adb as a Play Store app | Signed releases on GitHub, update check, setup guide |
 | [P7](#p7-polish-and-v10) | Ready for daily use | Car-UI polish, performance, tests, v1.0.0 release |
 | [X](#x-extras-after-v10) | Optional extras from the design, after v1.0 | Reader view, read aloud, private tabs, voice, history, send to phone |
 
@@ -44,10 +44,10 @@ before starting P1.**
 
 | ID | Feature | Size | Depends on | Done when |
 |----|---------|------|------------|-----------|
-| P0.1 | Navigation-category app that receives the car `Surface` | S | – | `onSurfaceAvailable` is called on the DHU |
-| P0.2 | `WebView` in a `Presentation` on a `VirtualDisplay` backed by that surface | M | P0.1 | A website is visible on the DHU (risk R2) |
-| P0.3 | Tap and scroll forwarded to the `WebView` | M | P0.2 | A link can be tapped; the page scrolls in pan mode (risk R3) |
-| P0.4 | Run sideloaded in the real car | S | P0.2 | The APK appears in the car with Unknown sources on (risk R1) |
+| ✅ P0.1 | Navigation-category app that receives the car `Surface` | S | – | `onSurfaceAvailable` is called on the DHU |
+| ✅ P0.2 | `WebView` in a `Presentation` on a `VirtualDisplay` backed by that surface | M | P0.1 | A website is visible on the DHU (risk R2) |
+| ✅ P0.3 | Tap and scroll forwarded to the `WebView` | M | P0.2 | A link can be tapped; the page scrolls in pan mode (risk R3) |
+| 🚧 P0.4 | Install with `scripts/install-as-play.sh spike` and run in the real car | S | P0.2 | The app opens in the real car (with Unknown sources on, see ADR-4) and shows a web page |
 
 ## P1 Foundation
 
@@ -62,6 +62,7 @@ Pays off [TD1](arc42/11-risks-and-technical-debt.md#112-technical-debt).
 | P1.5 | CI: build and unit tests on every push (GitHub Actions) | S | P1.2 | Green check on `main` |
 | ✅ P1.6 | JUnit set up; Claude Code hook runs `gradlew test` before every `git push` and blocks it on failure | S | – | A failing test blocks the push |
 | P1.7 | Jetpack Compose + design theme: `Theme.kt` and tokens from [`docs/design/design/`](design/design/), fonts (Space Grotesk, Inter, Newsreader), dark (default) and light, capybara logo as app icon ([ADR-8](arc42/09-architecture-decisions.md#adr-8-jetpack-compose-and-the-capicharge-design-for-the-car-screen-ui)) | M | P1.2 | A Compose preview matches the design's colours and type |
+| ✅ P1.8 | `scripts/install-as-play.sh`: build and install a module with adb, installer = Play Store | S | – | Installed app shows `installer=com.android.vending` |
 
 ## P2 Browsing core
 
@@ -123,7 +124,7 @@ and [§8.3](arc42/08-crosscutting-concepts.md#84-persistence).
 
 ## P6 Distribution
 
-See [ADR-4](arc42/09-architecture-decisions.md#adr-4-distribute-as-a-signed-apk-on-github-releases) and
+See [ADR-4](arc42/09-architecture-decisions.md#adr-4-install-with-adb-as-if-from-the-play-store) and
 [chapter 7](arc42/07-deployment-view.md).
 
 | ID | Feature | Size | Depends on | Done when |
@@ -132,8 +133,8 @@ See [ADR-4](arc42/09-architecture-decisions.md#adr-4-distribute-as-a-signed-apk-
 | P6.2 | Release signing config read from `keystore.properties` or CI secrets | S | P6.1 | `./gradlew assembleRelease` gives a signed APK |
 | P6.3 | GitHub Actions release workflow on `v*` tags: build, sign, upload APK + SHA-256 | M | P6.2, P1.5 | Tagging `v0.1.0` creates a Release with the APK |
 | P6.4 | Release host validator (Google hosts only) | S | P1.1 | Release build still runs in the car |
-| P6.5 | Update check against the GitHub Releases API, at most once a day | M | P6.3 | Older install shows the download link |
-| P6.6 | Setup guide on the phone screen: install, developer mode, Unknown sources | S | P1.2 | Scenario QS-1 with a fresh phone |
+| P6.5 | Update check against the GitHub Releases API, at most once a day | M | P6.3 | Older install says a new version is available to install with adb |
+| P6.6 | Setup guide on the phone screen and in the README: USB debugging, install with adb as Play Store, Android Auto Unknown sources | S | P1.2 | Scenario QS-1 with a fresh phone |
 | P6.7 | Room migration test so updates keep data | S | P5 | Scenario QS-2 |
 
 ## P7 Polish and v1.0

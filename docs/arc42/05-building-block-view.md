@@ -25,8 +25,8 @@ flowchart TB
 | `car` | `CarAppService`, `Session`, the template screens (`NavigationTemplate`, `SearchTemplate`, `ListTemplate`), surface lifecycle, input translation | `browser`, `session`, Car App Library |
 | `browser` | Owns the `VirtualDisplay` + `Presentation`, the `WebView`s (one per tab), the Compose screens (Home, Browsing, Tab overview), navigation commands (load, back, forward, reload) and the `TextInputBroker` | `session`, Android WebView |
 | `session` | Repositories for tabs and shortcuts (Room) and settings (DataStore). Exposes `Flow`s | Room, DataStore |
-| `phone` | Launcher activity: manage shortcuts, "Send to car" for URLs and text, settings, setup guide for Unknown sources | `session`, `browser` (`TextInputBroker`), `update` |
-| `update` | Compares the installed version with the latest GitHub Release and opens the APK download | HTTPS |
+| `phone` | Launcher activity: manage shortcuts, "Send to car" for URLs and text, settings, setup guide (USB debugging, adb install) | `session`, `browser` (`TextInputBroker`), `update` |
+| `update` | Compares the installed version with the latest GitHub Release and tells the user to reinstall with adb | HTTPS |
 
 Rule: **only `car` imports `androidx.car.app`**. `browser` receives a plain `Surface` plus size and density, and input as
 `BrowserInput` events, so it can be tested on a phone screen too.

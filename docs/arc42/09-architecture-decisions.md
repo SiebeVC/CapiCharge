@@ -17,7 +17,7 @@ third-party app to draw freely on Android Auto is the `Surface` given to navigat
 works without root.
 
 **Consequences.** The app is declared as a navigation app, which would block Play Store approval (irrelevant: we
-sideload). Input arrives only through `SurfaceCallback`. Option 2 is the fallback if virtual displays turn out to be
+don't publish there). Input arrives only through `SurfaceCallback`. Option 2 is the fallback if virtual displays turn out to be
 unreliable on some phones. Options 3 and 4 are rejected: 3 is undocumented and breaks with Android Auto updates, 4 breaks the
 no-root constraint.
 
@@ -45,16 +45,28 @@ Preferences for the few settings. Logins are kept by WebView's own cookie and st
 
 **Consequences.** Schema migrations are needed with each schema change. Room schemas are exported and committed.
 
-## ADR-4: Distribute as a signed APK on GitHub Releases
+## ADR-4: Install with adb as if from the Play Store
 
-**Context.** No Play Store (F5). Users need a trusted, repeatable download, and updates must install over the existing app
-without losing data.
+**Context.** No Play Store listing (F5). Android Auto only shows apps installed by the Play Store, unless the user turns
+on *Unknown sources* in Android Auto's developer settings. Updates must install over the existing app without losing
+data.
 
-**Decision.** GitHub Actions builds and signs a release APK on each `v*` tag and attaches it to a GitHub Release. The app
-checks the Releases API for a newer version and links to it. No self-installing updater.
+**Options.**
+1. Download the APK on the phone and turn on *Unknown sources* in Android Auto.
+2. Install from a PC with `adb install -i com.android.vending`, which records the Play Store as installer.
 
-**Consequences.** The signing key must be kept safe and never change. Losing it means users must uninstall (losing
-their tabs and logins) to update. Back up the keystore outside GitHub.
+**Decision.** Install and update only through adb (`scripts/install-as-play.sh` for development builds), recording the
+Play Store as installer. GitHub Actions still builds and signs a release APK on each `v*` tag and keeps it on a GitHub
+Release. The app checks the Releases API and tells the user when a newer version is available to install.
+
+**Finding (P0 spike, 2026-12-02).** Option 2 alone doesn't work with Android Auto 18.1. Android also records the
+*initiating* installer (`initiatingPackageName=com.android.shell`), which adb can't change, and Android Auto's validator
+logs `Package DENIED; failed all other checks`. With *Unknown sources* on, the app is accepted. The setting is applied
+on the next connection to a head unit, not immediately.
+
+**Consequences.** *Unknown sources* must be turned on once per phone, in addition to the adb install. Every install and
+update needs a PC with adb and USB debugging on. The signing key must be kept safe and never change. Losing it means
+uninstalling (losing tabs and logins) to update. Back up the keystore outside GitHub.
 
 ## ADR-5: Use Android System WebView
 

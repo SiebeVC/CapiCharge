@@ -9,15 +9,18 @@ flowchart LR
         CI[GitHub Actions<br/>build + sign]
         Rel[GitHub Release<br/>capicharge-x.y.z.apk]
     end
-    subgraph Phone["Android phone (unrooted)"]
-        APK[CapiCharge APK]
+    PC[PC with adb<br/>scripts/install-as-play.sh]
+    subgraph Phone["Android phone (unrooted, USB debugging on)"]
+        APK[CapiCharge<br/>installer = com.android.vending]
         AA[Android Auto app<br/>developer mode + Unknown sources]
         WV[Android System WebView]
     end
     HU[Car head unit]
 
     Repo -- tag vX.Y.Z --> CI --> Rel
-    Rel -- download over HTTPS --> APK
+    Rel -- download --> PC
+    Repo -- local build --> PC
+    PC -- adb install -i com.android.vending --> APK
     APK --- WV
     APK <--> AA <--> HU
 ```
@@ -26,30 +29,38 @@ flowchart LR
 |------|--------------------------|
 | GitHub Actions | Workflow on tag `v*`: `./gradlew assembleRelease`, signs with the keystore from repository secrets, uploads the APK to the Release. |
 | GitHub Release | `capicharge-<version>.apk` plus its SHA-256 checksum. |
-| Phone | CapiCharge installed from the APK. Android System WebView kept up to date by system updates. |
-| Android Auto app | Developer mode turned on, **Unknown sources** checked. |
+| PC | Android SDK platform-tools (adb). Installs with `scripts/install-as-play.sh` (debug builds) or `adb install -r -i com.android.vending capicharge-<version>.apk` (releases). |
+| Phone | USB debugging on. CapiCharge installed with the Play Store recorded as installer. Android System WebView kept up to date by system updates. |
+| Android Auto app | Developer mode on and **Unknown sources** checked. Required: Android Auto 18.1 denies adb-installed apps even when the Play Store is recorded as installer (tested 2026-12-02). |
 | Head unit | No configuration. Any Android Auto head unit with a touchscreen, wired or wireless. |
 
 ## 7.2 One-time Phone Setup (no root)
 
-1. **Allow installing the APK.** Open the downloaded APK. Android asks to allow "Install unknown apps" for the browser or
-   file manager. Allow it, then install.
-2. **Turn on Android Auto developer mode.** Open the Android Auto settings (*Settings → Connected devices → Android Auto*
-   on most phones), scroll to *Version* and tap it **10 times**. Confirm the prompt.
-3. **Allow sideloaded car apps.** In Android Auto settings, *⋮ → Developer settings →* check **Unknown sources**.
-4. Connect to the car. CapiCharge appears in the Android Auto launcher. If it doesn't, disconnect and reconnect once.
+1. **Turn on USB debugging.** Phone *Settings → About phone*, tap *Build number* 7 times, then *Settings → System →
+   Developer options → USB debugging*.
+2. **Connect the phone to the PC** and accept the "Allow USB debugging?" prompt.
+3. **Install:** `scripts/install-as-play.sh app` (or the `adb install -r -i com.android.vending …` command for a release
+   APK). The script prints the recorded installer; it must say `installer=com.android.vending`.
+4. **Allow non-Play apps in Android Auto.** In the Android Auto settings, tap *Version* 10 times to turn on developer
+   mode, then *⋮ → Developer settings →* check **Unknown sources**.
+5. Connect to the car. The setting only takes effect on a new connection, so CapiCharge appears in the Android Auto
+   launcher from the next time the phone connects (also in *Customize launcher* after that).
 
 The phone companion screen shows these steps.
 
 ## 7.3 Updates
 
-- Install a newer APK over the old one. It must be signed with **the same key**. Otherwise Android refuses the update, and
-  uninstalling first would wipe the stored tabs and logins.
+- Install the newer APK over the old one with the same adb command (`-r` keeps the app data). It must be signed with
+  **the same key**. Otherwise Android refuses the update, and uninstalling first would wipe the stored tabs and logins.
 - `update` checks `GET https://api.github.com/repos/SiebeVC/CapiCharge/releases/latest` at most once a day while the phone
-  screen is open, and shows the download link. Nothing is installed silently.
+  screen is open, and tells the user a new version is available to install with adb. Nothing is installed by the app.
 - `versionCode` increases with every release. Room migrations keep the stored tabs and shortcuts across updates.
 
 ## 7.4 Development
 
-- Debug builds accept any host, so the Desktop Head Unit works. See the root `README.md` for the DHU setup.
+- Always install with `scripts/install-as-play.sh <module>`, never with `./gradlew installDebug`. Unknown sources is
+  needed either way, but recording the Play Store keeps the option open should Android Auto relax its check.
+- Debug builds accept any host, so the Desktop Head Unit works. The DHU needs Android Auto developer mode and the head
+  unit server (*⋮ → Start head unit server*); the first connection asks for authorization on the phone. Switching the
+  phone's USB mode stops the head unit server. See the root `README.md`.
 - The release keystore is never committed. `keystore.properties` is git-ignored.
