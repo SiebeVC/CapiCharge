@@ -59,7 +59,7 @@ Pays off [TD1](arc42/11-risks-and-technical-debt.md#112-technical-debt).
 | ✅ P1.2 | Package layout `car`, `browser`, `session`, `phone`, `ui.theme` and the `AppGraph` dependency container (`update` is added with P6.5) ([§5.1](arc42/05-building-block-view.md#51-level-1-whitebox-capicharge)) | S | P1.1 | Builds; only `car` imports `androidx.car.app` |
 | ✅ P1.3 | Room database (`TabEntity`, `ShortcutEntity`) with exported schemas | S | P1.2 | Schema JSON is committed |
 | ✅ P1.4 | `SettingsRepository` on DataStore (search engine, home page) | S | P1.2 | Settings survive an app restart |
-| 🚧 P1.5 | CI: build and unit tests on every push (GitHub Actions) | S | P1.2 | Green check on `main` |
+| ✅ P1.5 | CI: build and unit tests on every push (GitHub Actions) | S | P1.2 | Green check on `main` |
 | ✅ P1.6 | JUnit set up; Claude Code hook runs `gradlew test` before every `git push` and blocks it on failure | S | – | A failing test blocks the push |
 | ✅ P1.7 | Jetpack Compose + design theme: `Theme.kt` and tokens from [`docs/design/design/`](design/design/), fonts (Space Grotesk, Inter, Newsreader), dark (default) and light, capybara logo as app icon ([ADR-8](arc42/09-architecture-decisions.md#adr-8-jetpack-compose-and-the-capicharge-design-for-the-car-screen-ui)) | M | P1.2 | A Compose preview matches the design's colours and type |
 | ✅ P1.8 | `scripts/install-as-play.sh`: build and install a module with adb, installer = Play Store | S | – | Installed app shows `installer=com.android.vending` |
@@ -68,14 +68,14 @@ Pays off [TD1](arc42/11-risks-and-technical-debt.md#112-technical-debt).
 
 | ID | Feature | Size | Depends on | Done when |
 |----|---------|------|------------|-----------|
-| P2.1 | `BrowserHost`: create, resize and release the `VirtualDisplay` and `Presentation` with the surface lifecycle; the `Presentation` hosts a `ComposeView` ([§8.1](arc42/08-crosscutting-concepts.md#81-rendering-pipeline)) | M | P1 | Connect/disconnect 10 times without a crash or leak |
-| P2.2 | `BrowserScreen` with `NavigationTemplate`, action strip and pan button | S | P2.1 | Template shows on the DHU with the page behind it |
-| P2.3 | `SurfaceBridge` + `InputDispatcher`: click, scroll, fling, zoom ([§8.2](arc42/08-crosscutting-concepts.md#83-input-handling)) | M | P2.1 | Links can be tapped, pages scrolled and zoomed |
-| P2.4 | Respect the stable area (no content under the action strips) | S | P2.2 | Nothing is hidden behind host buttons |
-| P2.5 | Back, forward, reload, home page | S | P2.3 | Buttons work; disabled when there's nothing to go back to |
-| P2.6 | Error page with Retry; recover from a WebView renderer crash ([§8.5](arc42/08-crosscutting-concepts.md#86-error-handling)) | S | P2.1 | Offline and `chrome://crash` both recover |
-| P2.7 | WebView security settings: no file/content access, no JS interface; `https://` added to bare addresses; "Not secure" mark ([§8.6](arc42/08-crosscutting-concepts.md#87-security-and-privacy)) | S | P2.1 | Checked in a unit test of the WebView configuration |
-| P2.8 | "Developer settings required" message when no surface is given | S | P2.2 | Shown when the host doesn't grant a surface |
+| ✅ P2.1 | `BrowserHost`: create, resize and release the `VirtualDisplay` and `Presentation` with the surface lifecycle; the `Presentation` hosts a `ComposeView` ([§8.1](arc42/08-crosscutting-concepts.md#81-rendering-pipeline)) | M | P1 | Connect/disconnect 10 times without a crash or leak |
+| ✅ P2.2 | `BrowserScreen` with `NavigationTemplate`, a one-button action strip (Reload; the template requires one) and pan button | S | P2.1 | Template shows on the DHU with the page behind it |
+| ✅ P2.3 | `SurfaceBridge`: click, scroll, fling, pinch zoom; Android Auto's double-tap zoom (scale 2.0) is ignored ([§8.2](arc42/08-crosscutting-concepts.md#83-input-handling)) | M | P2.1 | Links can be tapped, pages scrolled and zoomed |
+| ✅ P2.4 | Use the full surface height: our own nav rail replaces the host's action strip, so only the single host button overlaps the page's top-right corner; the host's edge margin is kept | S | P2.2 | Only one host button overlaps the page |
+| ✅ P2.5 | Back, Forward and Home in a left nav rail drawn as in the design (72 dp buttons); Reload in the host action strip; Home opens the home page setting or Google | S | P2.3 | Buttons work; disabled when there's nothing to go back to |
+| ✅ P2.6 | Error page with Retry; recover from a WebView renderer crash by reloading once, showing the error page if it crashes again within 10 s ([§8.5](arc42/08-crosscutting-concepts.md#86-error-handling)) | S | P2.1 | An unreachable address and `chrome://crash` both recover (tested via the debug-only `DebugLoadReceiver`) |
+| ✅ P2.7 | WebView security settings: no file/content access, no JS interface; `https://` added to bare addresses; "Not secure" mark ([§8.6](arc42/08-crosscutting-concepts.md#87-security-and-privacy)) | S | P2.1 | Checked in a unit test of the WebView configuration |
+| 🚧 P2.8 | "Developer settings required" message when no surface is given | S | P2.2 | Shown when the host doesn't grant a surface |
 
 ## P3 Nav rail and pinned sites
 
@@ -84,7 +84,7 @@ user's shortcuts. See [ADR-2](arc42/09-architecture-decisions.md#adr-2-draw-the-
 
 | ID | Feature | Size | Depends on | Done when |
 |----|---------|------|------------|-----------|
-| P3.1 | Left nav rail (Back, Forward, Reload, Home, Tabs) and address pill with lock icon and pin toggle | M | P2.5, P1.7 | Matches the *Browsing* screen; touch targets at least 64 dp (QS-5) |
+| P3.1 | Complete the nav rail from P2.5 (Tabs; Reload stays the host's one action) and add the address pill with lock icon and pin toggle | M | P2.5, P1.7 | Matches the *Browsing* screen; touch targets at least 64 dp (QS-5) |
 | P3.2 | `ShortcutRepository` with `Flow`; pinned sites re-render on change | S | P1.3 | Adding a row in the database shows a new pin |
 | P3.3 | Pin toggle in the address pill: pin or unpin the current page | S | P3.1, P3.2 | One tap in the car pins the page |
 | P3.4 | Site icons: favicon (cached in `filesDir/favicons/`), falling back to a letter monogram on a pastel tile | S | P3.2 | Matches the design's site tiles |

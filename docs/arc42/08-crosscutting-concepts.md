@@ -15,8 +15,10 @@ flowchart LR
 ```
 
 - The virtual display uses the surface's size and density, so pages lay out for the car screen, not the phone.
-- `onStableAreaChanged` gives the area not covered by template chrome (action strips). The nav rail and page are padded to
-  stay inside it.
+- `onStableAreaChanged` gives the area not covered by template chrome. On the DHU the action strip reserves a full-width
+  band of 88 of 400 px, too much for a browser. So Back, Forward and Home are in our own nav rail on the surface, the
+  action strip keeps only the one action the template requires (Reload), and the page starts at the top: that button
+  overlaps the page's top-right corner. Only the host's edge margin (the stable area's left inset) is applied.
 - `onSurfaceDestroyed` releases the virtual display. Tabs aren't lost: they're restored from `session`.
 - A private virtual display that shows only our own content needs no special permission.
 - The manifest declares the navigation category and the `androidx.car.app.NAVIGATION_TEMPLATES` and
@@ -39,7 +41,7 @@ template-only UI don't apply here, because of ADR-1.
 | `onClick(x, y)` | 5 | `ACTION_DOWN` + `ACTION_UP` at (x, y) |
 | `onScroll(dx, dy)` | 2, pan mode only | `WebView.scrollBy(dx, dy)` |
 | `onFling(vx, vy)` | 2, pan mode only | `WebView.flingScroll(-vx, -vy)` |
-| `onScale(fx, fy, factor)` | 2 | `WebView.zoomBy(factor)` |
+| `onScale(fx, fy, factor)` | 2 | `WebView.zoomBy(factor)`; a factor of exactly 2.0 is Android Auto's double-tap zoom and is ignored |
 
 - The manifest sets `androidx.car.app.minCarApiLevel = 5` so `onClick` is always available.
 - The Car App Library documents scroll and fling as pan-mode events. In the P0 spike (Android Auto 18.1, Car API level 8,

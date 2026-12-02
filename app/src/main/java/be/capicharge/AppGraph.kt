@@ -2,6 +2,7 @@ package be.capicharge
 
 import android.content.Context
 import androidx.datastore.preferences.preferencesDataStore
+import be.capicharge.browser.BrowserTab
 import be.capicharge.session.BrowserDatabase
 import be.capicharge.session.SettingsRepository
 
@@ -16,4 +17,7 @@ class AppGraph(context: Context) {
 
     val database: BrowserDatabase by lazy { BrowserDatabase.create(appContext) }
     val settings: SettingsRepository by lazy { SettingsRepository(appContext.settingsDataStore) }
+
+    /** The tab shown in the car, if connected. Replaced by `TabRepository` in P5.1. */
+    var activeTab: BrowserTab? = null
 }
