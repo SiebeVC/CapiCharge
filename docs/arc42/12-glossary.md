@@ -8,12 +8,10 @@
 | Car API level | Version of the Car App Library features a host supports. CapiCharge needs level 5 or higher. |
 | `CarAppService` | The service Android Auto binds to in order to start a car app. |
 | DHU | Desktop Head Unit: Google's Android Auto emulator for a PC, used for development. |
-| Driving lock | The overlay that covers web content while the car isn't known to be parked. |
 | Head unit | The car's infotainment screen. |
 | Host | The Android Auto app on the phone, which renders templates and forwards input to car apps. |
 | Navbar | CapiCharge's own toolbar on the car screen: navigation buttons plus user shortcuts. |
 | Pan mode | Template state in which the host forwards scroll and fling gestures to the app's surface. |
-| Passenger mode | Setting that turns the driving lock off. Off by default; changed only on the phone. |
 | `Presentation` | An Android dialog that shows its content on a secondary display (here: the virtual display). |
 | Session (browser) | The open tabs (URL, title, scroll position, active tab) plus logins (cookies and site storage). |
 | Session (Car App Library) | `androidx.car.app.Session`: one connection between the app and the car screen. |

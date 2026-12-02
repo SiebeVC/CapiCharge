@@ -77,12 +77,14 @@ and may be locked while driving. The phone is always available but needs the use
 
 **Consequences.** A small injected script tracks focused fields. The phone screen must show what the text will go into.
 
-## ADR-7: Driving lock with an opt-in passenger mode
+## ADR-7: No driving lock
 
-**Context.** Browsing while driving is dangerous, but passengers may want to use the car screen while moving.
+**Context.** Many car apps block content while the car is moving. An earlier draft of this documentation had such a lock with
+an opt-in passenger mode.
 
-**Decision.** Web content is locked whenever the car isn't known to be parked. A **passenger mode** setting (off by
-default, only changeable on the phone, with a confirmation) turns the lock off.
+**Decision.** CapiCharge has no driving lock. Browsing works the same whether the car is parked or moving. The app doesn't
+monitor speed.
 
-**Consequences.** Needs the `CAR_SPEED` permission. Head units that don't report speed are treated as moving, so passenger
-mode is needed there to browse at all. The responsibility for passenger mode lies with the user.
+**Consequences.** No `CAR_SPEED` permission, no speed monitoring, no passenger-mode setting, less code. Responsibility for
+using the browser safely lies with the user. Android Auto may still restrict some host UI (such as the keyboard) while
+driving. CapiCharge can't change that.

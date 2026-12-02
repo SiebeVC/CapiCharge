@@ -1,5 +1,7 @@
 # Documentation
 
+- **[Feature planning](planning.md)**: all features in phases, from the first spike to v1.0.
+
 Architecture documentation for CapiCharge follows the [arc42](https://arc42.org) template.
 
 | # | Chapter |

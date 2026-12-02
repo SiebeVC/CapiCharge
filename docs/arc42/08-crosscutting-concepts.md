@@ -10,7 +10,7 @@ flowchart LR
     SC["SurfaceCallback.onSurfaceAvailable<br/>(Surface, width, height, dpi)"]
     VD["DisplayManager.createVirtualDisplay<br/>(OWN_CONTENT_ONLY)"]
     P["Presentation on the virtual display"]
-    V["NavbarView + WebView + lock overlay"]
+    V["NavbarView + WebView"]
     SC --> VD --> P --> V
 ```
 
@@ -46,7 +46,7 @@ Two input paths, one broker (`TextInputBroker`):
 | Path | Used for | Limits |
 |------|----------|--------|
 | Car keyboard (`SearchTemplate`) | Address bar, focused web text fields | The host may lock the keyboard while driving. Plain text only. |
-| Phone companion "Send to car" | Same targets | Needs the phone in hand, so effectively for passengers or while parked. |
+| Phone companion "Send to car" | Same targets | Needs the phone in hand. |
 
 - An injected script (`focusin` / `focusout` listeners) tells the broker when a web text field gets focus.
 - Text is written into the field with `evaluateJavascript`, followed by `input` and `change` events, so web frameworks notice.
@@ -60,7 +60,7 @@ Two input paths, one broker (`TextInputBroker`):
 |------|-------|--------------|
 | Tabs (id, URL, title, position, active, scroll Y) | Room `TabEntity` | `onPageFinished`, tab switch, `onSurfaceDestroyed`, `Session` `ON_STOP` |
 | Shortcuts (id, label, URL, position, favicon path) | Room `ShortcutEntity` | Every edit |
-| Settings (passenger mode, search engine, home page) | DataStore Preferences | Every change |
+| Settings (search engine, home page) | DataStore Preferences | Every change |
 | Cookies (logins) | WebView `CookieManager` | WebView's own storage. `flush()` on `ON_STOP` and after each page load |
 | localStorage, IndexedDB, cache | WebView profile in the app data dir | Managed by WebView |
 | Favicons | `filesDir/favicons/` | When a shortcut is added |
@@ -70,15 +70,13 @@ Two input paths, one broker (`TextInputBroker`):
 - Android backup includes shortcuts and settings but excludes tabs and the WebView profile, so logins stay on the device.
 - A "Clear browsing data" action on the phone screen wipes tabs, cookies and site storage.
 
-## 8.4 Driving Safety
+## 8.4 Driving Behaviour
 
-- `DrivingStateMonitor` uses `CarHardwareManager.carInfo` speed (requires the `com.google.android.gms.permission.CAR_SPEED`
-  permission). Speed above 0 means `Moving`. If the head unit doesn't report speed, the state is `Unknown`.
-- `ContentLock`: `locked = (state != Parked) && !passengerMode`.
-- While locked: web content covered, media paused, page taps and navbar shortcuts ignored. Template actions (Tabs, Address)
-  stay available, but the host may restrict them on its own.
-- **Passenger mode** is a setting on the phone screen only (not on the car screen), off by default. Turning it on shows a
-  confirmation that it's meant for passengers. It stays on until turned off.
+- CapiCharge has **no driving lock**: pages, media and the navbar behave the same whether the car is parked or moving
+  ([ADR-7](09-architecture-decisions.md#adr-7-no-driving-lock)).
+- CapiCharge doesn't read the car's speed and doesn't request the `CAR_SPEED` permission.
+- Android Auto's own restrictions still apply and can't be turned off by the app. For example, the host may lock the
+  `SearchTemplate` keyboard while driving or limit list lengths. The phone "Send to car" path covers the keyboard case.
 
 ## 8.5 Error Handling
 

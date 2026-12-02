@@ -24,8 +24,8 @@ flowchart LR
 | Partner | Input to CapiCharge | Output from CapiCharge |
 |---------|---------------------|------------------------|
 | Driver (car screen) | Taps, scrolls, URL text from the host keyboard | Rendered web pages, navbar |
-| Driver (phone) | Shortcut edits, URLs and text to send to the car, passenger-mode setting | Shortcut list, settings |
-| Android Auto | Surface, touch events, car speed / parked state | Templates, frames drawn on the surface |
+| Driver (phone) | Shortcut edits, URLs and text to send to the car, settings | Shortcut list, settings |
+| Android Auto | Surface, touch events | Templates, frames drawn on the surface |
 | Websites | HTML, JS, media | HTTP requests, cookies |
 | GitHub Releases | Latest version metadata, APK | Update check (optional) |
 

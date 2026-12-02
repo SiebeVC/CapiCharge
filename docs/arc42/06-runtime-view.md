@@ -75,15 +75,7 @@ sequenceDiagram
 
 The phone screen shows the current target ("Address bar" or "Field on example.com") so the user knows where the text will go.
 
-## 6.6 Driving lock
-
-1. `DrivingStateMonitor` emits `Moving` (or `Unknown`).
-2. `ContentLock` checks `passengerMode`. If it's off, `locked` becomes `true`.
-3. `BrowserPresentation` shows the "Locked while driving" overlay over the `WebView` and pauses media (`WebView.onPause()`).
-   Taps on the page and navbar shortcuts are ignored.
-4. When the car is `Parked` again, or passenger mode is turned on, the overlay goes away and `WebView.onResume()` is called.
-
-## 6.7 Disconnecting
+## 6.6 Disconnecting
 
 1. Android Auto calls `onSurfaceDestroyed`. `BrowserHost` saves the current URL and scroll position, releases the `VirtualDisplay`
    and dismisses the `Presentation`.
