@@ -6,7 +6,7 @@
 |----|------|-------------|--------|------------|
 | R1 | Google removes or restricts **Unknown sources** in Android Auto developer settings. | Low–medium | Critical: the app stops appearing in the car. | Follow Android Auto release notes. No workaround without Play Store or root; accept this risk. |
 | R2 | A `WebView` on a `VirtualDisplay` backed by the car surface renders badly or not at all on some phones. | Medium | High | **Spike first** (see 11.3). Fallback: off-screen rendering to bitmaps drawn on the surface ([ADR-1](09-architecture-decisions.md#adr-1-render-web-content-through-a-virtualdisplay-on-the-navigation-surface), option 2). |
-| R3 | Scroll/fling events only arrive in pan mode, and the host leaves pan mode on its own. | Medium | Medium: pages can't be scrolled. | Spike. Fallback: scroll buttons in the navbar. |
+| R3 | Scroll/fling events only arrive in pan mode, and the host leaves pan mode on its own. | Medium | Medium: pages can't be scrolled. | Spike. Fallback: scroll buttons in the nav rail. |
 | R4 | The host locks the keyboard while driving. | High | Low | Phone "Send to car" path ([ADR-6](09-architecture-decisions.md#adr-6-two-text-input-paths-car-keyboard-and-phone)). |
 | R5 | Losing the release signing key. | Low | High: updates impossible without uninstalling (data loss). | Keep an offline backup of the keystore and its passwords. |
 | R6 | Heavy pages (video, ads) drain the battery and heat up the phone in the car. | Medium | Medium | At most 3 live `WebView`s; pause inactive ones. |

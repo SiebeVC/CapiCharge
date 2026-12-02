@@ -9,7 +9,7 @@ unrooted phone.
 | ID | Requirement |
 |----|-------------|
 | F1 | Browse websites on the Android Auto head unit: load a URL, follow links, scroll, go back and forward, reload. |
-| F2 | A **navbar** on the car screen with user-defined **shortcuts** (label + URL). One tap opens the site. |
+| F2 | A **nav rail** and **pinned sites** (user-defined shortcuts: label + URL) on the car screen, laid out as in the [design](../design/design/README.md). One tap opens the site. |
 | F3 | Shortcuts can be added (including "add the current page"), renamed, reordered and removed. |
 | F4 | **Sessions are stored**: open tabs, the active tab, the last URL per tab, cookies and site storage survive disconnecting the car, closing the app and rebooting the phone. |
 | F5 | Distributed as a signed **APK** (GitHub Releases). No Play Store. |
@@ -22,7 +22,7 @@ unrooted phone.
 |----------|--------------|------------|
 | 1 | **Installability without root or Play Store** | A hard user requirement (F5, F6). Every design choice has to stay inside what stock Android Auto allows for sideloaded apps. |
 | 2 | **Session durability** | Users expect to pick up where they left off (F4). Android Auto disconnects often (unplugging, short trips). |
-| 3 | **Usability on a car display** | Large touch targets, a readable navbar and little typing. |
+| 3 | **Usability on a car display** | Large touch targets (at least 64 dp), the look of the [design](../design/design/README.md), and little typing. |
 | 4 | **Maintainability** | Android Auto's rules for sideloaded apps change between releases. Keep the Android Auto-specific parts small and isolated. |
 
 ## 1.3 Stakeholders

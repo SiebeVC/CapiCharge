@@ -10,12 +10,12 @@
 | DHU | Desktop Head Unit: Google's Android Auto emulator for a PC, used for development. |
 | Head unit | The car's infotainment screen. |
 | Host | The Android Auto app on the phone, which renders templates and forwards input to car apps. |
-| Navbar | CapiCharge's own toolbar on the car screen: navigation buttons plus user shortcuts. |
+| Nav rail | The design's left rail on the car screen: Back, Forward, Reload, Home, Tabs. |
 | Pan mode | Template state in which the host forwards scroll and fling gestures to the app's surface. |
 | `Presentation` | An Android dialog that shows its content on a secondary display (here: the virtual display). |
 | Session (browser) | The open tabs (URL, title, scroll position, active tab) plus logins (cookies and site storage). |
 | Session (Car App Library) | `androidx.car.app.Session`: one connection between the app and the car screen. |
-| Shortcut | A user-defined navbar button with a label and a URL. |
+| Pinned site / shortcut | A user-defined site (label + URL) shown on Home and in the tab overview. |
 | Sideloading | Installing an app from an APK file instead of an app store. |
 | Surface | A drawing buffer provided by the host to navigation apps, shown on the car screen. |
 | Template | Host-rendered UI building block (list, pane, search, navigation) that car apps fill with data. |

@@ -21,14 +21,14 @@ sequenceDiagram
     Note over H: Cookies and site storage come from the WebView profile,<br/>so the user is still logged in.
 ```
 
-## 6.2 Tapping a navbar shortcut
+## 6.2 Tapping a pinned site
 
 ```mermaid
 sequenceDiagram
     participant AA as Android Auto
     participant B as SurfaceBridge
     participant D as InputDispatcher
-    participant N as NavbarView
+    participant N as HomeScreen
     participant T as TabController
     participant R as TabRepository
 
@@ -40,11 +40,11 @@ sequenceDiagram
     T->>R: update(tabId, url, title) when the page finishes loading
 ```
 
-## 6.3 Adding the current page as a shortcut
+## 6.3 Pinning the current page
 
-1. The driver taps **Add shortcut** in the template action strip.
-2. `BrowserScreen` reads the active tab's URL and title and calls `ShortcutRepository.add()`.
-3. The `shortcuts` flow emits. `NavbarView` re-renders with the new button.
+1. The driver taps the **pin toggle** in the address pill.
+2. `NavRail` reads the active tab's URL and title and calls `ShortcutRepository.add()`.
+3. The `shortcuts` flow emits. The Home grid and the tab overview's pinned chips re-render with the new site.
 4. Renaming, reordering and deleting are done in the phone companion screen.
 
 ## 6.4 Entering text with the car keyboard

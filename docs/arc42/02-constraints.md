@@ -10,7 +10,7 @@
 | **Category rules** | The *Browser* category doesn't exist. Only **navigation** apps (`androidx.car.app.category.NAVIGATION`) get a drawable `Surface`, via `AppManager.setSurfaceCallback`. We have to use that category to draw web content. |
 | **Touch input on the surface** | Delivered through `SurfaceCallback` (`onClick` from Car API level 5; `onScroll`, `onFling`, `onScale` from level 2). Scrolling is only delivered in *pan mode*. |
 | **Text input** | Only the host keyboard via `SearchTemplate`. The host may lock it while the car is moving. |
-| **Template limits** | The action strip holds at most 4 actions, and screen-stack depth is limited. Rich UI (navbar, tabs) has to be drawn on the surface ourselves. |
+| **Template limits** | The action strip holds at most 4 actions, and screen-stack depth is limited. Rich UI (nav rail, pinned sites, tabs) has to be drawn on the surface ourselves. |
 | **Platform** | Kotlin, minSdk 26, targetSdk 36, Car App Library 1.7, Gradle 9 / AGP 9. |
 
 ## 2.2 Organisational Constraints

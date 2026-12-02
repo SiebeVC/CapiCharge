@@ -1,6 +1,6 @@
 # Feature Planning
 
-Every feature from the [arc42 documentation](arc42/), ordered into phases. Each phase ends in something you can run in the
+Every feature from the [arc42 documentation](arc42/) and the [design](design/design/README.md), ordered into phases. Each phase ends in something you can run in the
 car (or on the Desktop Head Unit). There are no dates: a phase starts when the one before it is done.
 
 **Sizes:** S = an evening, M = a few evenings, L = a week or more of evenings.
@@ -12,12 +12,13 @@ car (or on the Desktop Head Unit). There are no dates: a phase starts when the o
 ```mermaid
 flowchart LR
     P0[P0 Spike] --> P1[P1 Foundation] --> P2[P2 Browsing core]
-    P2 --> P3[P3 Navbar and shortcuts]
+    P2 --> P3[P3 Nav rail and pinned sites]
     P2 --> P4[P4 Text input]
     P3 --> P5[P5 Tabs and sessions]
     P4 --> P5
     P5 --> P6[P6 Distribution]
     P6 --> P7[P7 Polish and v1.0]
+    P7 -.-> X[X Extras]
 ```
 
 | Phase | Goal | Result |
@@ -25,11 +26,12 @@ flowchart LR
 | [P0](#p0-spike) | Prove the risky rendering approach works | Throw-away app showing a scrollable web page in the car |
 | [P1](#p1-foundation) | Replace the charging skeleton with the real structure | Empty browser app that Android Auto launches as a navigation app |
 | [P2](#p2-browsing-core) | Browse one page on the car screen | Load, tap links, scroll, back/forward/reload |
-| [P3](#p3-navbar-and-shortcuts) | Navbar with your own shortcuts | Add, open, rename, reorder, delete shortcuts |
+| [P3](#p3-nav-rail-and-pinned-sites) | The design's nav rail, address pill and Home screen with your pinned sites | Pin, open, rename, reorder, unpin sites |
 | [P4](#p4-text-input) | Type URLs and fill in web forms | Car keyboard and phone "Send to car" |
 | [P5](#p5-tabs-and-sessions) | Several tabs, everything restored | Tabs and logins survive disconnects and reboots |
 | [P6](#p6-distribution) | Install and update from an APK | Signed releases on GitHub, update check, setup guide |
 | [P7](#p7-polish-and-v10) | Ready for daily use | Car-UI polish, performance, tests, v1.0.0 release |
+| [X](#x-extras-after-v10) | Optional extras from the design, after v1.0 | Reader view, read aloud, private tabs, voice, history, send to phone |
 
 ---
 
@@ -59,42 +61,45 @@ Pays off [TD1](arc42/11-risks-and-technical-debt.md#112-technical-debt).
 | P1.4 | `SettingsRepository` on DataStore (search engine, home page) | S | P1.2 | Settings survive an app restart |
 | P1.5 | CI: build and unit tests on every push (GitHub Actions) | S | P1.2 | Green check on `main` |
 | ✅ P1.6 | JUnit set up; Claude Code hook runs `gradlew test` before every `git push` and blocks it on failure | S | – | A failing test blocks the push |
+| P1.7 | Jetpack Compose + design theme: `Theme.kt` and tokens from [`docs/design/design/`](design/design/), fonts (Space Grotesk, Inter, Newsreader), dark (default) and light, capybara logo as app icon ([ADR-8](arc42/09-architecture-decisions.md#adr-8-jetpack-compose-and-the-capicharge-design-for-the-car-screen-ui)) | M | P1.2 | A Compose preview matches the design's colours and type |
 
 ## P2 Browsing core
 
 | ID | Feature | Size | Depends on | Done when |
 |----|---------|------|------------|-----------|
-| P2.1 | `BrowserHost`: create, resize and release the `VirtualDisplay` and `Presentation` with the surface lifecycle ([§8.1](arc42/08-crosscutting-concepts.md#81-rendering-pipeline)) | M | P1 | Connect/disconnect 10 times without a crash or leak |
+| P2.1 | `BrowserHost`: create, resize and release the `VirtualDisplay` and `Presentation` with the surface lifecycle; the `Presentation` hosts a `ComposeView` ([§8.1](arc42/08-crosscutting-concepts.md#81-rendering-pipeline)) | M | P1 | Connect/disconnect 10 times without a crash or leak |
 | P2.2 | `BrowserScreen` with `NavigationTemplate`, action strip and pan button | S | P2.1 | Template shows on the DHU with the page behind it |
-| P2.3 | `SurfaceBridge` + `InputDispatcher`: click, scroll, fling, zoom ([§8.2](arc42/08-crosscutting-concepts.md#82-input-handling)) | M | P2.1 | Links can be tapped, pages scrolled and zoomed |
+| P2.3 | `SurfaceBridge` + `InputDispatcher`: click, scroll, fling, zoom ([§8.2](arc42/08-crosscutting-concepts.md#83-input-handling)) | M | P2.1 | Links can be tapped, pages scrolled and zoomed |
 | P2.4 | Respect the stable area (no content under the action strips) | S | P2.2 | Nothing is hidden behind host buttons |
 | P2.5 | Back, forward, reload, home page | S | P2.3 | Buttons work; disabled when there's nothing to go back to |
-| P2.6 | Error page with Retry; recover from a WebView renderer crash ([§8.5](arc42/08-crosscutting-concepts.md#85-error-handling)) | S | P2.1 | Offline and `chrome://crash` both recover |
-| P2.7 | WebView security settings: no file/content access, no JS interface; `https://` added to bare addresses; "Not secure" mark ([§8.6](arc42/08-crosscutting-concepts.md#86-security-and-privacy)) | S | P2.1 | Checked in a unit test of the WebView configuration |
+| P2.6 | Error page with Retry; recover from a WebView renderer crash ([§8.5](arc42/08-crosscutting-concepts.md#86-error-handling)) | S | P2.1 | Offline and `chrome://crash` both recover |
+| P2.7 | WebView security settings: no file/content access, no JS interface; `https://` added to bare addresses; "Not secure" mark ([§8.6](arc42/08-crosscutting-concepts.md#87-security-and-privacy)) | S | P2.1 | Checked in a unit test of the WebView configuration |
 | P2.8 | "Developer settings required" message when no surface is given | S | P2.2 | Shown when the host doesn't grant a surface |
 
-## P3 Navbar and shortcuts
+## P3 Nav rail and pinned sites
 
-See [ADR-2](arc42/09-architecture-decisions.md#adr-2-draw-the-navbar-on-the-surface).
+Built as drawn in the [design](design/design/README.md) (*Home* and *Browsing* screens). "Pinned sites" are the
+user's shortcuts. See [ADR-2](arc42/09-architecture-decisions.md#adr-2-draw-the-browser-ui-on-the-surface-following-the-design).
 
 | ID | Feature | Size | Depends on | Done when |
 |----|---------|------|------------|-----------|
-| P3.1 | `NavbarView`: back, forward, reload, address chip, scrolling row of shortcut buttons | M | P2.5 | Buttons at least 76 dp tall (QS-5) |
-| P3.2 | `ShortcutRepository` with `Flow`; navbar re-renders on change | S | P1.3, P3.1 | Adding a row in the database shows a new button |
-| P3.3 | "Add shortcut" action: save the current page | S | P3.2 | One tap in the car adds the page |
-| P3.4 | Favicons for shortcuts (cached in `filesDir/favicons/`) | S | P3.3 | Shortcuts show the site icon; a letter if none |
-| P3.5 | Phone screen: list shortcuts; rename, reorder (drag), delete, add by URL | M | P3.2 | Changes show in the car without reconnecting |
-| P3.6 | Default shortcuts on first launch (e.g. a search engine) | S | P3.2 | Fresh install shows them |
+| P3.1 | Left nav rail (Back, Forward, Reload, Home, Tabs) and address pill with lock icon and pin toggle | M | P2.5, P1.7 | Matches the *Browsing* screen; touch targets at least 64 dp (QS-5) |
+| P3.2 | `ShortcutRepository` with `Flow`; pinned sites re-render on change | S | P1.3 | Adding a row in the database shows a new pin |
+| P3.3 | Pin toggle in the address pill: pin or unpin the current page | S | P3.1, P3.2 | One tap in the car pins the page |
+| P3.4 | Site icons: favicon (cached in `filesDir/favicons/`), falling back to a letter monogram on a pastel tile | S | P3.2 | Matches the design's site tiles |
+| P3.5 | Home screen: header with logo and wordmark, "Where to, next?", 96 dp search bar, 4 × 2 pinned-site grid, "Edit pins" | M | P3.2, P3.4 | Matches the *Home* screen (without the extras' parts) |
+| P3.6 | Phone screen: list pinned sites; rename, reorder (drag), unpin, add by URL | M | P3.2 | Changes show in the car without reconnecting |
+| P3.7 | Default pinned sites on first launch | S | P3.2 | Fresh install shows them |
 
 ## P4 Text input
 
 See [ADR-6](arc42/09-architecture-decisions.md#adr-6-two-text-input-paths-car-keyboard-and-phone) and the text part of
-[§8.2](arc42/08-crosscutting-concepts.md#82-input-handling).
+[§8.2](arc42/08-crosscutting-concepts.md#83-input-handling).
 
 | ID | Feature | Size | Depends on | Done when |
 |----|---------|------|------------|-----------|
 | P4.1 | `TextInputBroker` with targets "address bar" and "focused web field" | S | P2 | Unit tests for routing |
-| P4.2 | `TextEntryScreen` (`SearchTemplate`) for the address bar; URL vs search detection; suggestions from shortcuts and open tabs | M | P4.1 | Typing `example.com` or `weather ghent` does the right thing |
+| P4.2 | `TextEntryScreen` (`SearchTemplate`) opened from the address pill and the Home search bar; URL vs search detection; suggestions from pinned sites and open tabs | M | P4.1 | Typing `example.com` or `weather ghent` does the right thing |
 | P4.3 | Focus-tracking script (`focusin`/`focusout`) via `WebMessagePort` | M | P4.1 | Broker knows when a page field is focused |
 | P4.4 | Fill a focused field with car keyboard text, firing `input` and `change` events | M | P4.2, P4.3 | Log in to a test site using the car keyboard |
 | P4.5 | Phone "Send to car" screen showing the current target | M | P4.1 | Text typed on the phone lands in the car |
@@ -103,13 +108,13 @@ See [ADR-6](arc42/09-architecture-decisions.md#adr-6-two-text-input-paths-car-ke
 ## P5 Tabs and sessions
 
 "Session" = open tabs + logins. No history. See [ADR-3](arc42/09-architecture-decisions.md#adr-3-room-for-tabs-and-shortcuts)
-and [§8.3](arc42/08-crosscutting-concepts.md#83-persistence).
+and [§8.3](arc42/08-crosscutting-concepts.md#84-persistence).
 
 | ID | Feature | Size | Depends on | Done when |
 |----|---------|------|------------|-----------|
 | P5.1 | `TabRepository`: open, close, select, update URL/title/scroll | S | P1.3 | Unit tests |
 | P5.2 | `TabController`: one `WebView` per tab, at most 3 alive, others recreated from their URL | M | P5.1, P2 | Switching between 5 tabs works; memory stays bounded |
-| P5.3 | `TabsScreen` (`ListTemplate`): switch, close, new tab | S | P5.2 | Usable on the DHU |
+| P5.3 | Tab overview as in the design: "Your tabs" header, pinned chips row, 4-column tab cards with preview, close, Close all, New tab; compact tab strip on the *Browsing* screen | M | P5.2, P3.1 | Matches the *Tab overview* screen (without the Private switch) |
 | P5.4 | Save tab state on page load, tab switch, surface loss and `ON_STOP` | S | P5.2 | Killing the app keeps the tabs |
 | P5.5 | Restore tabs, active tab and scroll position when the car reconnects | M | P5.4 | Scenario QS-3 (within 3 s) |
 | P5.6 | Keep logins: `CookieManager.flush()` after page loads and on `ON_STOP` | S | P5.4 | Scenario QS-4 (still logged in after reboot) |
@@ -135,21 +140,37 @@ See [ADR-4](arc42/09-architecture-decisions.md#adr-4-distribute-as-a-signed-apk-
 
 | ID | Feature | Size | Depends on | Done when |
 |----|---------|------|------------|-----------|
-| P7.1 | Day/night colours for navbar and overlays from `CarContext.isDarkMode` | S | P3.1 | Matches the car's theme |
+| P7.1 | Switch between the design's dark and light theme from `CarContext.isDarkMode` | S | P1.7 | Matches the car's day/night mode |
 | P7.2 | Performance pass: pause inactive WebViews, check frame rate | M | P5.2 | Scenario QS-6 (30 fps scrolling) |
 | P7.3 | Unit tests for `session`, `browser` logic; instrumented DHU smoke test for input (risk R7) | M | P5 | Runs in CI |
-| P7.4 | App icon and name polish, README update | S | – | – |
+| P7.4 | Design review: compare every screen with the design canvas and fix differences; README update | S | P5 | No visible differences left |
 | P7.5 | Full run through all quality scenarios in [chapter 10](arc42/10-quality-requirements.md) in the real car | M | All | All QS pass |
 | P7.6 | Tag and publish **v1.0.0** | S | P7.5 | Release on GitHub |
 
 ---
 
-## Later (not planned for v1.0)
+## X Extras (after v1.0)
+
+Optional features from the [design](design/design/README.md). They aren't needed for v1.0 and can be built in any
+order once P7 is done. Each one updates the arc42 docs when it's built.
+
+| ID | Feature | Size | Depends on | Done when |
+|----|---------|------|------------|-----------|
+| X.1 | Reader view: the design's serif reader page (Newsreader, paper colours) with a Reader toggle in the side panel | L | P7 | Articles open in reader view as on the *Browsing* screen |
+| X.2 | Text size control (A− / % / A+) in the side panel, for reader view and normal pages | S | X.1 | Size persists per site |
+| X.3 | Read aloud: text-to-speech of the current page with a player (previous / pause / next, speed, up next) | L | X.1 | A page is read aloud through the car speakers |
+| X.4 | Private tabs: Open / Private switch in the tab overview; private tabs aren't stored and use a separate WebView profile | M | P5 | Closing a private tab leaves no cookies or tab behind |
+| X.5 | Voice search: the voice button in the Home search bar, using the car microphone | M | P4.2 | Speaking a query opens the results |
+| X.6 | Browsing history: History button and "Pick up where you left off" list with reading progress on Home. Reverses the "no history" decision, so ADR-3 and §8.3 must be updated | M | P5 | Recently read pages show on Home with progress |
+| X.7 | Send to phone: open the current page on the phone (notification with the link) | S | P5 | Tapping it in the car shows the page on the phone |
+
+## Later (not planned)
 
 Ideas that came up but are out of scope for now ([§3.3](arc42/03-context-and-scope.md#33-out-of-scope)):
 
 - Rotary controller / touchpad support for head units without a touchscreen.
-- Scroll buttons in the navbar (fallback if pan-mode scrolling is unreliable, risk R3).
+- Scroll buttons in the nav rail (fallback if pan-mode scrolling is unreliable, risk R3).
 - Downloads and file uploads.
 - Video playback while driving.
+- The design's *Driving lock · Listen mode* screen (there is no driving lock, see ADR-7).
 - Android Automotive OS (cars with Android built in).

@@ -26,6 +26,6 @@ flowchart LR
 | QS-2 | A newer APK is installed over the old one. | Tabs, shortcuts, settings and logins are all still there. |
 | QS-3 | The car is unplugged with 3 tabs open and reconnected later. | The same 3 tabs are back, with the same tab active, on the same URL and near the same scroll position, within **3 seconds** of the surface appearing. |
 | QS-4 | The user logged into a website, then the phone reboots. | Opening the site again shows them still logged in (as long as the site's cookie hasn't expired). |
-| QS-5 | The user taps a navbar shortcut. | The page starts loading immediately. Each shortcut button is at least **76 dp** tall. |
+| QS-5 | The user taps a pinned site. | The page starts loading immediately. Every touch target is at least **64 dp**. |
 | QS-6 | The user scrolls a typical news page on the car screen. | Rendering stays at **30 fps or better** on a mid-range phone. |
 | QS-7 | A new Android Auto version changes surface or input behaviour. | Fixes stay inside the `car` package. `browser` and `session` don't change. |

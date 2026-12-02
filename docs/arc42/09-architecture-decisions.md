@@ -21,17 +21,17 @@ sideload). Input arrives only through `SurfaceCallback`. Option 2 is the fallbac
 unreliable on some phones. Options 3 and 4 are rejected: 3 is undocumented and breaks with Android Auto updates, 4 breaks the
 no-root constraint.
 
-## ADR-2: Draw the navbar on the surface
+## ADR-2: Draw the browser UI on the surface, following the design
 
-**Context.** Template action strips are limited to 4 actions and fixed styling. The user wants a navbar with any number of
-shortcuts.
+**Context.** Template action strips are limited to 4 actions and fixed styling. The user wants any number of pinned
+sites and the look of the [design](../design/design/README.md).
 
-**Decision.** The navbar is an Android view inside the `Presentation`: a horizontally scrolling row with navigation buttons
-and shortcut buttons. Template action strips hold only actions that need host UI (Address → keyboard, Tabs → list,
-Add shortcut).
+**Decision.** The design's *Home*, *Browsing* (nav rail, address pill, tab strip) and *Tab overview* screens are drawn by
+CapiCharge inside the `Presentation`. Template action strips hold only actions that need host UI (keyboard via
+`SearchTemplate`, pan mode).
 
-**Consequences.** Full control over layout and number of shortcuts. The navbar has to follow car-UI rules by hand: touch
-targets of at least 76 dp, high contrast, day/night colours from `CarContext.isDarkMode`.
+**Consequences.** Full control over layout and number of pinned sites. Car-UI rules are followed by hand: touch targets of
+at least 64 dp, the design's high-contrast dark and light themes chosen from `CarContext.isDarkMode`.
 
 ## ADR-3: Room for tabs and shortcuts
 
@@ -88,3 +88,15 @@ monitor speed.
 **Consequences.** No `CAR_SPEED` permission, no speed monitoring, no passenger-mode setting, less code. Responsibility for
 using the browser safely lies with the user. Android Auto may still restrict some host UI (such as the keyboard) while
 driving. CapiCharge can't change that.
+
+## ADR-8: Jetpack Compose and the capicharge design for the car-screen UI
+
+**Context.** The design ships its colour tokens as a Compose `Theme.kt`. The car-screen UI has several custom screens.
+
+**Decision.** Build the UI inside the `Presentation` with Jetpack Compose, using `Theme.kt` and `tokens.json` from
+`docs/design/design/` as the source of truth (package `be.capicharge.ui.theme`). The `WebView` is embedded with
+`AndroidView`.
+
+**Consequences.** Adds the Compose compiler plugin and libraries. Design changes are made in the tokens first, then in
+the code. Input events from `SurfaceCallback` are dispatched to the `ComposeView`, which routes them to Compose and the
+embedded `WebView` alike.

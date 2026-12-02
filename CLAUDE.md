@@ -20,6 +20,23 @@ Whenever work touches a feature in `docs/planning.md`, update the planning in th
 Mention the feature IDs in the commit message. If a change also affects the architecture, update the matching arc42
 chapter as well.
 
+## Design: the app must look like this
+
+All car-screen UI must look like the design in `docs/design/design/`. Read its `README.md` before building or changing
+any screen.
+
+- **Screens:** build *Home*, *Browsing* (nav rail, address pill, tab strip) and *Tab overview* as drawn. Don't build the
+  *Driving lock · Listen mode* screen (no driving lock, ADR-7). The README's platform note that Android Auto only allows
+  templates doesn't apply: we draw on the navigation surface (ADR-1).
+- **Theme:** use the colours, fonts (Space Grotesk, Inter, Newsreader), radii, sizes and spacing from `tokens.json` /
+  `Theme.kt`. Never hard-code a colour or size that has a token. Dark is the default; light follows the car's day mode.
+- **Toolkit:** Jetpack Compose (ADR-8). Copy `Theme.kt` into package `be.capicharge.ui.theme`. `tokens.json` stays the
+  source of truth; change it first when the design changes.
+- **Sizes:** touch targets at least 64 dp. Site icons fall back to a letter monogram on a pastel tile.
+- **Logo:** `logo/capicharge-logo.svg` for the app icon and header.
+- Parts of the design that belong to extras (reader view, read aloud, private tabs, voice, history, send to phone) are
+  only built in phase X of the planning.
+
 ## Build and test
 
 - `./gradlew assembleDebug` builds; `./gradlew test` runs the unit tests.
@@ -31,6 +48,7 @@ chapter as well.
 ## Product decisions (don't revisit without asking)
 
 - No driving lock: no speed monitoring, no passenger mode (ADR-7).
-- Session = open tabs + logins. No browsing history.
+- Session = open tabs + logins. No browsing history in v1.0 (history is extra X.6, which updates ADR-3 when built).
+- The design's extras (reader view, read aloud, private tabs, voice, history, send to phone) come after v1.0.
 - Text input: car keyboard (`SearchTemplate`) and phone "Send to car".
 - The app name stays CapiCharge.
