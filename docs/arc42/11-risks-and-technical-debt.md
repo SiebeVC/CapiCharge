@@ -16,8 +16,8 @@
 
 | ID | Debt | Plan |
 |----|------|------|
-| TD1 | The current code is an **EV-charging skeleton** (Charging category, `PlaceListMapTemplate`, sample stations). It doesn't match this architecture. | Replace it with the navigation-category browser skeleton (`car`, `browser`, `session`, `phone`, `update` packages). Keep the name CapiCharge and the Gradle setup. |
-| TD2 | No automated tests or CI yet. | Add unit tests for `session` and `browser` logic, and the release workflow from [chapter 7](07-deployment-view.md). |
+| ~~TD1~~ | ~~The code was an EV-charging skeleton.~~ Paid off in P1: replaced by the navigation-category browser skeleton. | Done. The `spike` module is removed once P0.4 (real car) is done. |
+| TD2 | Few tests yet; Room DAOs are only covered once instrumented tests exist. | CI runs build + unit tests (P1.5). Add unit tests per feature, DAO tests with P7.3, and the release workflow from [chapter 7](07-deployment-view.md). |
 
 ## 11.3 Recommended Spike (before building features)
 

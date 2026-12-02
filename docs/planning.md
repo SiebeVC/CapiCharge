@@ -55,13 +55,13 @@ Pays off [TD1](arc42/11-risks-and-technical-debt.md#112-technical-debt).
 
 | ID | Feature | Size | Depends on | Done when |
 |----|---------|------|------------|-----------|
-| P1.1 | Remove the EV-charging code; switch the manifest to the navigation category with `ACCESS_SURFACE`, `NAVIGATION_TEMPLATES` and `minCarApiLevel = 5` | S | P0 | The app launches on the DHU as a navigation app |
-| P1.2 | Package layout `car`, `browser`, `session`, `phone`, `update` and the `AppGraph` dependency container ([§5.1](arc42/05-building-block-view.md#51-level-1-whitebox-capicharge)) | S | P1.1 | Builds; only `car` imports `androidx.car.app` |
-| P1.3 | Room database (`TabEntity`, `ShortcutEntity`) with exported schemas | S | P1.2 | Schema JSON is committed |
-| P1.4 | `SettingsRepository` on DataStore (search engine, home page) | S | P1.2 | Settings survive an app restart |
-| P1.5 | CI: build and unit tests on every push (GitHub Actions) | S | P1.2 | Green check on `main` |
+| ✅ P1.1 | Remove the EV-charging code; switch the manifest to the navigation category with `ACCESS_SURFACE`, `NAVIGATION_TEMPLATES` and `minCarApiLevel = 5` | S | P0 | The app launches on the DHU as a navigation app |
+| ✅ P1.2 | Package layout `car`, `browser`, `session`, `phone`, `ui.theme` and the `AppGraph` dependency container (`update` is added with P6.5) ([§5.1](arc42/05-building-block-view.md#51-level-1-whitebox-capicharge)) | S | P1.1 | Builds; only `car` imports `androidx.car.app` |
+| ✅ P1.3 | Room database (`TabEntity`, `ShortcutEntity`) with exported schemas | S | P1.2 | Schema JSON is committed |
+| ✅ P1.4 | `SettingsRepository` on DataStore (search engine, home page) | S | P1.2 | Settings survive an app restart |
+| 🚧 P1.5 | CI: build and unit tests on every push (GitHub Actions) | S | P1.2 | Green check on `main` |
 | ✅ P1.6 | JUnit set up; Claude Code hook runs `gradlew test` before every `git push` and blocks it on failure | S | – | A failing test blocks the push |
-| P1.7 | Jetpack Compose + design theme: `Theme.kt` and tokens from [`docs/design/design/`](design/design/), fonts (Space Grotesk, Inter, Newsreader), dark (default) and light, capybara logo as app icon ([ADR-8](arc42/09-architecture-decisions.md#adr-8-jetpack-compose-and-the-capicharge-design-for-the-car-screen-ui)) | M | P1.2 | A Compose preview matches the design's colours and type |
+| ✅ P1.7 | Jetpack Compose + design theme: `Theme.kt` and tokens from [`docs/design/design/`](design/design/), fonts (Space Grotesk, Inter, Newsreader), dark (default) and light, capybara logo as app icon ([ADR-8](arc42/09-architecture-decisions.md#adr-8-jetpack-compose-and-the-capicharge-design-for-the-car-screen-ui)) | M | P1.2 | A Compose preview matches the design's colours and type |
 | ✅ P1.8 | `scripts/install-as-play.sh`: build and install a module with adb, installer = Play Store | S | – | Installed app shows `installer=com.android.vending` |
 
 ## P2 Browsing core

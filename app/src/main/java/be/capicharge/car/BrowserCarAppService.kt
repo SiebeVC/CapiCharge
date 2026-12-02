@@ -5,8 +5,8 @@ import androidx.car.app.CarAppService
 import androidx.car.app.Session
 import androidx.car.app.validation.HostValidator
 
-/** Entry point that Android Auto binds to. */
-class CapiChargeCarAppService : CarAppService() {
+/** Entry point that Android Auto binds to (§5.2). */
+class BrowserCarAppService : CarAppService() {
 
     override fun createHostValidator(): HostValidator {
         val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
@@ -20,5 +20,5 @@ class CapiChargeCarAppService : CarAppService() {
         }
     }
 
-    override fun onCreateSession(): Session = CapiChargeSession()
+    override fun onCreateSession(): Session = BrowserSession()
 }

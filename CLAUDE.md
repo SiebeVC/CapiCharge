@@ -1,7 +1,7 @@
 # CapiCharge
 
-Android Auto web browser, installed as a sideloaded APK (no Play Store, no root). The current code is still the
-EV-charging skeleton that phase P1 replaces.
+Android Auto web browser, installed with adb (no Play Store, no root). The `app` module is the browser; the
+`spike` module is the throw-away P0 spike and is deleted once P0.4 is done.
 
 - Architecture: arc42 in `docs/arc42/`. Decisions are in `docs/arc42/09-architecture-decisions.md`.
 - Feature planning: `docs/planning.md`, phases P0–P7 with feature IDs like `P2.3`.
@@ -39,7 +39,9 @@ any screen.
 
 ## Build and test
 
-- `./gradlew assembleDebug` builds; `./gradlew test` runs the unit tests.
+- `./gradlew assembleDebug` builds; `./gradlew test` runs the unit tests. CI (`.github/workflows/ci.yml`) runs both on
+  every push.
+- compileSdk is 37.2 (current AndroidX/Compose need it); install `platforms;android-37.2` with the SDK manager.
 - Needs JDK 17+. The `java` on PATH may be too old; use Android Studio's JDK:
   `JAVA_HOME="/c/Program Files/Android/Android Studio/jbr"`.
 - **Installing on the phone:** always use `scripts/install-as-play.sh <module>` (e.g. `app`, `spike`). It installs with

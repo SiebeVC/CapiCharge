@@ -1,31 +1,31 @@
 # CapiCharge
 
-An Android Auto app for finding EV charging stations, built on the
-[Android for Cars App Library](https://developer.android.com/training/cars/apps)
-in the **Charging** category.
+A web browser for the car screen through Android Auto, built on the
+[Android for Cars App Library](https://developer.android.com/training/cars/apps). It's installed with adb
+(no Play Store, no root). Architecture: [`docs/arc42/`](docs/arc42/), planning:
+[`docs/planning.md`](docs/planning.md), design: [`docs/design/design/`](docs/design/design/README.md).
 
 ## Structure
 
 ```
 app/src/main/java/be/capicharge/
-├── MainActivity.kt                 Phone-side screen (placeholder)
-├── car/
-│   ├── CapiChargeCarAppService.kt  Entry point that Android Auto binds to
-│   ├── CapiChargeSession.kt        One connection to the car screen
-│   ├── StationListScreen.kt        Map with a list of nearby chargers
-│   └── StationDetailScreen.kt      Station details and a Navigate button
-└── data/
-    ├── ChargingStation.kt          Model
-    └── StationRepository.kt        Interface plus sample data (FakeStationRepository)
+├── CapiChargeApp.kt, AppGraph.kt   Application and shared dependencies
+├── car/                            Android Auto: CarAppService, Session, screens (navigation category)
+├── browser/                        Browser engine and car-screen UI (from P2)
+├── session/                        Room database (tabs, pinned sites) and settings (DataStore)
+├── phone/                          Phone companion screen (Compose)
+└── ui/theme/                       Design tokens, fonts and CapiTheme
+spike/                              Throw-away P0 spike, removed after P0.4
+scripts/install-as-play.sh          Build and install a module on the phone with adb
 ```
 
 ## Build
 
 ```
-./gradlew assembleDebug
+./gradlew assembleDebug test
 ```
 
-Needs JDK 17 or newer. The JDK that ships with Android Studio works.
+Needs JDK 17 or newer (the JDK that ships with Android Studio works) and SDK platform `android-37.2`.
 
 ## Test on the Desktop Head Unit (DHU)
 
@@ -44,4 +44,4 @@ Needs JDK 17 or newer. The JDK that ships with Android Studio works.
    from the DHU's app launcher.
 
 Debug builds accept any host. Release builds accept only the hosts in the
-library's allowlist (see `CapiChargeCarAppService`).
+library's allowlist (see `BrowserCarAppService`).

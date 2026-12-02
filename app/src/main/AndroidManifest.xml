@@ -1,7 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Navigation apps get a drawable surface on the car screen (ADR-1). -->
+    <uses-permission android:name="androidx.car.app.NAVIGATION_TEMPLATES" />
+    <uses-permission android:name="androidx.car.app.ACCESS_SURFACE" />
+
     <application
+        android:name=".CapiChargeApp"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
@@ -13,14 +19,14 @@
             android:name="com.google.android.gms.car.application"
             android:resource="@xml/automotive_app_desc" />
 
-        <!-- Lowest Car App API level the app needs from the car's host. -->
+        <!-- SurfaceCallback.onClick needs Car API level 5 (§8.3). -->
         <meta-data
             android:name="androidx.car.app.minCarApiLevel"
-            android:value="1" />
+            android:value="5" />
 
-        <!-- Phone-side entry point. -->
+        <!-- Phone-side companion screen. -->
         <activity
-            android:name=".MainActivity"
+            android:name=".phone.MainActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -28,13 +34,13 @@
             </intent-filter>
         </activity>
 
-        <!-- Car-side entry point, listed in the Charging category. -->
+        <!-- Car-side entry point, listed as a navigation app so it gets the car surface. -->
         <service
-            android:name=".car.CapiChargeCarAppService"
+            android:name=".car.BrowserCarAppService"
             android:exported="true">
             <intent-filter>
                 <action android:name="androidx.car.app.CarAppService" />
-                <category android:name="androidx.car.app.category.CHARGING" />
+                <category android:name="androidx.car.app.category.NAVIGATION" />
             </intent-filter>
         </service>
     </application>

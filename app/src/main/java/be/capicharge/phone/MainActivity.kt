@@ -1,0 +1,116 @@
+package be.capicharge.phone
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import be.capicharge.R
+import be.capicharge.ui.theme.Capi
+import be.capicharge.ui.theme.CapiShape
+import be.capicharge.ui.theme.CapiTheme
+import be.capicharge.ui.theme.CapiType
+
+/** Phone-side companion screen. Shortcut management, "Send to car" and settings follow in P3–P6. */
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContent { CapiTheme { PhoneHome() } }
+    }
+}
+
+@Composable
+fun PhoneHome() {
+    val c = Capi.colors
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(c.bg)
+            .safeDrawingPadding()
+            .padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(28.dp),
+    ) {
+        Header()
+        Text("Where to, next?", style = CapiType.screenTitle, color = c.text)
+        Text(
+            "CapiCharge runs on your car's screen. Connect your phone to Android Auto and open " +
+                "CapiCharge from the car's app launcher.",
+            style = CapiType.body,
+            color = c.textSecondary,
+        )
+        Column(
+            modifier = Modifier
+                .background(c.surface, RoundedCornerShape(CapiShape.card))
+                .border(1.dp, c.border, RoundedCornerShape(CapiShape.card))
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Text("FIRST TIME IN THE CAR", style = CapiType.sectionLabel, color = c.textMuted)
+            Text(
+                "In Android Auto settings, tap Version 10 times, then ⋮ → Developer settings → " +
+                    "Unknown sources. It takes effect the next time the phone connects.",
+                style = CapiType.caption,
+                color = c.textSecondary,
+            )
+        }
+    }
+}
+
+/** Logo tile (56 dp, surfaceRaised, 2 dp accent border) and the wordmark "capi" + "charge". */
+@Composable
+private fun Header() {
+    val c = Capi.colors
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(
+            modifier = Modifier
+                .size(56.dp)
+                .background(c.surfaceRaised, RoundedCornerShape(CapiShape.logoTile))
+                .border(2.dp, c.accent, RoundedCornerShape(CapiShape.logoTile)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Image(painterResource(R.drawable.ic_capicharge_logo), contentDescription = null, Modifier.size(40.dp))
+        }
+        Spacer(Modifier.width(14.dp))
+        Text(
+            buildAnnotatedString {
+                withStyle(SpanStyle(color = c.text)) { append("capi") }
+                withStyle(SpanStyle(color = c.accent)) { append("charge") }
+            },
+            style = CapiType.wordmark,
+        )
+    }
+    Spacer(Modifier.height(0.dp))
+}
+
+@Preview(name = "Dark", widthDp = 400, heightDp = 800)
+@Composable
+private fun PhoneHomeDarkPreview() = CapiTheme(dark = true) { PhoneHome() }
+
+@Preview(name = "Light", widthDp = 400, heightDp = 800)
+@Composable
+private fun PhoneHomeLightPreview() = CapiTheme(dark = false) { PhoneHome() }
