@@ -1,0 +1,238 @@
+package be.capicharge.browser
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import be.capicharge.R
+import be.capicharge.session.PinnedSite
+import be.capicharge.ui.SiteIcon
+import be.capicharge.ui.theme.Capi
+import be.capicharge.ui.theme.CapiShape
+import be.capicharge.ui.theme.CapiSize
+import be.capicharge.ui.theme.CapiTheme
+import be.capicharge.ui.theme.CapiType
+
+/** Pins on Home: the design's 4 × 2 grid. */
+private const val GRID_COLUMNS = 4
+private const val GRID_MAX = 8
+
+/**
+ * The Home screen (P3.5, design: *Home · Pinned sites*): header with logo and wordmark,
+ * "Where to, next?", search bar and the pinned-site grid with "Edit pins". The design's tab strip
+ * (P5), "Parked" chip (no driving lock, ADR-7), voice button, "Pick up where you left off",
+ * Read aloud and History (extras) aren't built here.
+ */
+@Composable
+fun HomeScreen(pins: List<PinnedSite>, actions: BrowserActions, d: CarDimens) {
+    val c = Capi.colors
+    var editing by remember { mutableStateOf(false) }
+
+    Column(
+        // The design's left column (1.55fr of 2.55fr); the right column holds extras only.
+        modifier = Modifier.fillMaxHeight().fillMaxWidth(if (d.compact) 1f else 0.61f).padding(d.screenPadding),
+        verticalArrangement = Arrangement.spacedBy(d.sectionGap),
+    ) {
+        Row(Modifier.height(d.headerHeight), verticalAlignment = Alignment.CenterVertically) {
+            LogoTile(d)
+            Spacer(Modifier.size(12.dp))
+            Text(
+                buildAnnotatedString {
+                    append("capi")
+                    withStyle(SpanStyle(color = c.accent)) { append("charge") }
+                },
+                style = CapiType.wordmark,
+                color = c.text,
+            )
+            if (d.compact) {
+                Spacer(Modifier.size(28.dp))
+                Headline(d)
+            }
+        }
+        if (!d.compact) Headline(d)
+
+        SearchBar(d, onClick = actions::search)
+
+        Column(verticalArrangement = Arrangement.spacedBy(d.groupGap)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text("PINNED", style = CapiType.sectionLabel, color = c.textMuted, modifier = Modifier.weight(1f))
+                if (pins.isNotEmpty()) {
+                    TextButton(if (editing) "Done" else "Edit pins") { editing = !editing }
+                }
+            }
+            if (pins.isEmpty()) {
+                Text(
+                    "No pinned sites yet. Open a page and tap the pin in the address bar.",
+                    style = CapiType.body,
+                    color = c.textSecondary,
+                )
+            } else {
+                PinGrid(pins.take(GRID_MAX), d, editing, onClick = { site ->
+                    if (editing) actions.unpin(site) else actions.open(site)
+                })
+            }
+        }
+    }
+}
+
+@Composable
+private fun Headline(d: CarDimens) {
+    val c = Capi.colors
+    Text(
+        buildAnnotatedString {
+            append("Where to, ")
+            withStyle(SpanStyle(color = c.accent)) { append("next?") }
+        },
+        style = CapiType.display.copy(fontSize = d.headline),
+        color = c.text,
+        maxLines = 1,
+    )
+}
+
+@Composable
+private fun LogoTile(d: CarDimens) {
+    val c = Capi.colors
+    Box(
+        modifier = Modifier
+            .size(d.logoTile)
+            .background(c.surfaceRaised, RoundedCornerShape(CapiShape.logoTile))
+            .border(2.dp, c.accent, RoundedCornerShape(CapiShape.logoTile)),
+        contentAlignment = Alignment.Center,
+    ) {
+        Image(painterResource(R.drawable.ic_capicharge_logo), contentDescription = "CapiCharge", Modifier.size(d.logoImage))
+    }
+}
+
+/** The design's 96 dp search bar. Tapping it opens the car keyboard once P4 is built. */
+@Composable
+private fun SearchBar(d: CarDimens, onClick: () -> Unit) {
+    val c = Capi.colors
+    val shape = RoundedCornerShape(CapiShape.panel)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(d.searchBar)
+            .clip(shape)
+            .background(c.field)
+            .border(1.dp, c.track, shape)
+            .clickable(onClick = onClick)
+            .padding(horizontal = if (d.compact) 22.dp else 32.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Icon(painterResource(R.drawable.ic_search), contentDescription = null, tint = c.textMuted, modifier = Modifier.size(30.dp))
+        Text("Search or enter a website", style = CapiType.searchInput.copy(fontSize = d.searchText), color = c.textMuted)
+    }
+}
+
+@Composable
+private fun PinGrid(pins: List<PinnedSite>, d: CarDimens, editing: Boolean, onClick: (PinnedSite) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(d.groupGap)) {
+        pins.chunked(GRID_COLUMNS).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(d.groupGap)) {
+                row.forEach { site ->
+                    PinTile(site, d, editing, Modifier.weight(1f)) { onClick(site) }
+                }
+                repeat(GRID_COLUMNS - row.size) { Spacer(Modifier.weight(1f)) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PinTile(site: PinnedSite, d: CarDimens, editing: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val c = Capi.colors
+    val shape = RoundedCornerShape(CapiShape.card)
+    Row(
+        modifier = modifier
+            .height(d.pinTile)
+            .clip(shape)
+            .background(c.surface)
+            .border(1.dp, if (editing) c.borderStrong else c.border, shape)
+            .clickable(onClickLabel = if (editing) "Unpin ${site.label}" else site.label, onClick = onClick)
+            .padding(horizontal = if (d.compact) 12.dp else 18.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(if (d.compact) 12.dp else 16.dp),
+    ) {
+        SiteIcon(site, d.pinIcon, d.pinIconRadius)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text(site.label, style = CapiType.button, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (!d.compact || !editing) {
+                Text(site.host, style = CapiType.caption, color = c.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        if (editing) {
+            Icon(painterResource(R.drawable.ic_close), contentDescription = null, tint = c.textSecondary, modifier = Modifier.size(24.dp))
+        }
+    }
+}
+
+@Composable
+private fun TextButton(label: String, onClick: () -> Unit) {
+    val c = Capi.colors
+    Box(
+        modifier = Modifier
+            .heightIn(min = CapiSize.minTouch)
+            .widthIn(min = CapiSize.minTouch)
+            .clip(RoundedCornerShape(CapiShape.button))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(label, style = CapiType.body, color = c.textSecondary)
+    }
+}
+
+private val previewPins = listOf(
+    PinnedSite(1, "YouTube", "https://www.youtube.com", null),
+    PinnedSite(2, "Wikipedia", "https://www.wikipedia.org", null),
+    PinnedSite(3, "VRT MAX", "https://www.vrt.be/vrtmax/", null),
+    PinnedSite(4, "VTM GO", "https://www.vtmgo.be", null),
+    PinnedSite(5, "Telenet TV", "https://www.telenet.tv", null),
+)
+
+private object NoActions : BrowserActions {
+    override fun home() = Unit
+    override fun open(site: PinnedSite) = Unit
+    override fun togglePin() = Unit
+    override fun unpin(site: PinnedSite) = Unit
+    override fun search() = Unit
+}
+
+@Preview(name = "Home · regular", widthDp = 1920, heightDp = 720)
+@Composable
+private fun HomeRegularPreview() = CapiTheme(dark = true) { HomeScreen(previewPins, NoActions, CarDimens.Regular) }
+
+@Preview(name = "Home · compact", widthDp = 800, heightDp = 400)
+@Composable
+private fun HomeCompactPreview() = CapiTheme(dark = true) { HomeScreen(previewPins, NoActions, CarDimens.Compact) }

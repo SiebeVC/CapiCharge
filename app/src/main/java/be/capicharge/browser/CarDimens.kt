@@ -1,0 +1,84 @@
+package be.capicharge.browser
+
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import be.capicharge.ui.theme.CapiSize
+
+/**
+ * Sizes of the car screens. [Regular] is the design as drawn (1920 × 720, design px = dp) for
+ * wide car screens; [Compact] is for screens shorter than [REGULAR_MIN_HEIGHT] such as the
+ * 800 × 400 DHU: smaller parts, same 64 dp minimum touch target (QS-5).
+ */
+data class CarDimens(
+    val compact: Boolean,
+    val screenPadding: Dp,
+    val sectionGap: Dp,
+    val groupGap: Dp,
+    // Home
+    val headerHeight: Dp,
+    val logoTile: Dp,
+    val logoImage: Dp,
+    val headline: TextUnit,
+    val searchBar: Dp,
+    val searchText: TextUnit,
+    val pinTile: Dp,
+    val pinIcon: Dp,
+    val pinIconRadius: Dp,
+    // Browsing
+    val navRail: Dp,
+    val railButton: Dp,
+    val railIcon: Dp,
+    val addressBar: Dp,
+    val addressText: TextUnit,
+    val addressWidth: Dp,
+) {
+    companion object {
+        val REGULAR_MIN_HEIGHT = 600.dp
+
+        val Regular = CarDimens(
+            compact = false,
+            screenPadding = 24.dp,
+            sectionGap = 26.dp,
+            groupGap = 14.dp,
+            headerHeight = 76.dp,
+            logoTile = 56.dp,
+            logoImage = 44.dp,
+            headline = 58.sp,
+            searchBar = CapiSize.searchBar,
+            searchText = 26.sp,
+            pinTile = 104.dp,
+            pinIcon = 60.dp,
+            pinIconRadius = 19.dp,
+            navRail = CapiSize.navRail,
+            railButton = 80.dp,
+            railIcon = 32.dp,
+            addressBar = CapiSize.control,
+            addressText = 21.sp,
+            addressWidth = 640.dp,
+        )
+
+        val Compact = CarDimens(
+            compact = true,
+            screenPadding = 12.dp,
+            sectionGap = 12.dp,
+            groupGap = 10.dp,
+            headerHeight = CapiSize.minTouch,
+            logoTile = 48.dp,
+            logoImage = 38.dp,
+            headline = 30.sp,
+            searchBar = CapiSize.control,
+            searchText = 21.sp,
+            pinTile = CapiSize.control,
+            pinIcon = 44.dp,
+            pinIconRadius = 14.dp,
+            navRail = 88.dp,
+            railButton = CapiSize.control,
+            railIcon = 28.dp,
+            addressBar = CapiSize.minTouch,
+            addressText = 18.sp,
+            addressWidth = 440.dp,
+        )
+    }
+}

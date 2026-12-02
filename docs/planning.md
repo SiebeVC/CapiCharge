@@ -26,7 +26,7 @@ flowchart LR
 | [P0](#p0-spike) | Prove the risky rendering approach works | Throw-away app showing a scrollable web page in the car |
 | [P1](#p1-foundation) | Replace the charging skeleton with the real structure | Empty browser app that Android Auto launches as a navigation app |
 | [P2](#p2-browsing-core) | Browse one page on the car screen | Load, tap links, scroll, back/forward/reload |
-| [P3](#p3-nav-rail-and-pinned-sites) | The design's nav rail, address pill and Home screen with your pinned sites | Pin, open, rename, reorder, unpin sites |
+| ✅ [P3](#p3-nav-rail-and-pinned-sites) | The design's nav rail, address pill and Home screen with your pinned sites | Pin, open, rename, reorder, unpin sites |
 | [P4](#p4-text-input) | Type URLs and fill in web forms | Car keyboard and phone "Send to car" |
 | [P5](#p5-tabs-and-sessions) | Several tabs, everything restored | Tabs and logins survive disconnects and reboots |
 | [P6](#p6-distribution) | Install and update with adb as a Play Store app | Signed releases on GitHub, update check, setup guide |
@@ -70,7 +70,7 @@ Pays off [TD1](arc42/11-risks-and-technical-debt.md#112-technical-debt).
 |----|---------|------|------------|-----------|
 | ✅ P2.1 | `BrowserHost`: create, resize and release the `VirtualDisplay` and `Presentation` with the surface lifecycle; the `Presentation` hosts a `ComposeView` ([§8.1](arc42/08-crosscutting-concepts.md#81-rendering-pipeline)) | M | P1 | Connect/disconnect 10 times without a crash or leak |
 | ✅ P2.2 | `BrowserScreen` with `NavigationTemplate`, a one-button action strip (Reload; the template requires one) and pan button | S | P2.1 | Template shows on the DHU with the page behind it |
-| ✅ P2.3 | `SurfaceBridge`: click, scroll, fling, pinch zoom; Android Auto's double-tap zoom (scale 2.0) is ignored ([§8.2](arc42/08-crosscutting-concepts.md#83-input-handling)) | M | P2.1 | Links can be tapped, pages scrolled and zoomed |
+| ✅ P2.3 | `SurfaceBridge`: click, scroll (as a simulated finger drag, so inner scroll areas of web apps scroll too), fling, pinch zoom; Android Auto's double-tap zoom (scale 2.0) is ignored ([§8.2](arc42/08-crosscutting-concepts.md#83-input-handling)) | M | P2.1 | Links can be tapped, pages scrolled and zoomed |
 | ✅ P2.4 | Use the full surface height: our own nav rail replaces the host's action strip, so only the single host button overlaps the page's top-right corner; the host's edge margin is kept | S | P2.2 | Only one host button overlaps the page |
 | ✅ P2.5 | Back, Forward and Home in a left nav rail drawn as in the design (72 dp buttons); Reload in the host action strip; Home opens the home page setting or Google | S | P2.3 | Buttons work; disabled when there's nothing to go back to |
 | ✅ P2.6 | Error page with Retry; recover from a WebView renderer crash by reloading once, showing the error page if it crashes again within 10 s ([§8.5](arc42/08-crosscutting-concepts.md#86-error-handling)) | S | P2.1 | An unreachable address and `chrome://crash` both recover (tested via the debug-only `DebugLoadReceiver`) |
@@ -84,13 +84,15 @@ user's shortcuts. See [ADR-2](arc42/09-architecture-decisions.md#adr-2-draw-the-
 
 | ID | Feature | Size | Depends on | Done when |
 |----|---------|------|------------|-----------|
-| P3.1 | Complete the nav rail from P2.5 (Tabs; Reload stays the host's one action) and add the address pill with lock icon and pin toggle | M | P2.5, P1.7 | Matches the *Browsing* screen; touch targets at least 64 dp (QS-5) |
-| P3.2 | `ShortcutRepository` with `Flow`; pinned sites re-render on change | S | P1.3 | Adding a row in the database shows a new pin |
-| P3.3 | Pin toggle in the address pill: pin or unpin the current page | S | P3.1, P3.2 | One tap in the car pins the page |
-| P3.4 | Site icons: favicon (cached in `filesDir/favicons/`), falling back to a letter monogram on a pastel tile | S | P3.2 | Matches the design's site tiles |
-| P3.5 | Home screen: header with logo and wordmark, "Where to, next?", 96 dp search bar, 4 × 2 pinned-site grid, "Edit pins" | M | P3.2, P3.4 | Matches the *Home* screen (without the extras' parts) |
-| P3.6 | Phone screen: list pinned sites; rename, reorder (drag), unpin, add by URL | M | P3.2 | Changes show in the car without reconnecting |
-| P3.7 | Default pinned sites on first launch | S | P3.2 | Fresh install shows them |
+| ✅ P3.1 | Address pill with lock icon (or "Not secure"), host and path, and pin toggle next to the nav rail from P2.5; Reload stays the host's one action. The rail's Tabs button comes with the tab overview (P5.3) | M | P2.5, P1.7 | Matches the *Browsing* screen; touch targets at least 64 dp (QS-5) |
+| ✅ P3.2 | `ShortcutRepository` with `Flow`; pinned sites re-render on change | S | P1.3 | Adding a row in the database shows a new pin |
+| ✅ P3.3 | Pin toggle in the address pill: pin or unpin the current page | S | P3.1, P3.2 | One tap in the car pins the page |
+| ✅ P3.4 | Site icons: favicon (cached in `filesDir/favicons/`), falling back to a letter monogram on a pastel tile | S | P3.2 | Matches the design's site tiles |
+| ✅ P3.5 | Home screen: header with logo and wordmark, "Where to, next?", 96 dp search bar (typing comes with P4.2), 4 × 2 pinned-site grid (at most 8 pins), "Edit pins"; regular layout as drawn and a compact layout for short screens, both with 64 dp targets. Home covers the page, which stays loaded; its video and audio are paused | M | P3.2, P3.4 | Matches the *Home* screen (without the extras' parts) |
+| ✅ P3.6 | Phone screen: list pinned sites; rename, reorder (drag), unpin, add by URL | M | P3.2 | Changes show in the car without reconnecting |
+| ✅ P3.7 | Default pinned sites on first launch: YouTube, Wikipedia, VRT MAX, VTM GO, Telenet TV | S | P3.2 | Fresh install shows them |
+| ✅ P3.8 | Site compatibility: WebView fills its space (pages saw a 0 px tall viewport), `window.chrome` and a Chrome user agent (VRT MAX took the WebView for Safari and picked a FairPlay stream, "Error 200"), third-party cookies for consent redirects, Widevine permission ([§8.7](arc42/08-crosscutting-concepts.md#87-security-and-privacy)) | M | P2 | VRT MAX and VTM GO consent dialogs work, pages scroll, VRT MAX Ketnet live plays |
+| ✅ P3.9 | Full-screen video: the page's full-screen view covers the whole car screen; Back or the player's button leaves it | S | P2 | VRT MAX player goes full screen and back |
 
 ## P4 Text input
 

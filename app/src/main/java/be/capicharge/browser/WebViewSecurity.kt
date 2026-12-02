@@ -10,6 +10,7 @@ import android.webkit.WebSettings
  */
 @SuppressLint("SetJavaScriptEnabled")
 fun WebSettings.applyCapiDefaults() {
+    userAgentString = chromeUserAgent(userAgentString)
     javaScriptEnabled = true
     domStorageEnabled = true
 
@@ -33,3 +34,28 @@ fun WebSettings.applyCapiDefaults() {
     useWideViewPort = false
     loadWithOverviewMode = false
 }
+
+/**
+ * The WebView's user agent without the WebView markers (`; wv` and `Version/4.0`), so sites treat
+ * CapiCharge as Chrome; Google sign-in refuses embedded WebViews.
+ */
+fun chromeUserAgent(webViewUserAgent: String): String =
+    webViewUserAgent
+        .replace("; wv)", ")")
+        .replace(Regex("""Version/[\d.]+ """), "")
+
+/**
+ * Runs at the start of every page and frame. Chrome has a `window.chrome` object and WebView
+ * doesn't; sites such as VRT MAX check for it and otherwise take the browser for Safari. VRT MAX
+ * then picked its FairPlay HLS stream, which can't play here ("Error 200", Shaka 4040), instead of
+ * the Widevine DASH stream.
+ */
+const val CHROME_OBJECT_SCRIPT = "if (!window.chrome) { window.chrome = {}; }"
+
+/** Pauses every video and audio element, including ones inside web components' shadow roots. */
+const val PAUSE_MEDIA_SCRIPT = """
+(function pause(root) {
+  root.querySelectorAll('video, audio').forEach(function (m) { m.pause(); });
+  root.querySelectorAll('*').forEach(function (e) { if (e.shadowRoot) pause(e.shadowRoot); });
+})(document);
+"""

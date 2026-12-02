@@ -2,7 +2,6 @@ package be.capicharge.browser
 
 import android.app.Presentation
 import android.content.Context
-import android.graphics.Rect
 import android.hardware.display.DisplayManager
 import android.hardware.display.VirtualDisplay
 import android.os.SystemClock
@@ -21,7 +20,9 @@ import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import be.capicharge.session.PinnedSite
 import be.capicharge.ui.theme.CapiTheme
+import kotlinx.coroutines.flow.Flow
 
 private const val TAG = "CapiBrowser"
 
@@ -29,11 +30,14 @@ private const val TAG = "CapiBrowser"
  * Draws the browser on the car's surface (§8.1, P2.1): surface → private VirtualDisplay →
  * Presentation → ComposeView. Knows nothing about Android Auto; `car.SurfaceBridge` feeds it.
  */
-class BrowserHost(private val context: Context, val tab: BrowserTab) {
+class BrowserHost(
+    private val context: Context,
+    val tab: BrowserTab,
+    private val pins: Flow<List<PinnedSite>>,
+) {
 
-    /** Surface pixels covered by host chrome (action strips); content stays inside (P2.4). */
-    private var stable by mutableStateOf<Rect?>(null)
     private var dark by mutableStateOf(true)
+    private val scroller = TouchScroller()
 
     private var virtualDisplay: VirtualDisplay? = null
     private var presentation: Presentation? = null
@@ -43,8 +47,8 @@ class BrowserHost(private val context: Context, val tab: BrowserTab) {
 
     val isAttached: Boolean get() = presentation != null
 
-    /** Home button in the nav rail; the car screen knows where home is. */
-    var onHome: () -> Unit = {}
+    /** Set by the car screen before the surface arrives. */
+    var actions: BrowserActions? = null
 
     fun attach(surface: Surface, width: Int, height: Int, dpi: Int) {
         val newSize = Triple(width, height, dpi)
@@ -70,7 +74,7 @@ class BrowserHost(private val context: Context, val tab: BrowserTab) {
             setViewTreeLifecycleOwner(hostOwner)
             setViewTreeSavedStateRegistryOwner(hostOwner)
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
-            setContent { CapiTheme(dark = dark) { BrowserContent(tab, stable, onHome = { onHome() }) } }
+            setContent { CapiTheme(dark = dark) { BrowserContent(tab, pins, actions ?: error("actions not set")) } }
         }
         pres.setContentView(view)
         pres.show()
@@ -97,20 +101,17 @@ class BrowserHost(private val context: Context, val tab: BrowserTab) {
         Log.i(TAG, "detached")
     }
 
-    fun setStableArea(area: Rect) {
-        stable = Rect(area)
-    }
-
     fun setDarkMode(isDark: Boolean) {
         dark = isDark
     }
 
     /** Car touch input, already in surface pixels (= virtual display pixels) (§8.3, P2.3). */
     fun onInput(input: BrowserInput) {
+        if (tab.showingHome && input !is BrowserInput.Tap) return
         when (input) {
             is BrowserInput.Tap -> tap(input.x, input.y)
-            is BrowserInput.Scroll -> tab.webView?.scrollBy(input.distanceX.toInt(), input.distanceY.toInt())
-            is BrowserInput.Fling -> tab.webView?.flingScroll(-input.velocityX.toInt(), -input.velocityY.toInt())
+            is BrowserInput.Scroll -> tab.webView?.let { scroller.scroll(it, input.distanceX, input.distanceY) }
+            is BrowserInput.Fling -> scroller.end()
             is BrowserInput.Scale -> if (!isDoubleTap(input) && input.factor in 0.02f..50f) tab.webView?.zoomBy(input.factor)
         }
     }

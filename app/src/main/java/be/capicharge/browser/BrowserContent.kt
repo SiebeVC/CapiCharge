@@ -1,121 +1,72 @@
 package be.capicharge.browser
 
-import android.graphics.Rect
-import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.key
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import be.capicharge.R
+import android.view.ViewGroup
+import be.capicharge.session.PinnedSite
+import be.capicharge.session.Sites
 import be.capicharge.ui.theme.Capi
 import be.capicharge.ui.theme.CapiShape
 import be.capicharge.ui.theme.CapiSize
 import be.capicharge.ui.theme.CapiTheme
 import be.capicharge.ui.theme.CapiType
+import kotlinx.coroutines.flow.Flow
 
 /**
- * What the car surface shows: the design's left nav rail and the page next to it (P2.4, P2.5).
- * Both start at the top of the surface; Android Auto's one remaining button (Reload) floats over
- * the page's top-right corner. Only the host's edge margin from the stable area is kept.
- * The rail gets Tabs and the address pill arrives in P3.1.
+ * What the car surface shows: the Home screen or the Browsing screen, in the regular (as drawn)
+ * or compact layout depending on the surface height. Android Auto's one action button (Reload)
+ * floats at the top right; both screens leave that corner free of controls.
  */
 @Composable
-fun BrowserContent(tab: BrowserTab, stableArea: Rect?, onHome: () -> Unit) {
+fun BrowserContent(tab: BrowserTab, pins: Flow<List<PinnedSite>>, actions: BrowserActions) {
     val c = Capi.colors
-    val margin = with(LocalDensity.current) { (stableArea?.left ?: 0).toDp() }
-
-    Row(Modifier.fillMaxSize().background(c.bg).padding(margin)) {
-        NavRail(tab, onHome)
-        Box(Modifier.fillMaxSize().clip(RoundedCornerShape(CapiShape.card))) {
-            val view = tab.webView
-            if (view != null) {
-                key(view) { AndroidView(factory = { view }, modifier = Modifier.fillMaxSize()) }
-            }
-            val error = tab.error
-            if (error != null) {
-                ErrorPage(error, onRetry = tab::retry)
-            } else if (tab.progress in 1..99) {
-                Box(Modifier.fillMaxWidth().height(4.dp).background(c.track)) {
-                    Box(Modifier.fillMaxWidth(tab.progress / 100f).height(4.dp).background(c.accent))
-                }
-            }
-            if (error == null && Urls.isInsecure(tab.url)) {
-                NotSecureMark(Modifier.align(Alignment.BottomStart).padding(12.dp))
+    val pinList by pins.collectAsState(initial = emptyList())
+    BoxWithConstraints(Modifier.fillMaxSize().background(c.bg)) {
+        val d = if (maxHeight >= CarDimens.REGULAR_MIN_HEIGHT) CarDimens.Regular else CarDimens.Compact
+        // The WebView stays composed under Home: taking it out of the view tree and back loses
+        // its GPU surface (blank page). Home covers it and swallows the touches.
+        val pinned = pinList.any { Sites.samePage(it.url, tab.url) }
+        BrowsingScreen(tab, pinned, actions, d)
+        if (tab.showingHome) {
+            Box(Modifier.fillMaxSize().background(c.bg).pointerInput(Unit) { awaitEachGesture { awaitFirstDown() } }) {
+                HomeScreen(pinList, actions, d)
             }
         }
+        // Full screen (e.g. a video) covers everything, nav rail and address pill included.
+        tab.fullscreenView?.let { view ->
+            AndroidView(
+                factory = {
+                    (view.parent as? ViewGroup)?.removeView(view)
+                    view
+                },
+                modifier = Modifier.fillMaxSize().background(Color.Black),
+            )
+        }
     }
-}
-
-/** Left nav rail (design: *Browsing*). Buttons are 72 dp, above the 64 dp minimum (QS-5). */
-@Composable
-private fun NavRail(tab: BrowserTab, onHome: () -> Unit) {
-    Column(
-        modifier = Modifier.width(CapiSize.navRail).fillMaxHeight(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
-    ) {
-        RailButton(R.drawable.ic_back, "Back", enabled = tab.canGoBack, onClick = tab::back)
-        RailButton(R.drawable.ic_forward, "Forward", enabled = tab.canGoForward, onClick = tab::forward)
-        RailButton(R.drawable.ic_home, "Home", onClick = onHome)
-    }
-}
-
-@Composable
-private fun RailButton(@DrawableRes icon: Int, label: String, enabled: Boolean = true, onClick: () -> Unit) {
-    val c = Capi.colors
-    Box(
-        modifier = Modifier
-            .size(CapiSize.control)
-            .clip(RoundedCornerShape(CapiShape.button))
-            .background(c.control)
-            .clickable(enabled = enabled, onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            painterResource(icon),
-            contentDescription = label,
-            tint = if (enabled) c.text else c.textDisabled,
-            modifier = Modifier.size(32.dp),
-        )
-    }
-}
-
-@Composable
-private fun NotSecureMark(modifier: Modifier = Modifier) {
-    val c = Capi.colors
-    Text(
-        "Not secure",
-        style = CapiType.caption,
-        color = c.warning,
-        modifier = modifier
-            .background(c.surfaceRaised, RoundedCornerShape(CapiShape.button))
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-    )
 }
 
 /** Error page with Retry (P2.6). */

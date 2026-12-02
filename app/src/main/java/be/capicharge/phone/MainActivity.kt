@@ -13,14 +13,19 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -30,6 +35,10 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import be.capicharge.R
+import be.capicharge.appGraph
+import be.capicharge.browser.Urls
+import be.capicharge.session.PinnedSite
+import kotlinx.coroutines.launch
 import be.capicharge.ui.theme.Capi
 import be.capicharge.ui.theme.CapiShape
 import be.capicharge.ui.theme.CapiTheme
@@ -40,18 +49,42 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { CapiTheme { PhoneHome() } }
+        val shortcuts = appGraph.shortcuts
+        setContent {
+            CapiTheme {
+                val pins by shortcuts.pins.collectAsState(initial = emptyList())
+                val scope = rememberCoroutineScope()
+                val editor = remember {
+                    object : PinEditor {
+                        override fun add(url: String, label: String) {
+                            scope.launch { shortcuts.pin(Urls.normalize(url), label) }
+                        }
+                        override fun rename(site: PinnedSite, label: String) {
+                            scope.launch { shortcuts.rename(site.id, label) }
+                        }
+                        override fun unpin(site: PinnedSite) {
+                            scope.launch { shortcuts.unpin(site.id) }
+                        }
+                        override fun move(from: Int, to: Int) {
+                            scope.launch { shortcuts.move(from, to) }
+                        }
+                    }
+                }
+                PhoneHome { PinnedSitesSection(pins, editor) }
+            }
+        }
     }
 }
 
 @Composable
-fun PhoneHome() {
+fun PhoneHome(pinnedSites: @Composable () -> Unit = {}) {
     val c = Capi.colors
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(c.bg)
             .safeDrawingPadding()
+            .verticalScroll(rememberScrollState())
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(28.dp),
     ) {
@@ -78,6 +111,7 @@ fun PhoneHome() {
                 color = c.textSecondary,
             )
         }
+        pinnedSites()
     }
 }
 
@@ -104,7 +138,6 @@ private fun Header() {
             style = CapiType.wordmark,
         )
     }
-    Spacer(Modifier.height(0.dp))
 }
 
 @Preview(name = "Dark", widthDp = 400, heightDp = 800)

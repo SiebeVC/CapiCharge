@@ -3,17 +3,52 @@ package be.capicharge.debug
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.os.Handler
+import android.os.Looper
+import android.util.Base64
+import android.util.Log
 import be.capicharge.appGraph
+import be.capicharge.browser.BrowserInput
 
 /**
- * Debug builds only: open a URL in the car tab from adb, for testing before the car keyboard
- * exists (P4), e.g. the renderer-crash recovery of P2.6:
+ * Debug builds only: drive the car browser from adb, for testing without touching the head unit.
+ *
+ * Open a URL (e.g. the renderer-crash test of P2.6):
  *
  *     adb shell am broadcast -n be.capicharge/.debug.DebugLoadReceiver --es url chrome://crash
+ *
+ * Run JavaScript in the page; the result is logged under `CapiDebug`:
+ *
+ *     adb shell am broadcast -n be.capicharge/.debug.DebugLoadReceiver --es js 'document.title'
+ *
+ * Replay a car scroll gesture: total distance in px, split into steps 16 ms apart, the way
+ * Android Auto delivers a drag (`--ei` values; positive dy scrolls the content up):
+ *
+ *     adb shell am broadcast -n be.capicharge/.debug.DebugLoadReceiver --ei dy 300 --ei steps 60
  */
 class DebugLoadReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        val url = intent.getStringExtra("url") ?: return
-        context.appGraph.activeTab?.load(url)
+        val graph = context.appGraph
+        intent.getStringExtra("url")?.let { graph.activeTab?.load(it) }
+        // Run JavaScript in the page and log the result under "CapiDebug" (--es js '...', or --es js64 <base64> to avoid shell quoting).
+        val js = intent.getStringExtra("js")
+            ?: intent.getStringExtra("js64")?.let { String(Base64.decode(it, Base64.DEFAULT)) }
+        js?.let { js ->
+            graph.activeTab?.webView?.evaluateJavascript(js) { Log.i("CapiDebug", it) }
+        }
+
+        val dy = intent.getIntExtra("dy", 0)
+        val dx = intent.getIntExtra("dx", 0)
+        if (dx == 0 && dy == 0) return
+        val input = graph.carInput ?: return
+        val steps = intent.getIntExtra("steps", 30).coerceAtLeast(1)
+        val interval = intent.getIntExtra("interval", 16).toLong()
+        val main = Handler(Looper.getMainLooper())
+        repeat(steps) { i ->
+            main.postDelayed({ input(BrowserInput.Scroll(dx / steps.toFloat(), dy / steps.toFloat())) }, i * interval)
+        }
+        if (intent.getBooleanExtra("fling", false)) {
+            main.postDelayed({ input(BrowserInput.Fling(-dx * 4f, -dy * 4f)) }, steps * interval)
+        }
     }
 }

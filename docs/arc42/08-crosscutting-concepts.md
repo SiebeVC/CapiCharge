@@ -19,6 +19,13 @@ flowchart LR
   band of 88 of 400 px, too much for a browser. So Back, Forward and Home are in our own nav rail on the surface, the
   action strip keeps only the one action the template requires (Reload), and the page starts at the top: that button
   overlaps the page's top-right corner. Only the host's edge margin (the stable area's left inset) is applied.
+- The WebView stays in the view tree under the *Home* screen. Taking it out and putting it back loses its GPU surface
+  (blank page). Home covers it, swallows touches, and pauses the page's video and audio (`WebView.onPause()` plus a
+  script that pauses media elements).
+- The WebView gets `MATCH_PARENT` layout params. With Compose's default (wrap content) pages saw a 0 px tall viewport, so
+  `100vh` consent dialogs were invisible and inner scroll areas collapsed.
+- Full screen (`WebChromeClient.onShowCustomView`, e.g. a video player) is drawn over the whole surface, nav rail
+  included. Back or the page's own button leaves it.
 - `onSurfaceDestroyed` releases the virtual display. Tabs aren't lost: they're restored from `session`.
 - A private virtual display that shows only our own content needs no special permission.
 - The manifest declares the navigation category and the `androidx.car.app.NAVIGATION_TEMPLATES` and
@@ -39,14 +46,17 @@ template-only UI don't apply here, because of ADR-1.
 | Car event (`SurfaceCallback`) | Car API level | Mapped to |
 |-------------------------------|---------------|-----------|
 | `onClick(x, y)` | 5 | `ACTION_DOWN` + `ACTION_UP` at (x, y) |
-| `onScroll(dx, dy)` | 2, pan mode only | `WebView.scrollBy(dx, dy)` |
-| `onFling(vx, vy)` | 2, pan mode only | `WebView.flingScroll(-vx, -vy)` |
+| `onScroll(dx, dy)` | 2, pan mode only | A simulated finger drag on the WebView (`TouchScroller`): `ACTION_DOWN`, then `ACTION_MOVE` by (-dx, -dy) |
+| `onFling(vx, vy)` | 2, pan mode only | Lifts the simulated finger (`ACTION_UP`); Chromium flings with the drag's own speed |
 | `onScale(fx, fy, factor)` | 2 | `WebView.zoomBy(factor)`; a factor of exactly 2.0 is Android Auto's double-tap zoom and is ignored |
 
 - The manifest sets `androidx.car.app.minCarApiLevel = 5` so `onClick` is always available.
 - The Car App Library documents scroll and fling as pan-mode events. In the P0 spike (Android Auto 18.1, Car API level 8,
   DHU) scroll events arrived **without** entering pan mode. `BrowserScreen` still adds `Action.PAN` to the map action
   strip as a fallback for hosts that need it.
+- Scrolling is a drag, not `WebView.scrollBy`: `scrollBy` only moves the document, and web apps (VRT MAX, VTM GO)
+  scroll an inner element. The drag starts in the middle of the page, restarts there when it would leave the page, and
+  ends 120 ms after the last scroll event. The car sends drags as many 1–3 px scroll events.
 - Coordinates arrive in surface pixels, the same as the virtual display, so only the stable-area offset has to be applied.
 - Rotary controllers and touchpads (head units without a touchscreen) aren't supported in version 1.
 
@@ -101,5 +111,11 @@ Two input paths, one broker (`TextInputBroker`):
 - HTTPS preferred: typed addresses without a scheme get `https://`. `http://` pages show a "Not secure" mark instead of the lock icon in the address pill.
 - JavaScript is enabled. File access, content access and `addJavascriptInterface` are disabled. The focus-tracking script talks
   back via `WebMessagePort`, not a JavaScript interface.
+- Third-party cookies are accepted: consent and login flows hop between domains (vtmgo.be → myprivacy.dpgmedia.be).
+- Of the page permission requests only `RESOURCE_PROTECTED_MEDIA_ID` (Widevine DRM video) is granted; camera,
+  microphone and the rest are denied. Geolocation is off.
+- Sites must see a browser, not an embedded WebView: the user agent drops the WebView markers (`; wv`, `Version/4.0`),
+  and a document-start script (`androidx.webkit`) adds an empty `window.chrome`. Without it VRT MAX took the WebView for
+  Safari and chose a FairPlay stream that can't play.
 - Release host validator: only Google's Android Auto hosts (`hosts_allowlist_sample`) may bind the service.
 - Nothing is sent anywhere except the websites visited and the GitHub update check.

@@ -1,14 +1,19 @@
 package be.capicharge.browser
 
 import android.webkit.WebSettings
+import org.junit.Assert.assertEquals
 import org.junit.Test
+import org.mockito.Mockito.`when`
 import org.mockito.Mockito.mock
 import org.mockito.Mockito.verify
 
 /** P2.7: the WebView can't reach files, content providers or app code. */
 class WebViewSecurityTest {
 
-    private val settings: WebSettings = mock(WebSettings::class.java).also { it.applyCapiDefaults() }
+    private val settings: WebSettings = mock(WebSettings::class.java).also {
+        `when`(it.userAgentString).thenReturn(WEBVIEW_UA)
+        it.applyCapiDefaults()
+    }
 
     @Test
     fun blocksLocalAccess() {
@@ -39,5 +44,18 @@ class WebViewSecurityTest {
     @Test
     fun noDoubleTapZoom() {
         verify(settings).useWideViewPort = false
+    }
+
+    @Test
+    fun userAgentLooksLikeChrome() {
+        verify(settings).userAgentString = CHROME_UA
+        assertEquals(CHROME_UA, chromeUserAgent(CHROME_UA))
+    }
+
+    private companion object {
+        const val WEBVIEW_UA = "Mozilla/5.0 (Linux; Android 17; SM-S931B Build/CP2A.260605.016; wv) " +
+            "AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/158.0.8127.51 Mobile Safari/537.36"
+        const val CHROME_UA = "Mozilla/5.0 (Linux; Android 17; SM-S931B Build/CP2A.260605.016) " +
+            "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.8127.51 Mobile Safari/537.36"
     }
 }

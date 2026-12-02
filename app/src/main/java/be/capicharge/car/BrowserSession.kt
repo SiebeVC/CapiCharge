@@ -7,7 +7,6 @@ import androidx.car.app.Session
 import be.capicharge.appGraph
 import be.capicharge.browser.BrowserHost
 import be.capicharge.browser.BrowserTab
-import be.capicharge.browser.Urls
 
 /**
  * One connection to the car screen. It owns the tab, so the page survives surface changes.
@@ -17,9 +16,11 @@ class BrowserSession : Session() {
     private var screen: BrowserScreen? = null
 
     override fun onCreateScreen(intent: Intent): Screen {
-        val tab = BrowserTab(Urls.DEFAULT_HOME)
-        carContext.appGraph.activeTab = tab
-        val host = BrowserHost(carContext, tab)
+        val graph = carContext.appGraph
+        val tab = BrowserTab()
+        graph.activeTab = tab
+        val host = BrowserHost(carContext, tab, graph.shortcuts.pins)
+        graph.carInput = host::onInput
         return BrowserScreen(carContext, host).also { screen = it }
     }
 

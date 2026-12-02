@@ -25,8 +25,8 @@ class SurfaceBridge(
     override fun onSurfaceDestroyed(container: SurfaceContainer) = host.detach()
 
     override fun onStableAreaChanged(stableArea: Rect) {
+        // Layout keeps the top-right corner free for the host's one button; logged for tuning.
         Log.i(TAG, "stable area $stableArea")
-        host.setStableArea(stableArea)
     }
 
     override fun onVisibleAreaChanged(visibleArea: Rect) {
@@ -35,11 +35,15 @@ class SurfaceBridge(
 
     override fun onClick(x: Float, y: Float) = host.onInput(BrowserInput.Tap(x, y))
 
-    override fun onScroll(distanceX: Float, distanceY: Float) =
+    override fun onScroll(distanceX: Float, distanceY: Float) {
+        Log.d(TAG, "scroll $distanceX, $distanceY")
         host.onInput(BrowserInput.Scroll(distanceX, distanceY))
+    }
 
-    override fun onFling(velocityX: Float, velocityY: Float) =
+    override fun onFling(velocityX: Float, velocityY: Float) {
+        Log.d(TAG, "fling $velocityX, $velocityY")
         host.onInput(BrowserInput.Fling(velocityX, velocityY))
+    }
 
     override fun onScale(focusX: Float, focusY: Float, scaleFactor: Float) {
         Log.i(TAG, "scale $scaleFactor at ($focusX, $focusY)")

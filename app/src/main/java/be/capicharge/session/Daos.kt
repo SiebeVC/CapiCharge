@@ -27,6 +27,12 @@ interface ShortcutDao {
     @Query("SELECT * FROM shortcuts ORDER BY position")
     fun observeAll(): Flow<List<ShortcutEntity>>
 
+    @Query("SELECT * FROM shortcuts ORDER BY position")
+    suspend fun getAll(): List<ShortcutEntity>
+
+    @Update
+    suspend fun updateAll(shortcuts: List<ShortcutEntity>)
+
     @Insert
     suspend fun insert(shortcut: ShortcutEntity): Long
 
