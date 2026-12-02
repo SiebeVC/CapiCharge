@@ -81,7 +81,7 @@ fun HomeScreen(pins: List<PinnedSite>, actions: BrowserActions, d: CarDimens) {
         }
         if (!d.compact) Headline(d)
 
-        SearchBar(d, onClick = actions::search)
+        SearchBar(d, onClick = actions::typeAddress)
 
         Column(verticalArrangement = Arrangement.spacedBy(d.groupGap)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -133,7 +133,7 @@ private fun LogoTile(d: CarDimens) {
     }
 }
 
-/** The design's 96 dp search bar. Tapping it opens the car keyboard once P4 is built. */
+/** The design's 96 dp search bar. Tapping it opens the car keyboard. */
 @Composable
 private fun SearchBar(d: CarDimens, onClick: () -> Unit) {
     val c = Capi.colors
@@ -226,7 +226,7 @@ private object NoActions : BrowserActions {
     override fun open(site: PinnedSite) = Unit
     override fun togglePin() = Unit
     override fun unpin(site: PinnedSite) = Unit
-    override fun search() = Unit
+    override fun typeAddress() = Unit
 }
 
 @Preview(name = "Home · regular", widthDp = 1920, heightDp = 720)

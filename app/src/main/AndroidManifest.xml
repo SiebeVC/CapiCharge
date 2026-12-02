@@ -5,6 +5,8 @@
     <!-- Navigation apps get a drawable surface on the car screen (ADR-1). -->
     <uses-permission android:name="androidx.car.app.NAVIGATION_TEMPLATES" />
     <uses-permission android:name="androidx.car.app.ACCESS_SURFACE" />
+    <!-- "Type for the car" notification with an inline reply field (P4.7). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:name=".CapiChargeApp"
@@ -33,6 +35,11 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Text typed into the "Type for the car" notification (P4.7). -->
+        <receiver
+            android:name=".phone.TypeReplyReceiver"
+            android:exported="false" />
 
         <!-- Car-side entry point, listed as a navigation app so it gets the car surface. -->
         <service

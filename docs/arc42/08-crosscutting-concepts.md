@@ -69,9 +69,15 @@ Two input paths, one broker (`TextInputBroker`):
 | Car keyboard (`SearchTemplate`) | Address bar, focused web text fields | The host may lock the keyboard while driving. Plain text only. |
 | Phone companion "Send to car" | Same targets | Needs the phone in hand. |
 
-- An injected script (`focusin` / `focusout` listeners) tells the broker when a web text field gets focus.
-- Text is written into the field with `evaluateJavascript`, followed by `input` and `change` events, so web frameworks notice.
-- Password fields work the same way. The text is never logged or stored by CapiCharge.
+- A document-start script in every frame (`FieldScript`) reports text fields through a WebView message listener
+  (`addWebMessageListener`, object `capiInput`): `focus`, `blur`, and `tap`. A tap is a focus within a second of a
+  real touch, or a click on a field that already has focus; only taps open the keyboard, so autofocus doesn't.
+- Text goes back to the frame that reported the field. The script sets the value through the native setter and fires
+  `input` and `change`, so frameworks like React notice. Then it moves to the form's next text field, or the app
+  presses a real Enter key (`KeyEvent.KEYCODE_ENTER`) so the page's own submit handling runs.
+- Password fields work the same way, but their value is never sent to the app. Typed text is never logged or stored.
+  The car keyboard can't hide what you type; its hint says so.
+- The phone gets a "Type for the car" notification with an inline reply field while the car waits for text.
 
 ## 8.4 Persistence
 

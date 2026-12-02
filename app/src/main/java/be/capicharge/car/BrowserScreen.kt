@@ -5,7 +5,6 @@ import android.os.Looper
 import androidx.annotation.DrawableRes
 import androidx.car.app.AppManager
 import androidx.car.app.CarContext
-import androidx.car.app.CarToast
 import androidx.car.app.Screen
 import androidx.car.app.model.Action
 import androidx.car.app.model.ActionStrip
@@ -20,6 +19,9 @@ import be.capicharge.R
 import be.capicharge.appGraph
 import be.capicharge.browser.BrowserActions
 import be.capicharge.browser.BrowserHost
+import be.capicharge.browser.FieldListener
+import be.capicharge.browser.TextSink
+import be.capicharge.browser.TextTarget
 import be.capicharge.session.PinnedSite
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -54,13 +56,49 @@ class BrowserScreen(carContext: CarContext, private val host: BrowserHost) : Scr
             override fun onCreate(owner: LifecycleOwner) {
                 main.postDelayed(checkSurface, SURFACE_TIMEOUT_MS)
                 lifecycleScope.launch { graph.shortcuts.fetchMissingIcons() }
+                connectTextInput()
             }
 
             override fun onDestroy(owner: LifecycleOwner) {
                 main.removeCallbacks(checkSurface)
+                host.tab.fieldListener = null
+                graph.textInput.detach()
                 host.detach()
             }
         })
+    }
+
+    /** Text from the car keyboard and the phone goes to this tab; page fields report to the broker (P4). */
+    private fun connectTextInput() {
+        val broker = graph.textInput
+        val tab = host.tab
+        broker.attach(object : TextSink {
+            override fun load(url: String) = tab.load(url)
+            override fun fillField(text: String) = tab.fillField(text)
+        })
+        tab.fieldListener = object : FieldListener {
+            override fun onFieldFocused(field: TextTarget.WebField) = broker.onFieldFocused(field)
+            override fun onFieldTapped(field: TextTarget.WebField) = broker.onFieldTapped(field)
+            override fun onFieldBlurred() = broker.onFieldBlurred()
+        }
+        lifecycleScope.launch {
+            broker.request.collect { target -> if (target != null && keyboard == null) showKeyboard(target) }
+        }
+    }
+
+    private var keyboard: TextEntryScreen? = null
+
+    private fun showKeyboard(target: TextTarget) {
+        // The address starts empty: deleting a long URL key by key on the car keyboard is tedious.
+        val initial = (target as? TextTarget.WebField)?.value.orEmpty()
+        val screen = TextEntryScreen(carContext, target, graph.textInput, initial, graph.shortcuts.pins, onOpenSite = ::open)
+        screen.lifecycle.addObserver(object : DefaultLifecycleObserver {
+            override fun onDestroy(owner: LifecycleOwner) {
+                if (keyboard === screen) keyboard = null
+            }
+        })
+        keyboard = screen
+        screenManager.push(screen)
     }
 
     private fun surfaceReady() {
@@ -104,9 +142,7 @@ class BrowserScreen(carContext: CarContext, private val host: BrowserHost) : Scr
         lifecycleScope.launch { graph.shortcuts.unpin(site.id) }
     }
 
-    override fun search() {
-        CarToast.makeText(carContext, "Typing arrives in a later update", CarToast.LENGTH_SHORT).show()
-    }
+    override fun typeAddress() = graph.textInput.openAddressKeyboard()
 
     private fun iconAction(@DrawableRes icon: Int, onClick: () -> Unit) =
         Action.Builder()

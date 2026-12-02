@@ -49,13 +49,18 @@ sequenceDiagram
 
 ## 6.4 Entering text with the car keyboard
 
-1. **Address bar:** the driver taps **Address** in the action strip.
-   **Web form:** the page focuses a text field. A small injected script reports the focus to `TextInputBroker`.
-2. `TextEntryScreen` (`SearchTemplate`) is pushed. The host shows its keyboard. The host may lock the keyboard while driving.
-3. On submit, `TextInputBroker` delivers the text:
-   - address bar: a URL is loaded directly; anything else goes to the search engine;
-   - web field: the text is set on the focused element through `evaluateJavascript` and an `input` event is fired.
-4. The screen is popped.
+1. **Address bar:** the driver taps the address pill or the Home search bar.
+   **Web form:** the driver taps a text field. The injected field script reports the tap to `TextInputBroker`. A field
+   the page focuses on its own (autofocus) only becomes the target; it doesn't open the keyboard.
+2. `TextEntryScreen` (`SearchTemplate`) is pushed. The host shows its keyboard. The address starts empty and lists
+   matching pinned sites; a web field starts with its current text (empty for passwords). At the same time the phone
+   shows a "Type for the car" notification (6.5).
+3. On Search, `TextInputBroker` delivers the text:
+   - address bar: an address is loaded directly; anything else goes to the search engine;
+   - web field: the field script sets the value with the native setter and fires `input` and `change`. If the form
+     has another text field after it, that field gets focus and the keyboard opens again for it (like Next on a phone
+     keyboard); otherwise the app presses a real Enter key, so the page submits.
+4. The screen is popped. It also closes when the text arrives from the phone instead.
 
 ## 6.5 Sending text from the phone
 
@@ -73,7 +78,10 @@ sequenceDiagram
     end
 ```
 
-The phone screen shows the current target ("Address bar" or "Field on example.com") so the user knows where the text will go.
+The phone screen shows the current target ("Address or search", or the field's label) so the user knows where the
+text will go. While the car waits for text, the phone also shows a "Type for the car" notification: its inline reply
+field opens the phone keyboard without unlocking into the app, and the reply goes through the same `send`. If the app
+is open, its "Send to car" field takes focus instead.
 
 ## 6.6 Disconnecting
 

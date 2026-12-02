@@ -88,6 +88,8 @@ and may be locked while driving. The phone is always available but needs the use
 **Decision.** Support both, behind one `TextInputBroker` that knows the current target (address bar or focused web field).
 
 **Consequences.** A small injected script tracks focused fields. The phone screen must show what the text will go into.
+While the car waits for text, the phone shows a notification with an inline reply field, so typing on the phone
+doesn't need the app open.
 
 ## ADR-7: No driving lock
 

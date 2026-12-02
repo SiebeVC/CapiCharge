@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.CookieManager
@@ -19,10 +20,19 @@ import android.webkit.WebViewClient
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.webkit.JavaScriptReplyProxy
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
+import org.json.JSONObject
 
 private const val CRASH_LOOP_MS = 10_000L
+
+/** Text fields on the page, reported by [FIELD_SCRIPT] (P4.3). */
+interface FieldListener {
+    fun onFieldFocused(field: TextTarget.WebField)
+    fun onFieldTapped(field: TextTarget.WebField)
+    fun onFieldBlurred()
+}
 
 /** Why the page couldn't be shown (P2.6). */
 data class PageError(val url: String, val description: String)
@@ -53,6 +63,12 @@ class BrowserTab(startUrl: String? = null) {
 
     /** Called with the page URL when the page's icon arrives, to store favicons of pinned sites. */
     var onIcon: (pageUrl: String, icon: Bitmap) -> Unit = { _, _ -> }
+
+    /** Told about focused and tapped text fields on the page. */
+    var fieldListener: FieldListener? = null
+
+    /** The frame that last reported a text field; [fillField] writes there. */
+    private var fieldFrame: JavaScriptReplyProxy? = null
 
     private var webCanGoBack = false
     private var webCanGoForward = false
@@ -132,6 +148,33 @@ class BrowserTab(startUrl: String? = null) {
         callback.onCustomViewHidden()
     }
 
+    /** Writes [text] into the page's last focused text field, then presses Enter (P4.4). */
+    fun fillField(text: String) {
+        val frame = fieldFrame ?: return
+        frame.postMessage(JSONObject().put("type", "fill").put("text", text).toString())
+    }
+
+    private fun onFieldMessage(data: String, frame: JavaScriptReplyProxy) {
+        // Never log `data`: it can hold what the user typed.
+        val msg = runCatching { JSONObject(data) }.getOrNull() ?: return
+        fun field() = TextTarget.WebField(msg.optString("label"), msg.optString("value"), msg.optBoolean("password"))
+        when (msg.optString("type")) {
+            "focus" -> { fieldFrame = frame; fieldListener?.onFieldFocused(field()) }
+            "tap" -> { fieldFrame = frame; fieldListener?.onFieldTapped(field()) }
+            "blur" -> fieldListener?.onFieldBlurred()
+            "filled" -> pressEnter()
+        }
+    }
+
+    /** A real Enter key, so the page submits its form or runs its own Enter handling. */
+    private fun pressEnter() {
+        val view = webView ?: return
+        view.requestFocus()
+        val now = SystemClock.uptimeMillis()
+        view.dispatchKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_ENTER, 0))
+        view.dispatchKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_ENTER, 0))
+    }
+
     fun reload() {
         if (error != null) retry() else webView?.reload()
     }
@@ -150,8 +193,14 @@ class BrowserTab(startUrl: String? = null) {
             // collapsing scroll containers (VRT MAX, VTM GO).
             layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
             settings.applyCapiDefaults()
+            if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
+                WebViewCompat.addWebMessageListener(this, FIELD_LISTENER, setOf("*")) { _, message, _, _, frame ->
+                    message.data?.let { onFieldMessage(it, frame) }
+                }
+            }
             if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
                 WebViewCompat.addDocumentStartJavaScript(this, CHROME_OBJECT_SCRIPT, setOf("*"))
+                WebViewCompat.addDocumentStartJavaScript(this, FIELD_SCRIPT, setOf("*"))
             }
             // Consent and login flows hop between domains (e.g. vtmgo.be -> myprivacy.dpgmedia.be).
             CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
@@ -204,6 +253,8 @@ class BrowserTab(startUrl: String? = null) {
 
     private inner class Client : WebViewClient() {
         override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
+            fieldFrame = null
+            fieldListener?.onFieldBlurred()
             this@BrowserTab.url = url
             if (error?.url != url) error = null
         }

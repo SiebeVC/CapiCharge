@@ -14,6 +14,6 @@ interface BrowserActions {
 
     fun unpin(site: PinnedSite)
 
-    /** The search bar on Home. Typing arrives in P4. */
-    fun search()
+    /** The Home search bar or the address pill: open the keyboard for the address (P4.2). */
+    fun typeAddress()
 }

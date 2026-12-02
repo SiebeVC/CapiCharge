@@ -17,6 +17,10 @@ import be.capicharge.browser.BrowserInput
  *
  *     adb shell am broadcast -n be.capicharge/.debug.DebugLoadReceiver --es url chrome://crash
  *
+ * Send text as if typed on the car keyboard or the phone:
+ *
+ *     adb shell am broadcast -n be.capicharge/.debug.DebugLoadReceiver --es send 'example.com'
+ *
  * Run JavaScript in the page; the result is logged under `CapiDebug`:
  *
  *     adb shell am broadcast -n be.capicharge/.debug.DebugLoadReceiver --es js 'document.title'
@@ -30,6 +34,8 @@ class DebugLoadReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val graph = context.appGraph
         intent.getStringExtra("url")?.let { graph.activeTab?.load(it) }
+        // Same path as pressing Search on the car keyboard or Send on the phone (--es send 'text').
+        intent.getStringExtra("send")?.let { graph.textInput.send(it) }
         // Run JavaScript in the page and log the result under "CapiDebug" (--es js '...', or --es js64 <base64> to avoid shell quoting).
         val js = intent.getStringExtra("js")
             ?: intent.getStringExtra("js64")?.let { String(Base64.decode(it, Base64.DEFAULT)) }

@@ -27,7 +27,7 @@ flowchart LR
 | [P1](#p1-foundation) | Replace the charging skeleton with the real structure | Empty browser app that Android Auto launches as a navigation app |
 | [P2](#p2-browsing-core) | Browse one page on the car screen | Load, tap links, scroll, back/forward/reload |
 | ✅ [P3](#p3-nav-rail-and-pinned-sites) | The design's nav rail, address pill and Home screen with your pinned sites | Pin, open, rename, reorder, unpin sites |
-| [P4](#p4-text-input) | Type URLs and fill in web forms | Car keyboard and phone "Send to car" |
+| ✅ [P4](#p4-text-input) | Type URLs and fill in web forms | Car keyboard and phone "Send to car" |
 | [P5](#p5-tabs-and-sessions) | Several tabs, everything restored | Tabs and logins survive disconnects and reboots |
 | [P6](#p6-distribution) | Install and update with adb as a Play Store app | Signed releases on GitHub, update check, setup guide |
 | [P7](#p7-polish-and-v10) | Ready for daily use | Car-UI polish, performance, tests, v1.0.0 release |
@@ -101,12 +101,13 @@ See [ADR-6](arc42/09-architecture-decisions.md#adr-6-two-text-input-paths-car-ke
 
 | ID | Feature | Size | Depends on | Done when |
 |----|---------|------|------------|-----------|
-| P4.1 | `TextInputBroker` with targets "address bar" and "focused web field" | S | P2 | Unit tests for routing |
-| P4.2 | `TextEntryScreen` (`SearchTemplate`) opened from the address pill and the Home search bar; URL vs search detection; suggestions from pinned sites and open tabs | M | P4.1 | Typing `example.com` or `weather ghent` does the right thing |
-| P4.3 | Focus-tracking script (`focusin`/`focusout`) via `WebMessagePort` | M | P4.1 | Broker knows when a page field is focused |
-| P4.4 | Fill a focused field with car keyboard text, firing `input` and `change` events | M | P4.2, P4.3 | Log in to a test site using the car keyboard |
-| P4.5 | Phone "Send to car" screen showing the current target | M | P4.1 | Text typed on the phone lands in the car |
-| P4.6 | Search engine setting on the phone | S | P1.4, P4.2 | Searches use the chosen engine |
+| ✅ P4.1 | `TextInputBroker` with targets "address bar" and "focused web field" | S | P2 | Unit tests for routing |
+| ✅ P4.2 | `TextEntryScreen` (`SearchTemplate`) opened from the address pill and the Home search bar; URL vs search detection; suggestions from pinned sites (open tabs join with P5); the address starts empty | M | P4.1 | Typing `example.com` or `weather ghent` does the right thing |
+| ✅ P4.3 | Focus-tracking script (`focusin`/`focusout` and taps on fields) via a WebView message listener in every frame; the car keyboard opens only when you tap a field, not on autofocus | M | P4.1 | Broker knows when a page field is focused |
+| ✅ P4.4 | Fill a focused field with car keyboard text, firing `input` and `change` events; then move to the form's next text field (the keyboard opens again) or press Enter | M | P4.2, P4.3 | Log in to a test site using the car keyboard |
+| ✅ P4.5 | Phone "Send to car" screen showing the current target | M | P4.1 | Text typed on the phone lands in the car |
+| ✅ P4.6 | Search engine setting on the phone: Google (default), DuckDuckGo, Bing, Ecosia | S | P1.4, P4.2 | Searches use the chosen engine |
+| ✅ P4.7 | Type on the phone too: when the car asks for text, the phone shows a "Type for the car" notification with an inline reply field, and the open phone app focuses its "Send to car" field | S | P4.5 | Tapping a web field in the car lets you type it on the phone |
 
 ## P5 Tabs and sessions
 

@@ -1,9 +1,13 @@
 package be.capicharge.phone
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -44,15 +48,20 @@ import be.capicharge.ui.theme.CapiShape
 import be.capicharge.ui.theme.CapiTheme
 import be.capicharge.ui.theme.CapiType
 
-/** Phone-side companion screen. Shortcut management, "Send to car" and settings follow in P3–P6. */
+/** Phone-side companion screen: "Send to car", pinned sites and settings. Setup and updates follow in P6. */
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val shortcuts = appGraph.shortcuts
+        askForNotifications()
+        val graph = appGraph
+        val shortcuts = graph.shortcuts
         setContent {
             CapiTheme {
                 val pins by shortcuts.pins.collectAsState(initial = emptyList())
+                val target by graph.textInput.target.collectAsState()
+                val request by graph.textInput.request.collectAsState()
+                val searchEngine by graph.settings.searchEngine.collectAsState(initial = "")
                 val scope = rememberCoroutineScope()
                 val editor = remember {
                     object : PinEditor {
@@ -70,14 +79,28 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                 }
-                PhoneHome { PinnedSitesSection(pins, editor) }
+                PhoneHome {
+                    SendToCarSection(target, request, onSend = graph.textInput::send)
+                    PinnedSitesSection(pins, editor)
+                    SearchEngineSection(searchEngine) { engine ->
+                        scope.launch { graph.settings.setSearchEngine(engine.template) }
+                    }
+                }
             }
         }
+    }
+
+    /** The "Type for the car" notification needs this permission on Android 13+ (P4.7). */
+    private fun askForNotifications() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) return
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
+            .launch(Manifest.permission.POST_NOTIFICATIONS)
     }
 }
 
 @Composable
-fun PhoneHome(pinnedSites: @Composable () -> Unit = {}) {
+fun PhoneHome(sections: @Composable () -> Unit = {}) {
     val c = Capi.colors
     Column(
         modifier = Modifier
@@ -111,7 +134,7 @@ fun PhoneHome(pinnedSites: @Composable () -> Unit = {}) {
                 color = c.textSecondary,
             )
         }
-        pinnedSites()
+        sections()
     }
 }
 

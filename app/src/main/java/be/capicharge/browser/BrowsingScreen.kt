@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -133,6 +134,7 @@ private fun AddressPill(tab: BrowserTab, pinned: Boolean, actions: BrowserAction
             Icon(painterResource(R.drawable.ic_lock), contentDescription = "Secure", tint = c.accent, modifier = Modifier.size(22.dp))
         }
         val (host, rest) = splitAddress(tab.url)
+        // The whole text area opens the car keyboard with the address (P4.2).
         Text(
             buildAnnotatedString {
                 withStyle(SpanStyle(color = c.text, fontWeight = FontWeight(600))) { append(host) }
@@ -141,7 +143,11 @@ private fun AddressPill(tab: BrowserTab, pinned: Boolean, actions: BrowserAction
             style = CapiType.body.copy(fontSize = d.addressText),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight()
+                .clickable(onClickLabel = "Edit address", onClick = actions::typeAddress)
+                .wrapContentHeight(Alignment.CenterVertically),
         )
         PinToggle(pinned, d, onClick = actions::togglePin)
     }
