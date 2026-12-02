@@ -1,0 +1,12 @@
+[versions]
+agp = "9.4.1"
+carApp = "1.7.0"
+coreKtx = "1.16.0"
+
+[libraries]
+androidx-car-app = { group = "androidx.car.app", name = "app", version.ref = "carApp" }
+androidx-car-app-projected = { group = "androidx.car.app", name = "app-projected", version.ref = "carApp" }
+androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }

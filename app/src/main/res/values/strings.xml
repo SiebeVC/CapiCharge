@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">CapiCharge</string>
+    <string name="phone_message">CapiCharge runs on your car\'s screen. Connect your phone to Android Auto to get started.</string>
+</resources>
