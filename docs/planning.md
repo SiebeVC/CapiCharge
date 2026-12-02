@@ -5,6 +5,7 @@ car (or on the Desktop Head Unit). There are no dates: a phase starts when the o
 
 **Sizes:** S = an evening, M = a few evenings, L = a week or more of evenings.
 **IDs** are referenced in commits and `Depends on` columns.
+**Status:** ✅ done, 🚧 in progress, no mark = not started. Kept up to date with every change (see `CLAUDE.md`).
 
 ## Overview
 
@@ -57,6 +58,7 @@ Pays off [TD1](arc42/11-risks-and-technical-debt.md#112-technical-debt).
 | P1.3 | Room database (`TabEntity`, `ShortcutEntity`) with exported schemas | S | P1.2 | Schema JSON is committed |
 | P1.4 | `SettingsRepository` on DataStore (search engine, home page) | S | P1.2 | Settings survive an app restart |
 | P1.5 | CI: build and unit tests on every push (GitHub Actions) | S | P1.2 | Green check on `main` |
+| ✅ P1.6 | JUnit set up; Claude Code hook runs `gradlew test` before every `git push` and blocks it on failure | S | – | A failing test blocks the push |
 
 ## P2 Browsing core
 

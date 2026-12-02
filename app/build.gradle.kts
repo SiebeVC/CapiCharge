@@ -35,4 +35,6 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     // Lets the car app run on phones projecting to Android Auto.
     runtimeOnly(libs.androidx.car.app.projected)
+
+    testImplementation(libs.junit)
 }
