@@ -426,6 +426,10 @@ class BrowserTab(
         }
 
         override fun onReceivedIcon(view: WebView, icon: Bitmap) {
+            // A late icon of the page before can arrive after the next page started (the YouTube
+            // pin got VTM GO's icon): only take the icon of the page the WebView shows now.
+            val current = view.favicon
+            if (current == null || !current.sameAs(icon)) return
             this@BrowserTab.icon = icon.asImageBitmap()
             onIcon(view.url ?: url, icon)
         }

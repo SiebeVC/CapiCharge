@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -67,8 +68,9 @@ fun HomeScreen(pins: List<PinnedSite>, actions: BrowserActions, d: CarDimens, ta
     BoxWithConstraints {
     val narrow = maxWidth < NARROW_WIDTH
     Column(
-        // The design's left column (1.55fr of 2.55fr); the right column holds extras only.
-        modifier = Modifier.fillMaxHeight().fillMaxWidth(if (d.compact) 1f else 0.61f).padding(d.screenPadding),
+        // The design's right column holds extras only (not built yet), so the left column takes
+        // the whole width instead of leaving 40 % of the screen empty.
+        modifier = Modifier.fillMaxHeight().fillMaxWidth().padding(d.screenPadding),
         verticalArrangement = Arrangement.spacedBy(d.sectionGap),
     ) {
         Row(Modifier.fillMaxWidth().height(d.headerHeight), verticalAlignment = Alignment.CenterVertically) {
@@ -93,6 +95,8 @@ fun HomeScreen(pins: List<PinnedSite>, actions: BrowserActions, d: CarDimens, ta
             }
             // The design's tab counter; on compact screens it stays clear of Android Auto's button.
             TabCounterButton(tabCount, d, onClick = onShowTabs)
+            // Android Auto's action button (Reload) floats in the top-right corner.
+            if (!d.compact) Spacer(Modifier.width(d.actionCorner))
         }
         if (!d.compact) Headline(d)
 

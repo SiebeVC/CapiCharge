@@ -65,7 +65,8 @@ class ShortcutRepository(
     /** Fetches `/favicon.ico` for pins without an icon, e.g. the default pins (P3.7). */
     suspend fun fetchMissingIcons() {
         val store = favicons ?: return
-        dao.getAll().filter { it.faviconPath == null }.forEach { pin ->
+        // Also pins whose icon file is gone (deleted, or not restored from a backup).
+        dao.getAll().filter { pin -> pin.faviconPath.let { it == null || !java.io.File(it).exists() } }.forEach { pin ->
             store.fetch(pin.url)?.let { path -> setFavicon(pin.id, path) }
         }
     }
