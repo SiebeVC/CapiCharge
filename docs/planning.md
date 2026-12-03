@@ -143,7 +143,7 @@ See [ADR-4](arc42/09-architecture-decisions.md#adr-4-install-with-adb-as-if-from
 | ✅ P6.5 | Update check against the GitHub Releases API, at most once a day, with "Check now" on the phone screen (the repository is public, so no token) | M | P6.3 | Older install says a new version is available to install with adb |
 | 🚧 P6.6 | Setup guide on the phone screen and in the README: USB debugging, install with adb as Play Store, Android Auto Unknown sources | S | P1.2 | Scenario QS-1 with a fresh phone |
 | ✅ P6.7 | Room migration test so updates keep data: every exported schema version is built with data and opened by the current app, on the JVM with Robolectric (instrumented tests would uninstall the app) | S | P5 | Scenario QS-2 |
-| 🚧 P6.8 | Project website on GitHub Pages, from its own `gh-pages` branch (plain HTML/CSS in the design's colours and fonts): features, how it works, install guide, FAQ, links to the latest release | S | P6.3 | The site is live at `siebevc.github.io/CapiCharge` |
+| 🚧 P6.8 | Project website on GitHub Pages, from its own `gh-pages` branch (plain HTML/CSS/JS in the design's colours and fonts): an interactive recreation of the car screens (Home, Browsing, Tab overview), a Day / Night switch for the whole page, features and limits, how it works, install guide, links to the latest release | S | P6.3 | The site is live at `siebevc.github.io/CapiCharge` |
 
 ## P7 Polish and v1.0
 
