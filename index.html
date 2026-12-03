@@ -6,174 +6,183 @@
   <title>CapiCharge · a web browser for Android Auto</title>
   <meta name="description" content="CapiCharge is a web browser for the car screen through Android Auto, installed with adb. No root, no Play Store.">
   <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#F3F5F8">
   <meta property="og:title" content="CapiCharge · a web browser for Android Auto">
   <meta property="og:description" content="A web browser for the car screen through Android Auto, installed with adb. No root needed.">
   <meta property="og:image" content="assets/icon-512.png">
   <link rel="icon" type="image/png" href="assets/capicharge-logo-256.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="preload" href="assets/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
+  <script>try { if (localStorage.getItem("capicharge-mode") === "night") document.documentElement.dataset.theme = "night"; } catch {}</script>
 </head>
 <body>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+    <symbol id="i-forward" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><path d="M7 11h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2z"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M15 3l6 6-3 1-4 4 1 5-2 2-4-4-5 5-1-1 5-5-4-4 2-2 5 1 4-4z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14z"/><path d="M20 20l-3.5-3.5"/></symbol>
+    <symbol id="i-reload" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><path d="M9 9h10v11H9z"/><path d="M5 15V4h10"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  </defs>
+</svg>
+
 <header class="site-header">
-  <a class="name" href="./">
-    <img src="assets/capicharge-logo-256.png" alt="" width="32" height="32">
-    CapiCharge
+  <a class="brand" href="./" aria-label="CapiCharge home">
+    <img src="assets/capicharge-logo-256.png" alt="" width="40" height="40">
+    <span class="wordmark">capi<span>charge</span></span>
   </a>
-  <nav>
+  <nav aria-label="Site">
+    <a href="#what">What it does</a>
     <a href="#install">Install</a>
-    <a href="https://github.com/SiebeVC/CapiCharge/releases/latest">Download</a>
     <a href="https://github.com/SiebeVC/CapiCharge">GitHub</a>
   </nav>
 </header>
 
 <main>
 
-  <section class="intro">
-    <img class="mascot" src="assets/capicharge-logo-sleeping.png" alt="The CapiCharge capybara, asleep" width="180" height="180">
-    <h1>A web browser for Android&nbsp;Auto</h1>
-    <p>
-      Android Auto has no category for web browsers, so the Play Store can't offer one. CapiCharge is a browser
-      that runs on the car screen anyway: it presents itself as a navigation app and draws web pages where a
-      map would go. You install it from a PC with adb. Your phone doesn't need to be rooted.
-    </p>
-    <p>
-      It starts with YouTube, Wikipedia, VRT&nbsp;MAX, VTM&nbsp;GO and Telenet&nbsp;TV pinned, and it was made on a
-      wide 1920&nbsp;×&nbsp;720 car screen. Smaller screens, and Android Auto's split screen, get a compact layout.
-    </p>
-    <p class="actions">
-      <a class="button" href="https://github.com/SiebeVC/CapiCharge/releases/latest">Download the APK</a>
-      <a href="#install">Installation steps</a>
-    </p>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="stage">
+      <div class="bezel">
+        <div class="car" id="car" role="region" aria-label="Interactive recreation of CapiCharge on a car screen">
+          <div class="screen" id="screen"></div>
+          <span class="aa-action" aria-hidden="true"><svg><use href="#i-reload"/></svg></span>
+          <p class="toast" id="toast" role="status"></p>
+        </div>
+      </div>
+      <div class="stage-controls">
+        <div class="seg" role="group" aria-label="Show screen">
+          <button type="button" data-go="home" aria-pressed="true">Home</button>
+          <button type="button" data-go="browse" aria-pressed="false">Browsing</button>
+          <button type="button" data-go="tabs" aria-pressed="false">Your tabs</button>
+        </div>
+        <p class="stage-note">A recreation of the app, not a screenshot. Tap around in it.</p>
+        <div class="seg" role="group" aria-label="Day or night mode">
+          <button type="button" data-mode="day" aria-pressed="true">Day</button>
+          <button type="button" data-mode="night" aria-pressed="false">Night</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-copy">
+      <div>
+        <h1 id="hero-title">A web browser for Android&nbsp;Auto.</h1>
+        <p>It runs on the car screen as a navigation app. You install it once from a PC with adb. No root, no Play&nbsp;Store.</p>
+      </div>
+      <div class="hero-actions">
+        <a class="button" href="https://github.com/SiebeVC/CapiCharge/releases/latest">Download the APK</a>
+        <a class="button button-quiet" href="#install">How to install</a>
+      </div>
+    </div>
   </section>
 
-  <section>
-    <h2>What it does</h2>
-    <ul class="features">
-      <li><strong>Ordinary websites.</strong> It's Android System WebView, the same engine as Chrome. Tap links,
-        scroll with a finger, pinch to zoom. Web apps that only scroll with a mouse wheel work too.</li>
-      <li><strong>Pinned sites</strong> as tiles on the start screen. Pin the page you're on from the address bar;
-        rename and reorder them on the phone.</li>
-      <li><strong>Tabs, kept between trips.</strong> Open tabs, where you scrolled to and your logins are still there
-        after unplugging the phone or restarting it.</li>
-      <li><strong>Typing</strong> on the car's keyboard, or on the phone: when you tap a text field in the car, the phone
-        shows a notification you can type the text into.</li>
-      <li><strong>Video,</strong> including protected (Widevine) streams, and full-screen players. A <em>desktop site</em>
-        switch helps sites that refuse to play in a mobile browser, such as Netflix.</li>
-      <li><strong>Ad blocking</strong> with EasyList and EasyPrivacy, on by default. You can turn it off per site.</li>
-      <li><strong>Dark and light,</strong> following the car's night and day mode.</li>
+  <section id="what" class="band" aria-labelledby="what-title">
+    <h2 id="what-title">What it does</h2>
+    <dl class="facts">
+      <div><dt>Ordinary websites</dt><dd>Android System WebView, the engine Chrome uses. Tap links, scroll with a finger, pinch to zoom.</dd></div>
+      <div><dt>Pinned sites</dt><dd>Up to eight on Home. Pin the page you're on with the pin in the address bar.</dd></div>
+      <div><dt>Tabs that stay</dt><dd>Open tabs, where you scrolled to and your logins are still there after you unplug or restart.</dd></div>
+      <div><dt>Typing</dt><dd>On the car's keyboard, or on your phone: tap a text field in the car and the phone asks for the text.</dd></div>
+      <div><dt>Video</dt><dd>Protected (Widevine) streams and full screen. A desktop-site switch for sites that refuse mobile browsers.</dd></div>
+      <div><dt>Ad blocking</dt><dd>EasyList and EasyPrivacy, on by default. Turn it off for a site that needs it.</dd></div>
+      <div><dt>Day and night</dt><dd>Light or dark, following the car's own mode.</dd></div>
+      <div><dt>A phone app</dt><dd>Rename and reorder pins, send addresses to the car, change settings, hear about new versions.</dd></div>
+    </dl>
+  </section>
+
+  <section class="band" aria-labelledby="limits-title">
+    <h2 id="limits-title">What it can't do</h2>
+    <ul class="limits">
+      <li>It doesn't stop you from using it while driving. Keep it for when you're parked or charging.</li>
+      <li>It needs a touchscreen. Cars with only a rotary knob or touchpad aren't supported.</li>
+      <li>No downloads, file uploads or browsing history.</li>
+      <li>It's for Android Auto on a phone, not for cars with Android built in.</li>
+      <li>Google changes Android Auto's rules now and then. An update could break it.</li>
     </ul>
-    <p>
-      The phone app is where you manage pinned sites, send addresses to the car and change settings
-      (search engine, desktop site, ad blocking). It also tells you when there's a new version.
-    </p>
   </section>
 
-  <section>
-    <h2>What it doesn't do</h2>
-    <ul>
-      <li>It doesn't stop you from using it while driving. Please keep it for when you're parked or charging.</li>
-      <li>It needs a touchscreen. Cars with only a rotary knob or a touchpad aren't supported.</li>
-      <li>No downloads or file uploads, and no browsing history.</li>
-      <li>It's for Android Auto on your phone, not for cars with Android built in (Android Automotive).</li>
-      <li>Google changes Android Auto's rules now and then. An update to Android Auto could break it.</li>
-    </ul>
+  <section id="install" class="install" aria-labelledby="install-title">
+    <div class="install-inner">
+      <div class="install-head">
+        <h2 id="install-title">Install it in about ten minutes</h2>
+        <p>Once. You need an Android phone (8.0 or newer) with Android Auto, a USB cable and a Windows, macOS or Linux PC.</p>
+        <a class="button" href="https://github.com/SiebeVC/CapiCharge/releases/latest">Download the APK</a>
+      </div>
+
+      <ol class="steps">
+        <li>
+          <h3>Get adb</h3>
+          <p>Download the <a href="https://developer.android.com/tools/releases/platform-tools">SDK Platform-Tools</a>, unzip them (for example to <code>C:\platform-tools</code>) and open a terminal in that folder. On macOS and Linux, type <code>./adb</code> where it says <code>adb</code>.</p>
+        </li>
+        <li>
+          <h3>Turn on USB debugging</h3>
+          <p>On the phone: <b>Settings › About phone</b>, tap <b>Build number</b> seven times, then turn on <b>USB debugging</b> in <b>Developer options</b>. Connect the phone, allow debugging, and check it shows up:</p>
+          <div class="cmd"><pre>adb devices</pre><button type="button" class="copy" data-copy="adb devices" aria-label="Copy command"><svg aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span></button></div>
+        </li>
+        <li>
+          <h3>Install the app</h3>
+          <p>Put the APK from the <a href="https://github.com/SiebeVC/CapiCharge/releases/latest">latest release</a> in the same folder and run:</p>
+          <div class="cmd"><pre>adb install -r -i com.android.vending capicharge-&lt;version&gt;.apk</pre><button type="button" class="copy" data-copy="adb install -r -i com.android.vending capicharge-<version>.apk" aria-label="Copy command"><svg aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span></button></div>
+          <p class="small"><code>-i com.android.vending</code> records the Play Store as the installer. Android Auto hides apps that didn't come from there.</p>
+        </li>
+        <li>
+          <h3>Allow it in Android Auto</h3>
+          <p>In the Android Auto settings on the phone, tap <b>Version</b> ten times for developer mode. Then, in <b>⋮ › Developer settings</b>, check <b>Unknown sources</b>.</p>
+        </li>
+        <li>
+          <h3>Connect to the car</h3>
+          <p>The setting applies from the next connection. If CapiCharge isn't in the launcher, add it under <b>Customize launcher</b>.</p>
+        </li>
+      </ol>
+
+      <div class="update">
+        <h3>Updating</h3>
+        <p>Download the new APK and run the same <code>adb install -r</code> command. <strong>Don't uninstall first</strong>: that deletes your tabs, pins and logins.</p>
+        <p class="small">The <a href="https://github.com/SiebeVC/CapiCharge#install-on-your-phone">README</a> has the same steps with a few more details.</p>
+      </div>
+    </div>
   </section>
 
-  <section id="install">
-    <h2>Installing</h2>
-    <p>
-      It takes about ten minutes, once. You need an Android phone (8.0 or newer) with Android Auto,
-      a USB cable and a Windows, macOS or Linux PC.
-    </p>
-
-    <h3>1. Get adb</h3>
-    <p>
-      Download the <a href="https://developer.android.com/tools/releases/platform-tools">SDK Platform-Tools</a> and unzip
-      them, for example to <code>C:\platform-tools</code>. Open a terminal in that folder. (On macOS and Linux, type
-      <code>./adb</code> where it says <code>adb</code>.)
-    </p>
-
-    <h3>2. Turn on USB debugging</h3>
-    <p>
-      On the phone, go to <i>Settings → About phone</i> and tap <i>Build number</i> seven times. Then turn on
-      <i>USB debugging</i> under <i>Settings → Developer options</i>. Connect the phone to the PC, allow debugging
-      when the phone asks, and check that it shows up:
-    </p>
-    <pre>adb devices</pre>
-
-    <h3>3. Install the app</h3>
-    <p>
-      Download <code>capicharge-&lt;version&gt;.apk</code> from the
-      <a href="https://github.com/SiebeVC/CapiCharge/releases/latest">latest release</a> into the same folder, then:
-    </p>
-    <pre>adb install -r -i com.android.vending capicharge-&lt;version&gt;.apk</pre>
-    <p>
-      The <code>-i com.android.vending</code> part records the Play Store as the installer. Android Auto hides apps
-      that didn't come from the Play Store.
-    </p>
-
-    <h3>4. Allow it in Android Auto</h3>
-    <p>
-      Open the Android Auto settings on the phone and tap <i>Version</i> ten times to turn on developer mode.
-      Then, in <i>⋮ → Developer settings</i>, check <i>Unknown sources</i>.
-    </p>
-
-    <h3>5. Connect to the car</h3>
-    <p>
-      The setting applies from the next connection. CapiCharge should be in the Android Auto launcher; if it isn't,
-      add it under <i>Customize launcher</i> in the Android Auto settings.
-    </p>
-
-    <h3>Updating</h3>
-    <p>
-      Download the new APK and run the same <code>adb install -r</code> command. <strong>Don't uninstall first</strong>:
-      that deletes your tabs, pinned sites and logins.
-    </p>
-    <p>
-      The <a href="https://github.com/SiebeVC/CapiCharge#install-on-your-phone">README</a> has the same steps with a few
-      more details.
-    </p>
+  <section class="band" aria-labelledby="how-title">
+    <h2 id="how-title">How it works</h2>
+    <div>
+      <ol class="flow">
+        <li><b>A navigation app</b><span>Android Auto only gives ordinary apps fixed templates. Navigation apps get a drawing surface for their map.</span></li>
+        <li class="arrow" aria-hidden="true"><svg><use href="#i-arrow"/></svg></li>
+        <li><b>Its own screen</b><span>CapiCharge registers as one and puts a virtual display on that surface.</span></li>
+        <li class="arrow" aria-hidden="true"><svg><use href="#i-arrow"/></svg></li>
+        <li><b>A WebView</b><span>The page and the browser's controls are drawn there; touches on the car screen go to the page.</span></li>
+      </ol>
+      <p class="more">Each decision is in the <a href="https://github.com/SiebeVC/CapiCharge/tree/main/docs/arc42">architecture documentation</a>; what's done and what's next is in the <a href="https://github.com/SiebeVC/CapiCharge/blob/main/docs/planning.md">planning</a>.</p>
+    </div>
   </section>
 
-  <section>
-    <h2>How it works</h2>
-    <p>
-      Android Auto only lets ordinary apps show fixed templates: lists, grids and buttons. Navigation apps are the
-      exception, because they need to draw a map. They get a drawing surface on the car screen.
-    </p>
-    <p>
-      CapiCharge registers as a navigation app and uses that surface for a virtual display. A WebView and the browser's
-      own controls are drawn on it, and touches on the car screen are passed on to the page.
-    </p>
-    <p>
-      The <a href="https://github.com/SiebeVC/CapiCharge/tree/main/docs/arc42">architecture documentation</a> explains
-      each decision, and the <a href="https://github.com/SiebeVC/CapiCharge/blob/main/docs/planning.md">planning</a>
-      shows what's done and what's next.
-    </p>
-  </section>
-
-  <section>
-    <h2>Privacy</h2>
-    <p>
-      There's no account and no analytics. Apart from the websites you open, the app only talks to GitHub (once a
-      day, to look for a new version) and easylist.to (once a week, for the ad-blocking lists). Everything else stays
-      on the phone.
-    </p>
+  <section class="band" aria-labelledby="privacy-title">
+    <h2 id="privacy-title">Privacy</h2>
+    <p class="privacy">No account, no analytics. Apart from the sites you open, the app only talks to GitHub (daily, for new versions) and easylist.to (weekly, for the ad-blocking lists).</p>
   </section>
 
 </main>
 
 <footer class="site-footer">
-  <p>
-    <a href="https://github.com/SiebeVC/CapiCharge">Source</a> ·
-    <a href="https://github.com/SiebeVC/CapiCharge/releases">Releases</a> ·
-    <a href="https://github.com/SiebeVC/CapiCharge/issues">Report a problem</a>
-  </p>
-  <p>Not affiliated with Google. Android Auto is a trademark of Google LLC.</p>
+  <img src="assets/capicharge-logo-sleeping.png" alt="" width="88" height="88" loading="lazy">
+  <div>
+    <p class="links">
+      <a href="https://github.com/SiebeVC/CapiCharge">Source</a>
+      <a href="https://github.com/SiebeVC/CapiCharge/releases">Releases</a>
+      <a href="https://github.com/SiebeVC/CapiCharge/issues">Report a problem</a>
+    </p>
+    <p>Not affiliated with Google. Android Auto is a trademark of Google LLC.</p>
+  </div>
 </footer>
 
+<script src="car.js"></script>
 </body>
 </html>
