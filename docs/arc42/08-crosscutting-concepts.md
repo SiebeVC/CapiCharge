@@ -22,7 +22,13 @@ flowchart LR
   top row (address pill, tab strip, overview header) keeps that corner free for the button.
 - On wide screens Android Auto can show its own card (e.g. the media player) over the right part of the surface; the
   surface keeps its size and `onVisibleAreaChanged` reports the smaller visible part. The UI then lays out in the
-  visible part only.
+  visible part only, in the compact layout.
+- Layout choice (`CarLayout.choose`): the whole screen gets the regular layout as drawn. When the screen is less than
+  720 dp tall (a 1920 × 720 screen at 200 dpi is 552 dp) the Compose UI is drawn at a lower density so the design's
+  720 dp fit the height; pages keep the car's density. With an Android Auto card next to us, or when the design would
+  shrink below 75 % (the 800 × 400 DHU), the compact layout is used at the car's own density.
+- Tab previews of pages drawn on the GPU (WebGL, Flutter apps) come out as one flat colour; those are dropped and the
+  card shows the site's icon instead.
 - The WebViews stay in the view tree under the *Home* screen and the tab overview, and the live WebViews of other tabs
   stay under the active one. Taking one out and putting it back loses its GPU surface (blank page). Home covers the
   page, swallows touches, and pauses the page's video and audio (`WebView.onPause()` plus a script that pauses media
@@ -55,6 +61,7 @@ template-only UI don't apply here, because of ADR-1.
 | `onClick(x, y)` | 5 | `ACTION_DOWN` + `ACTION_UP` at (x, y) |
 | `onScroll(dx, dy)` | 2, pan mode only | A simulated finger drag on the WebView (`TouchScroller`): `ACTION_DOWN`, then `ACTION_MOVE` by (-dx, -dy) |
 | `onFling(vx, vy)` | 2, pan mode only | Lifts the simulated finger (`ACTION_UP`); Chromium flings with the drag's own speed |
+| `onScroll` / `onFling` on Flutter web apps | 2 | Mouse-wheel `ACTION_SCROLL` events over the page centre (`WheelScroller`); a fling is played out as 24 slowing wheel steps |
 | `onScale(fx, fy, factor)` | 2 | `WebView.zoomBy(factor)`; a factor of exactly 2.0 is Android Auto's double-tap zoom and is ignored |
 
 - The manifest sets `androidx.car.app.minCarApiLevel = 5` so `onClick` is always available.
@@ -64,6 +71,9 @@ template-only UI don't apply here, because of ADR-1.
 - Scrolling is a drag, not `WebView.scrollBy`: `scrollBy` only moves the document, and web apps (VRT MAX, VTM GO)
   scroll an inner element. The drag starts in the middle of the page, restarts there when it would leave the page, and
   ends 120 ms after the last scroll event. The car sends drags as many 1–3 px scroll events.
+- Flutter web apps (Telenet TV once signed in) set `touch-action: none` and ignore simulated drags; they only scroll
+  from wheel events. At the start of every scroll gesture the tab asks the page whether it's a Flutter app
+  (`flutter-view` / `flt-glass-pane` element) and the next gesture uses the wheel if so.
 - Coordinates arrive in surface pixels, the same as the virtual display, so only the stable-area offset has to be applied.
 - Rotary controllers and touchpads (head units without a touchscreen) aren't supported in version 1.
 

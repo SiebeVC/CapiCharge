@@ -22,6 +22,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.ui.text.style.TextAlign
@@ -39,9 +41,10 @@ import be.capicharge.ui.theme.CapiType
 import kotlinx.coroutines.flow.Flow
 
 /**
- * What the car surface shows: the Home screen or the Browsing screen, in the regular (as drawn)
- * or compact layout depending on the surface height. Android Auto's one action button (Reload)
- * floats at the top right; both screens leave that corner free of controls.
+ * What the car surface shows: the Home screen, the Browsing screen or the tab overview, in the
+ * regular layout (as drawn) on the whole screen or the compact one when Android Auto shows a card
+ * next to us ([CarLayout.choose]). Android Auto's one action button (Reload) floats at the top
+ * right; every screen leaves that corner free of controls.
  */
 @Composable
 fun BrowserContent(
@@ -55,9 +58,26 @@ fun BrowserContent(
     val pinList by pins.collectAsState(initial = emptyList())
     val coveredRight = with(LocalDensity.current) { coveredRightPx.toDp() }
     BoxWithConstraints(Modifier.fillMaxSize().background(c.bg).padding(end = coveredRight)) {
-        val d = if (maxHeight >= CarDimens.REGULAR_MIN_HEIGHT) CarDimens.Regular else CarDimens.Compact
+        val carDensity = LocalDensity.current
+        val layout = CarLayout.choose(constraints.maxHeight, carDensity.density, covered = coveredRightPx > 0)
+        // Only the Compose UI is scaled; pages keep the car's density.
+        CompositionLocalProvider(LocalDensity provides Density(layout.density, carDensity.fontScale)) {
+            Screens(tabs, pinList, actions, overviewScroll, layout.dimens)
+        }
+    }
+}
+
+@Composable
+private fun Screens(
+    tabs: TabController,
+    pinList: List<PinnedSite>,
+    actions: BrowserActions,
+    overviewScroll: ScrollState,
+    d: CarDimens,
+) {
+    Box(Modifier.fillMaxSize()) {
         // Saved tabs are still loading (a few ms after app start).
-        val tab = tabs.active ?: return@BoxWithConstraints
+        val tab = tabs.active ?: return@Box
         // The WebViews stay composed under Home and the overview: taking them out of the view
         // tree and back loses their GPU surface (blank page). The covers swallow the touches.
         val pinned = pinList.any { Sites.samePage(it.url, tab.url) }

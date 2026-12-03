@@ -12,6 +12,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.platform.LocalContext
+import java.io.File
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -34,10 +36,20 @@ fun SiteIcon(site: PinnedSite, size: Dp, radius: Dp, letterSize: TextUnit = (siz
     SiteTile(favicon, site.monogram, site.tileIndex, size, radius, letterSize)
 }
 
-/** A tab's icon (P5.3): the page's favicon once it arrived, else the monogram of its title or host. */
+/**
+ * A tab's icon (P5.3): the page's favicon once it arrived, else the stored favicon of the site
+ * (pinned sites have one), else the monogram of its host, or of [title] for pages without a host.
+ */
 @Composable
 fun SiteIcon(url: String, title: String, icon: ImageBitmap?, size: Dp, radius: Dp, letterSize: TextUnit = (size.value * 0.43f).sp) {
-    SiteTile(icon, Sites.monogram(title, url), Sites.tileIndex(url), size, radius, letterSize)
+    val filesDir = LocalContext.current.filesDir
+    val site = Sites.siteHost(url)
+    val stored = remember(site) {
+        val file = File(File(filesDir, "favicons"), Sites.faviconFileName("https://$site"))
+        if (site.isEmpty() || !file.exists()) null
+        else runCatching { BitmapFactory.decodeFile(file.path) }.getOrNull()?.asImageBitmap()
+    }
+    SiteTile(icon ?: stored, Sites.monogram(site.ifEmpty { title }, url), Sites.tileIndex("https://$site"), size, radius, letterSize)
 }
 
 @Composable

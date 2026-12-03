@@ -120,6 +120,15 @@ class BrowserTab(
     val scrollY: Int get() = webView?.scrollY?.takeIf { pendingScrollY == 0 } ?: pendingScrollY
 
     val isAlive: Boolean get() = webView != null
+
+    /** The page only scrolls from mouse-wheel events (a Flutter web app, §8.3). */
+    var scrollsByWheel = false; private set
+
+    /** Asks the page again whether it's a Flutter app; the answer applies from the next gesture. */
+    fun refreshScrollMode() {
+        val view = webView ?: return
+        view.evaluateJavascript(FLUTTER_PAGE_SCRIPT) { result -> if (webView === view) scrollsByWheel = result == "true" }
+    }
     private val main = Handler(Looper.getMainLooper())
     private var lastCrashAt = Long.MIN_VALUE / 2
 
@@ -177,7 +186,9 @@ class BrowserTab(
             canvas.scale(PREVIEW_SCALE, PREVIEW_SCALE)
             canvas.translate(-view.scrollX.toFloat(), -view.scrollY.toFloat())
             view.draw(canvas)
-            preview = bitmap.asImageBitmap()
+            // Pages drawn on the GPU (WebGL, Flutter apps) come out as one flat colour: keep the
+            // site's tile instead.
+            if (!isBlank(bitmap)) preview = bitmap.asImageBitmap()
         }
     }
 
@@ -328,6 +339,15 @@ class BrowserTab(
         view.destroy()
     }
 
+    /** True when a grid of samples across the bitmap all have the same colour. */
+    private fun isBlank(bitmap: Bitmap): Boolean {
+        val first = bitmap.getPixel(0, 0)
+        for (i in 1..7) for (j in 1..7) {
+            if (bitmap.getPixel(bitmap.width * i / 8, bitmap.height * j / 8) != first) return false
+        }
+        return true
+    }
+
     /**
      * Back to where the page was scrolled before it was restored (P5.5); once now and once more
      * after content that loads late has had a moment.
@@ -362,6 +382,7 @@ class BrowserTab(
 
     private inner class Client : WebViewClient() {
         override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
+            scrollsByWheel = false
             fieldFrame = null
             fieldListener?.onFieldBlurred()
             this@BrowserTab.url = url
@@ -372,6 +393,7 @@ class BrowserTab(
             this@BrowserTab.url = url
             updateNavigation(view)
             restoreScroll(view)
+            refreshScrollMode()
             onPageLoaded()
         }
 

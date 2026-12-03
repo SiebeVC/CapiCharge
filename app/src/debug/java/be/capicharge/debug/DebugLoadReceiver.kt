@@ -43,6 +43,23 @@ class DebugLoadReceiver : BroadcastReceiver() {
             graph.tabs.active?.webView?.evaluateJavascript(js) { Log.i("CapiDebug", it) }
         }
 
+        // A mouse wheel turn on the page centre (--ei wheel <clicks>, positive scrolls down).
+        val wheel = intent.getIntExtra("wheel", 0)
+        if (wheel != 0) {
+            graph.tabs.active?.webView?.let { view ->
+                val props = arrayOf(android.view.MotionEvent.PointerProperties().apply { id = 0; toolType = android.view.MotionEvent.TOOL_TYPE_MOUSE })
+                val coords = arrayOf(android.view.MotionEvent.PointerCoords().apply {
+                    x = view.width / 2f; y = view.height / 2f
+                    setAxisValue(android.view.MotionEvent.AXIS_VSCROLL, -wheel.toFloat())
+                })
+                val now = android.os.SystemClock.uptimeMillis()
+                val event = android.view.MotionEvent.obtain(now, now, android.view.MotionEvent.ACTION_SCROLL, 1, props, coords, 0, 0, 1f, 1f, 0, 0, android.view.InputDevice.SOURCE_MOUSE, 0)
+                Log.i("CapiDebug", "wheel handled=" + view.dispatchGenericMotionEvent(event))
+                event.recycle()
+            }
+            return
+        }
+
         val dy = intent.getIntExtra("dy", 0)
         val dx = intent.getIntExtra("dx", 0)
         if (dx == 0 && dy == 0) return

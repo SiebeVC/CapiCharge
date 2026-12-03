@@ -54,4 +54,11 @@ class SitesTest {
         assertEquals(listOf("YouTube", "Wikipedia", "VRT MAX", "VTM GO", "Telenet TV"), DEFAULT_PINS.map { it.first })
         assertTrue(DEFAULT_PINS.all { it.second.startsWith("https://") })
     }
+
+    @Test
+    fun siteHostDropsMobilePrefix() {
+        assertEquals("youtube.com", Sites.siteHost("https://m.youtube.com/watch?v=1"))
+        assertEquals("youtube.com", Sites.siteHost("https://www.youtube.com"))
+        assertEquals("m.be", Sites.siteHost("https://m.be/"))
+    }
 }

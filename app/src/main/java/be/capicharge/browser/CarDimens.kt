@@ -7,9 +7,10 @@ import androidx.compose.ui.unit.sp
 import be.capicharge.ui.theme.CapiSize
 
 /**
- * Sizes of the car screens. [Regular] is the design as drawn (1920 × 720, design px = dp) for
- * wide car screens; [Compact] is for screens shorter than [REGULAR_MIN_HEIGHT] such as the
- * 800 × 400 DHU: smaller parts, same 64 dp minimum touch target (QS-5).
+ * Sizes of the car screens. [Regular] is the design as drawn (1920 × 720, design px = dp) for the
+ * whole car screen; [Compact] is for when Android Auto shows its own card next to us (split
+ * screen) and for small screens such as the 800 × 400 DHU: smaller parts, same 64 dp minimum
+ * touch target (QS-5). [CarLayout.choose] picks one.
  */
 data class CarDimens(
     val compact: Boolean,
@@ -48,8 +49,6 @@ data class CarDimens(
     val tabCardGap: Dp,
 ) {
     companion object {
-        val REGULAR_MIN_HEIGHT = 600.dp
-
         val Regular = CarDimens(
             compact = false,
             screenPadding = 24.dp,
@@ -115,5 +114,32 @@ data class CarDimens(
             tabCardIcon = 36.dp,
             tabCardGap = 12.dp,
         )
+    }
+}
+
+/** Which sizes to draw with, and at what density (pixels per dp) the Compose UI is drawn. */
+data class CarLayout(val dimens: CarDimens, val density: Float) {
+    companion object {
+        /** The design's screen height in dp (design px). */
+        const val DESIGN_HEIGHT_DP = 720f
+
+        /** The regular layout may be drawn this much smaller than the car's own density, no smaller. */
+        const val MIN_SCALE = 0.75f
+
+        /**
+         * The whole screen gets the regular layout, scaled down when needed so the design's 720 dp
+         * fit the height (a 1920 × 720 screen at 200 dpi is only 552 dp tall). When Android Auto
+         * covers part of the screen with a card, or the regular layout would have to shrink below
+         * [MIN_SCALE] (small screens), the compact layout is used at the car's own density.
+         */
+        fun choose(heightPx: Int, density: Float, covered: Boolean): CarLayout {
+            if (covered) return CarLayout(CarDimens.Compact, density)
+            val scaled = minOf(density, heightPx / DESIGN_HEIGHT_DP)
+            return if (scaled >= density * MIN_SCALE) {
+                CarLayout(CarDimens.Regular, scaled)
+            } else {
+                CarLayout(CarDimens.Compact, density)
+            }
+        }
     }
 }

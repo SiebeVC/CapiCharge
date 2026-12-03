@@ -77,6 +77,8 @@ Pays off [TD1](arc42/11-risks-and-technical-debt.md#112-technical-debt).
 | ✅ P2.7 | WebView security settings: no file/content access, no JS interface; `https://` added to bare addresses; "Not secure" mark ([§8.6](arc42/08-crosscutting-concepts.md#87-security-and-privacy)) | S | P2.1 | Checked in a unit test of the WebView configuration |
 | 🚧 P2.8 | "Developer settings required" message when no surface is given | S | P2.2 | Shown when the host doesn't grant a surface |
 | ✅ P2.9 | Keep the UI inside the visible area when Android Auto covers part of a wide screen with its own card (split screen with the media player) | S | P2.4 | On the 1920 × 720 DHU the UI fits next to the Spotify card |
+| ✅ P2.10 | Layout by screen use: the whole screen gets the regular layout (scaled to fit screens under 720 dp tall), split screen with an Android Auto card the compact one; tiny screens stay compact ([§8.1](arc42/08-crosscutting-concepts.md#81-rendering-pipeline)) | S | P2.9, P3.5 | 1920 × 720 DHU at 200 dpi: regular layout full screen, compact next to Spotify |
+| ✅ P2.11 | Scroll Flutter web apps (Telenet TV signed in) with mouse-wheel events, as they ignore simulated drags; flings as slowing wheel steps ([§8.3](arc42/08-crosscutting-concepts.md#83-input-handling)) | S | P2.3 | Telenet TV's "TV kijken" grid scrolls from car drags |
 
 ## P3 Nav rail and pinned sites
 

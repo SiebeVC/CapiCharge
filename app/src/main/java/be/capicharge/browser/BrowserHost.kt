@@ -27,6 +27,9 @@ import kotlinx.coroutines.flow.Flow
 
 private const val TAG = "CapiBrowser"
 
+/** Scroll events further apart than this belong to separate gestures. */
+private const val NEW_GESTURE_MS = 300L
+
 /** Less than this at the right edge is Android Auto's normal margin, not a card covering us. */
 private const val COVER_MIN_PX = 64
 
@@ -49,6 +52,10 @@ class BrowserHost(
     private var coveredRight by mutableStateOf(0)
     private var visibleRight: Int? = null
     private val scroller = TouchScroller()
+    private val wheel = WheelScroller()
+
+    /** When the last car scroll event came, to tell a new gesture from the next step of one. */
+    private var lastScrollAt = 0L
 
     /** Scroll position of the tab overview's grid; car drags move it (P5.3). */
     private val overviewScroll = ScrollState(0)
@@ -139,16 +146,34 @@ class BrowserHost(
 
     /** Car touch input, already in surface pixels (= virtual display pixels) (§8.3, P2.3). */
     fun onInput(input: BrowserInput) {
-        if (input is BrowserInput.Tap) return tap(input.x, input.y)
+        if (input is BrowserInput.Tap) {
+            wheel.stopFling()
+            return tap(input.x, input.y)
+        }
         if (tabs.showingOverview) {
             if (input is BrowserInput.Scroll) overviewScroll.dispatchRawDelta(input.distanceY)
             return
         }
         val tab = tabs.active ?: return
         if (tab.showingHome) return
+        val view = tab.webView
         when (input) {
-            is BrowserInput.Scroll -> tab.webView?.let { scroller.scroll(it, input.distanceX, input.distanceY) }
-            is BrowserInput.Fling -> scroller.end()
+            is BrowserInput.Scroll -> if (view != null) {
+                val now = SystemClock.uptimeMillis()
+                // A new gesture: check again whether the page needs the wheel (Flutter apps load late).
+                if (now - lastScrollAt > NEW_GESTURE_MS) tab.refreshScrollMode()
+                lastScrollAt = now
+                if (tab.scrollsByWheel) {
+                    wheel.scroll(view, input.distanceX, input.distanceY)
+                } else {
+                    scroller.scroll(view, input.distanceX, input.distanceY)
+                }
+            }
+            is BrowserInput.Fling -> if (view != null && tab.scrollsByWheel) {
+                wheel.fling(view, input.velocityX, input.velocityY)
+            } else {
+                scroller.end()
+            }
             is BrowserInput.Scale -> if (!isDoubleTap(input) && input.factor in 0.02f..50f) tab.webView?.zoomBy(input.factor)
             is BrowserInput.Tap -> Unit
         }

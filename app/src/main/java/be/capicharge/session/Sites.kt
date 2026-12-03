@@ -22,6 +22,9 @@ object Sites {
     fun host(url: String): String =
         runCatching { URI(url.trim()).host }.getOrNull().orEmpty().lowercase().removePrefix("www.")
 
+    /** The site behind a host, for icons and monograms: `m.youtube.com` is `youtube.com`. */
+    fun siteHost(url: String): String = host(url).let { if (it.startsWith("m.") && it.count { c -> c == '.' } >= 2) it.removePrefix("m.") else it }
+
     /** Host shown under a pin's name, e.g. `youtube.com`. */
     fun displayHost(url: String): String = host(url).ifEmpty { url }
 

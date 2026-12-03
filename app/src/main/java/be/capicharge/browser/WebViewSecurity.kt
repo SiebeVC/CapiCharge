@@ -53,6 +53,12 @@ fun chromeUserAgent(webViewUserAgent: String): String =
  */
 const val CHROME_OBJECT_SCRIPT = "if (!window.chrome) { window.chrome = {}; }"
 
+/**
+ * True on Flutter web apps (e.g. Telenet TV after signing in). They handle input themselves and
+ * don't scroll from simulated touch drags, only from wheel events (§8.3).
+ */
+const val FLUTTER_PAGE_SCRIPT = "!!document.querySelector('flutter-view, flt-glass-pane')"
+
 /** Pauses every video and audio element, including ones inside web components' shadow roots. */
 const val PAUSE_MEDIA_SCRIPT = """
 (function pause(root) {
