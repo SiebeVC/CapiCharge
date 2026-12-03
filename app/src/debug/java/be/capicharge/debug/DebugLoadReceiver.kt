@@ -15,20 +15,20 @@ import be.capicharge.browser.BrowserInput
  *
  * Open a URL (e.g. the renderer-crash test of P2.6):
  *
- *     adb shell am broadcast -n be.capicharge/.debug.DebugLoadReceiver --es url chrome://crash
+ *     adb shell am broadcast -n be.capicharge.debug/be.capicharge.debug.DebugLoadReceiver --es url chrome://crash
  *
  * Send text as if typed on the car keyboard or the phone:
  *
- *     adb shell am broadcast -n be.capicharge/.debug.DebugLoadReceiver --es send 'example.com'
+ *     adb shell am broadcast -n be.capicharge.debug/be.capicharge.debug.DebugLoadReceiver --es send 'example.com'
  *
  * Run JavaScript in the page; the result is logged under `CapiDebug`:
  *
- *     adb shell am broadcast -n be.capicharge/.debug.DebugLoadReceiver --es js 'document.title'
+ *     adb shell am broadcast -n be.capicharge.debug/be.capicharge.debug.DebugLoadReceiver --es js 'document.title'
  *
  * Replay a car scroll gesture: total distance in px, split into steps 16 ms apart, the way
  * Android Auto delivers a drag (`--ei` values; positive dy scrolls the content up):
  *
- *     adb shell am broadcast -n be.capicharge/.debug.DebugLoadReceiver --ei dy 300 --ei steps 60
+ *     adb shell am broadcast -n be.capicharge.debug/be.capicharge.debug.DebugLoadReceiver --ei dy 300 --ei steps 60
  */
 class DebugLoadReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {

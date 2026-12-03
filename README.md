@@ -59,7 +59,8 @@ same command. The phone screen also shows these steps under *Setup*.
 
 ## Test on the Desktop Head Unit (DHU)
 
-1. Install on a phone as a Play Store app: `scripts/install-as-play.sh app` (needs USB debugging).
+1. Install on a phone as a Play Store app: `scripts/install-as-play.sh app` (needs USB debugging). Own builds are
+   **CapiCharge Dev** (`be.capicharge.debug`, with the DEV icon), so they sit next to a release build.
 2. On the phone, open Android Auto settings, tap the version number 10 times to
    turn on developer mode. In **⋮ → Developer settings**, check **Unknown sources**
    (needed for apps not installed by the Play Store). Then choose
@@ -74,7 +75,9 @@ same command. The phone screen also shows these steps under *Setup*.
    from the DHU's app launcher.
 
 Debug builds accept any host. Release builds accept only the hosts in the
-library's allowlist (see `BrowserCarAppService`).
+library's allowlist (see `BrowserCarAppService`). Debug builds can also be driven from adb with
+`DebugLoadReceiver` (open a URL, run JavaScript, replay scrolls), e.g.
+`adb shell am broadcast -n be.capicharge.debug/be.capicharge.debug.DebugLoadReceiver --es url https://example.com`.
 
 ## Release
 
