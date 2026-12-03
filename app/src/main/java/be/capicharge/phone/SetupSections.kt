@@ -65,7 +65,7 @@ fun SetupSection() {
 }
 
 @Composable
-private fun PhoneCard(label: String, content: @Composable () -> Unit) {
+internal fun PhoneCard(label: String, content: @Composable () -> Unit) {
     val c = Capi.colors
     val shape = RoundedCornerShape(CapiShape.card)
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -83,7 +83,7 @@ private fun PhoneCard(label: String, content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun Body(text: String) {
+internal fun Body(text: String) {
     Text(text, style = CapiType.caption, color = Capi.colors.textSecondary)
 }
 

@@ -9,8 +9,8 @@ import android.webkit.WebSettings
  * ever added.
  */
 @SuppressLint("SetJavaScriptEnabled")
-fun WebSettings.applyCapiDefaults() {
-    userAgentString = chromeUserAgent(userAgentString)
+fun WebSettings.applyCapiDefaults(desktopSite: Boolean = false) {
+    userAgentString = capiUserAgent(userAgentString, desktopSite)
     javaScriptEnabled = true
     domStorageEnabled = true
 
@@ -44,6 +44,20 @@ fun chromeUserAgent(webViewUserAgent: String): String =
     webViewUserAgent
         .replace("; wv)", ")")
         .replace(Regex("""Version/[\d.]+ """), "")
+
+/**
+ * Desktop Chrome on Linux (X.1): the device part becomes `X11; Linux x86_64` and `Mobile` goes, so
+ * sites serve their desktop version. Netflix, for one, won't play in mobile browsers. Linux, not
+ * Windows, because Android is Linux and Widevine works there; the Chrome version stays real.
+ */
+fun desktopUserAgent(chromeUserAgent: String): String =
+    chromeUserAgent
+        .replaceFirst(Regex("""\([^)]*\)"""), "(X11; Linux x86_64)")
+        .replace(" Mobile Safari/", " Safari/")
+
+/** The user agent CapiCharge sends: Chrome on Android, or desktop Chrome with [desktopSite] on. */
+fun capiUserAgent(webViewUserAgent: String, desktopSite: Boolean): String =
+    chromeUserAgent(webViewUserAgent).let { if (desktopSite) desktopUserAgent(it) else it }
 
 /**
  * Runs at the start of every page and frame. Chrome has a `window.chrome` object and WebView

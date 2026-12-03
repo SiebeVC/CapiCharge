@@ -34,6 +34,15 @@ class SettingsRepositoryTest {
     fun defaults() = runBlocking {
         assertEquals(SettingsRepository.DEFAULT_SEARCH_ENGINE, repo.searchEngine.first())
         assertNull(repo.homePage.first())
+        assertEquals(false, repo.desktopSite.first())
+    }
+
+    @Test
+    fun storesDesktopSite() = runBlocking {
+        repo.setDesktopSite(true)
+        assertEquals(true, repo.desktopSite.first())
+        repo.setDesktopSite(false)
+        assertEquals(false, repo.desktopSite.first())
     }
 
     @Test

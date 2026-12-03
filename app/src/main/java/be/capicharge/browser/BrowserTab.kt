@@ -17,6 +17,7 @@ import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
+import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.runtime.getValue
@@ -25,6 +26,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.webkit.JavaScriptReplyProxy
+import androidx.webkit.UserAgentMetadata
+import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import org.json.JSONObject
@@ -120,6 +123,36 @@ class BrowserTab(
     val scrollY: Int get() = webView?.scrollY?.takeIf { pendingScrollY == 0 } ?: pendingScrollY
 
     val isAlive: Boolean get() = webView != null
+
+    /**
+     * Desktop site (X.1): sites see desktop Chrome. Changing it reloads the page, so the site
+     * serves the other version.
+     */
+    var desktopSite = false
+        set(value) {
+            if (field == value) return
+            field = value
+            val view = webView ?: return
+            applyUserAgent(view)
+            if (url.isNotEmpty() && !showingHome) view.reload()
+        }
+
+    /** The WebView's own client hints (mobile, Android), to go back to when desktop site is off. */
+    private var mobileMetadata: UserAgentMetadata? = null
+
+    /**
+     * User agent and client hints (`navigator.userAgentData`, `Sec-CH-UA-*`) for [desktopSite]:
+     * sites check either one to tell phones from computers.
+     */
+    private fun applyUserAgent(view: WebView) {
+        view.settings.userAgentString = capiUserAgent(WebSettings.getDefaultUserAgent(view.context), desktopSite)
+        if (!WebViewFeature.isFeatureSupported(WebViewFeature.USER_AGENT_METADATA)) return
+        val mobile = mobileMetadata ?: WebSettingsCompat.getUserAgentMetadata(view.settings).also { mobileMetadata = it }
+        val metadata = if (!desktopSite) mobile else {
+            UserAgentMetadata.Builder(mobile).setMobile(false).setPlatform("Linux").setPlatformVersion("").setModel("").build()
+        }
+        WebSettingsCompat.setUserAgentMetadata(view.settings, metadata)
+    }
 
     /** The page only scrolls from mouse-wheel events (a Flutter web app, §8.3). */
     var scrollsByWheel = false; private set
@@ -292,6 +325,7 @@ class BrowserTab(
             // collapsing scroll containers (VRT MAX, VTM GO).
             layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
             settings.applyCapiDefaults()
+            applyUserAgent(this)
             if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
                 WebViewCompat.addWebMessageListener(this, FIELD_LISTENER, setOf("*")) { _, message, _, _, frame ->
                     message.data?.let { onFieldMessage(it, frame) }

@@ -164,7 +164,7 @@ order once P7 is done. Each one updates the arc42 docs when it's built.
 
 | ID | Feature | Size | Depends on | Done when |
 |----|---------|------|------------|-----------|
-| X.1 | Desktop site: a setting on the phone ("Use desktop site") that sends a desktop Chrome user agent instead of the mobile one, for sites that only play video on desktop (e.g. Netflix blocks playback in mobile browsers). Widevine is already available (checked on the Netflix page) | S | P3.8 | With the switch on, a Netflix title plays in the car |
+| 🚧 X.1 | Desktop site: a switch on the phone's new **Settings page** (which now also holds search engine, browsing data, updates and setup) that sends desktop Chrome's user agent (Linux) and client hints (`mobile` off) instead of the mobile ones, reloading open pages, for sites that only play video on desktop (e.g. Netflix blocks playback in mobile browsers). Widevine is already available (checked on the Netflix page) | S | P3.8 | With the switch on, a Netflix title plays in the car |
 | X.2 | Ad and tracker blocking: block requests to ad and tracker servers from a filter list (EasyList / EasyPrivacy) in `shouldInterceptRequest`, before they load, so pages are cleaner and faster on the car screen. The list is bundled and refreshed now and then; a switch on the phone turns it off, per site too for sites that break | M | P5 | Ads on a typical news site are gone and the page still works |
 | X.3 | Reader view: the design's serif reader page (Newsreader, paper colours) with a Reader toggle in the side panel | L | P7 | Articles open in reader view as on the *Browsing* screen |
 | X.4 | Text size control (A− / % / A+) in the side panel, for reader view and normal pages | S | X.3 | Size persists per site |

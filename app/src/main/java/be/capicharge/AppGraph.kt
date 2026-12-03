@@ -50,6 +50,7 @@ class AppGraph(context: Context) {
 
     init {
         scope.launch { settings.searchEngine.collect { textInput.searchTemplate = it } }
+        scope.launch { settings.desktopSite.collect { tabs.desktopSite = it } }
         PhoneKeyboardNotifier(appContext, textInput).start(scope)
     }
 

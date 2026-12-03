@@ -7,6 +7,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
@@ -33,6 +34,9 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -53,7 +57,10 @@ import be.capicharge.ui.theme.CapiShape
 import be.capicharge.ui.theme.CapiTheme
 import be.capicharge.ui.theme.CapiType
 
-/** Phone-side companion screen: "Send to car", pinned sites, settings, clearing browsing data, updates and the setup guide. */
+/**
+ * Phone-side companion screen: "Send to car" and pinned sites, with a Settings page for the search
+ * engine, desktop site (X.1), clearing browsing data, updates and the setup guide.
+ */
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -68,6 +75,9 @@ class MainActivity : ComponentActivity() {
                 val request by graph.textInput.request.collectAsState()
                 val searchEngine by graph.settings.searchEngine.collectAsState(initial = "")
                 val update by graph.updates.state.collectAsState(initial = UpdateState.Unknown)
+                val desktopSite by graph.settings.desktopSite.collectAsState(initial = false)
+                var showingSettings by rememberSaveable { mutableStateOf(false) }
+                BackHandler(enabled = showingSettings) { showingSettings = false }
                 val scope = rememberCoroutineScope()
                 // At most once a day, while this screen is open (P6.5).
                 LaunchedEffect(Unit) { graph.updates.check() }
@@ -87,22 +97,36 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                 }
-                PhoneHome {
-                    SendToCarSection(target, request, onSend = graph.textInput::send)
-                    PinnedSitesSection(pins, editor)
-                    SearchEngineSection(searchEngine) { engine ->
-                        scope.launch { graph.settings.setSearchEngine(engine.template) }
-                    }
-                    BrowsingDataSection(onClear = {
-                        graph.scope.launch { graph.tabs.clearBrowsingData(applicationContext) }
-                    })
+                val updates: @Composable () -> Unit = {
                     UpdateSection(
                         update,
                         graph.versionName,
                         onOpenRelease = { url -> startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) },
                         onCheckNow = { scope.launch { graph.updates.check(force = true) } },
                     )
-                    SetupSection()
+                }
+                if (showingSettings) {
+                    SettingsPage(onBack = { showingSettings = false }) {
+                        SearchEngineSection(searchEngine) { engine ->
+                            scope.launch { graph.settings.setSearchEngine(engine.template) }
+                        }
+                        DesktopSiteSection(desktopSite) { on ->
+                            scope.launch { graph.settings.setDesktopSite(on) }
+                        }
+                        BrowsingDataSection(onClear = {
+                            graph.scope.launch { graph.tabs.clearBrowsingData(applicationContext) }
+                        })
+                        updates()
+                        SetupSection()
+                    }
+                } else {
+                    PhoneHome {
+                        SendToCarSection(target, request, onSend = graph.textInput::send)
+                        PinnedSitesSection(pins, editor)
+                        // A new version is news: shown here too, not only under Settings.
+                        if (update is UpdateState.Available) updates()
+                        SettingsButton { showingSettings = true }
+                    }
                 }
             }
         }
@@ -138,7 +162,7 @@ fun PhoneHome(sections: @Composable () -> Unit = {}) {
             color = c.textSecondary,
         )
         Text(
-            "Not in the car's launcher yet? See Setup at the bottom.",
+            "Not in the car's launcher yet? See Settings → Setup.",
             style = CapiType.caption,
             color = c.textMuted,
         )

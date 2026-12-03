@@ -74,7 +74,15 @@ class TabController(private val repository: TabRepository, private val scope: Co
         activate(tabs.firstOrNull { it.id == saved.activeId } ?: tabs.first())
     }
 
+    /** Desktop site (X.1) for every tab, from the phone's settings. */
+    var desktopSite = false
+        set(value) {
+            field = value
+            tabs.forEach { it.desktopSite = value }
+        }
+
     private fun setUp(tab: BrowserTab) = tab.apply {
+        desktopSite = this@TabController.desktopSite
         onIcon = { url, icon -> this@TabController.onIcon(url, icon) }
         onPageLoaded = {
             CookieManager.getInstance().flush()
