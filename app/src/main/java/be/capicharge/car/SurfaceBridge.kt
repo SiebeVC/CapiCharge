@@ -31,6 +31,7 @@ class SurfaceBridge(
 
     override fun onVisibleAreaChanged(visibleArea: Rect) {
         Log.i(TAG, "visible area $visibleArea")
+        host.setVisibleArea(visibleArea.left, visibleArea.right)
     }
 
     override fun onClick(x: Float, y: Float) = host.onInput(BrowserInput.Tap(x, y))

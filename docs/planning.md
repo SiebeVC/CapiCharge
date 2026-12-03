@@ -76,6 +76,7 @@ Pays off [TD1](arc42/11-risks-and-technical-debt.md#112-technical-debt).
 | ✅ P2.6 | Error page with Retry; recover from a WebView renderer crash by reloading once, showing the error page if it crashes again within 10 s ([§8.5](arc42/08-crosscutting-concepts.md#86-error-handling)) | S | P2.1 | An unreachable address and `chrome://crash` both recover (tested via the debug-only `DebugLoadReceiver`) |
 | ✅ P2.7 | WebView security settings: no file/content access, no JS interface; `https://` added to bare addresses; "Not secure" mark ([§8.6](arc42/08-crosscutting-concepts.md#87-security-and-privacy)) | S | P2.1 | Checked in a unit test of the WebView configuration |
 | 🚧 P2.8 | "Developer settings required" message when no surface is given | S | P2.2 | Shown when the host doesn't grant a surface |
+| ✅ P2.9 | Keep the UI inside the visible area when Android Auto covers part of a wide screen with its own card (split screen with the media player) | S | P2.4 | On the 1920 × 720 DHU the UI fits next to the Spotify card |
 
 ## P3 Nav rail and pinned sites
 
@@ -102,7 +103,7 @@ See [ADR-6](arc42/09-architecture-decisions.md#adr-6-two-text-input-paths-car-ke
 | ID | Feature | Size | Depends on | Done when |
 |----|---------|------|------------|-----------|
 | ✅ P4.1 | `TextInputBroker` with targets "address bar" and "focused web field" | S | P2 | Unit tests for routing |
-| ✅ P4.2 | `TextEntryScreen` (`SearchTemplate`) opened from the address pill and the Home search bar; URL vs search detection; suggestions from pinned sites (open tabs join with P5); the address starts empty | M | P4.1 | Typing `example.com` or `weather ghent` does the right thing |
+| ✅ P4.2 | `TextEntryScreen` (`SearchTemplate`) opened from the address pill and the Home search bar; URL vs search detection; suggestions from open tabs (switch to them, P5) and pinned sites; the address starts empty | M | P4.1 | Typing `example.com` or `weather ghent` does the right thing |
 | ✅ P4.3 | Focus-tracking script (`focusin`/`focusout` and taps on fields) via a WebView message listener in every frame; the car keyboard opens only when you tap a field, not on autofocus | M | P4.1 | Broker knows when a page field is focused |
 | ✅ P4.4 | Fill a focused field with car keyboard text, firing `input` and `change` events; then move to the form's next text field (the keyboard opens again) or press Enter | M | P4.2, P4.3 | Log in to a test site using the car keyboard |
 | ✅ P4.5 | Phone "Send to car" screen showing the current target | M | P4.1 | Text typed on the phone lands in the car |
@@ -116,14 +117,15 @@ and [§8.3](arc42/08-crosscutting-concepts.md#84-persistence).
 
 | ID | Feature | Size | Depends on | Done when |
 |----|---------|------|------------|-----------|
-| P5.1 | `TabRepository`: open, close, select, update URL/title/scroll | S | P1.3 | Unit tests |
-| P5.2 | `TabController`: one `WebView` per tab, at most 3 alive, others recreated from their URL | M | P5.1, P2 | Switching between 5 tabs works; memory stays bounded |
-| P5.3 | Tab overview as in the design: "Your tabs" header, pinned chips row, 4-column tab cards with preview, close, Close all, New tab; compact tab strip on the *Browsing* screen | M | P5.2, P3.1 | Matches the *Tab overview* screen (without the Private switch) |
-| P5.4 | Save tab state on page load, tab switch, surface loss and `ON_STOP` | S | P5.2 | Killing the app keeps the tabs |
-| P5.5 | Restore tabs, active tab and scroll position when the car reconnects | M | P5.4 | Scenario QS-3 (within 3 s) |
-| P5.6 | Keep logins: `CookieManager.flush()` after page loads and on `ON_STOP` | S | P5.4 | Scenario QS-4 (still logged in after reboot) |
-| P5.7 | "Clear browsing data" on the phone (tabs, cookies, site storage) | S | P5.6 | Everything is gone afterwards |
-| P5.8 | Backup rules: back up shortcuts and settings, exclude tabs and the WebView profile | S | P5.1 | Verified with `adb shell bmgr` |
+| ✅ P5.1 | `TabRepository`: load and save the tab list as one snapshot (order, active tab, URL, title, scroll) in its own `tabs.db`; `TabOrder` rules for where a new tab goes and which tab is active after a close | S | P1.3 | Unit tests |
+| ✅ P5.2 | `TabController` in `AppGraph`: one `WebView` per tab, at most 3 alive (least recently shown lose theirs, history kept in memory), others recreated from their URL; background tabs paused with their media stopped | M | P5.1, P2 | Switching between 5 tabs works; memory stays bounded |
+| ✅ P5.3 | Tab overview as in the design: "Your tabs" header, pinned chips row (each opens a new tab), 4-column tab cards with preview, close, Close all, New tab; Tabs button with count in the nav rail and on Home; compact tab strip on the *Browsing* screen with as many tabs as fit | M | P5.2, P3.1 | Matches the *Tab overview* screen (without the Private switch) |
+| ✅ P5.4 | Save tab state on page load, tab switch, open/close, surface loss and `ON_STOP` | S | P5.2 | Killing the app keeps the tabs |
+| ✅ P5.5 | Restore tabs, active tab and scroll position when the car reconnects | M | P5.4 | Scenario QS-3 (within 3 s) |
+| 🚧 P5.6 | Keep logins: `CookieManager.flush()` after page loads and on `ON_STOP` | S | P5.4 | Scenario QS-4 (still logged in after reboot) |
+| 🚧 P5.7 | "Clear browsing data" on the phone (tabs, cookies, site storage, cache); pinned sites and settings stay | S | P5.6 | Everything is gone afterwards |
+| ✅ P5.8 | Backup rules: back up pinned sites, settings and favicons, exclude tabs and the WebView profile | S | P5.1 | Verified with `adb shell bmgr` |
+| ✅ P5.9 | New windows (`target=_blank`, `window.open` after a tap) open as a new tab after the opener; `window.close()` closes it and returns to the opener | S | P5.2 | A `target=_blank` link opens a new tab; a sign-in popup returns to its page |
 
 ## P6 Distribution
 

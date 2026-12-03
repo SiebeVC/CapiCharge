@@ -48,7 +48,7 @@ import be.capicharge.ui.theme.CapiShape
 import be.capicharge.ui.theme.CapiTheme
 import be.capicharge.ui.theme.CapiType
 
-/** Phone-side companion screen: "Send to car", pinned sites and settings. Setup and updates follow in P6. */
+/** Phone-side companion screen: "Send to car", pinned sites, settings and clearing browsing data. Setup and updates follow in P6. */
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -85,6 +85,9 @@ class MainActivity : ComponentActivity() {
                     SearchEngineSection(searchEngine) { engine ->
                         scope.launch { graph.settings.setSearchEngine(engine.template) }
                     }
+                    BrowsingDataSection(onClear = {
+                        graph.scope.launch { graph.tabs.clearBrowsingData(applicationContext) }
+                    })
                 }
             }
         }

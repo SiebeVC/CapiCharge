@@ -33,6 +33,19 @@ data class CarDimens(
     val addressBar: Dp,
     val addressText: TextUnit,
     val addressWidth: Dp,
+    /** Kept free at the right of the top row for Android Auto's action button (Reload). */
+    val actionCorner: Dp,
+    // Tab strip (Browsing) and tab overview (P5.3)
+    val tabChipMin: Dp,
+    val tabChipMax: Dp,
+    val tabChipIcon: Dp,
+    val tabCountBox: Dp,
+    val overviewHeader: Dp,
+    val overviewTitle: TextUnit,
+    val overviewGap: Dp,
+    val pinChipIcon: Dp,
+    val tabCardIcon: Dp,
+    val tabCardGap: Dp,
 ) {
     companion object {
         val REGULAR_MIN_HEIGHT = 600.dp
@@ -57,6 +70,17 @@ data class CarDimens(
             addressBar = CapiSize.control,
             addressText = 21.sp,
             addressWidth = 640.dp,
+            actionCorner = 96.dp,
+            tabChipMin = 200.dp,
+            tabChipMax = 260.dp,
+            tabChipIcon = 38.dp,
+            tabCountBox = 32.dp,
+            overviewHeader = 72.dp,
+            overviewTitle = 40.sp,
+            overviewGap = 22.dp,
+            pinChipIcon = 44.dp,
+            tabCardIcon = 48.dp,
+            tabCardGap = 20.dp,
         )
 
         val Compact = CarDimens(
@@ -78,7 +102,18 @@ data class CarDimens(
             railIcon = 28.dp,
             addressBar = CapiSize.minTouch,
             addressText = 18.sp,
-            addressWidth = 440.dp,
+            addressWidth = 360.dp,
+            actionCorner = 72.dp,
+            tabChipMin = 150.dp,
+            tabChipMax = 220.dp,
+            tabChipIcon = 32.dp,
+            tabCountBox = 28.dp,
+            overviewHeader = CapiSize.minTouch,
+            overviewTitle = 28.sp,
+            overviewGap = 12.dp,
+            pinChipIcon = 36.dp,
+            tabCardIcon = 36.dp,
+            tabCardGap = 12.dp,
         )
     }
 }

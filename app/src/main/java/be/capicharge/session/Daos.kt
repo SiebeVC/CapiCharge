@@ -4,22 +4,35 @@ import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Update
+import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface TabDao {
     @Query("SELECT * FROM tabs ORDER BY position")
-    fun observeAll(): Flow<List<TabEntity>>
+    suspend fun getAll(): List<TabEntity>
 
-    @Insert
-    suspend fun insert(tab: TabEntity): Long
+    @Upsert
+    suspend fun upsertAll(tabs: List<TabEntity>)
 
-    @Update
-    suspend fun update(tab: TabEntity)
+    @Query("DELETE FROM tabs WHERE id NOT IN (:keep)")
+    suspend fun deleteAllExcept(keep: List<Long>)
 
-    @Delete
-    suspend fun delete(tab: TabEntity)
+    @Query("DELETE FROM tabs")
+    suspend fun deleteAll()
+
+    /** Makes the table hold exactly [tabs]. */
+    @Transaction
+    suspend fun replaceAll(tabs: List<TabEntity>) {
+        if (tabs.isEmpty()) {
+            deleteAll()
+        } else {
+            deleteAllExcept(tabs.map { it.id })
+            upsertAll(tabs)
+        }
+    }
 }
 
 @Dao

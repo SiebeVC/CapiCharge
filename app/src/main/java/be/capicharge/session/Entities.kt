@@ -3,10 +3,13 @@ package be.capicharge.session
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
-/** An open tab (§8.4). Restored when the car reconnects. */
+/**
+ * An open tab (§8.4), in [TabDatabase]. Restored when the car reconnects. Ids are handed out by
+ * the tab controller, so the table is written as one snapshot.
+ */
 @Entity(tableName = "tabs")
 data class TabEntity(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    @PrimaryKey val id: Long,
     val url: String,
     val title: String,
     val position: Int,

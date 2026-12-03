@@ -11,12 +11,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import be.capicharge.session.PinnedSite
+import be.capicharge.session.Sites
 import be.capicharge.ui.theme.CapiSiteTiles
 import be.capicharge.ui.theme.SpaceGrotesk
 
@@ -27,18 +29,29 @@ import be.capicharge.ui.theme.SpaceGrotesk
 @Composable
 fun SiteIcon(site: PinnedSite, size: Dp, radius: Dp, letterSize: TextUnit = (size.value * 0.43f).sp) {
     val favicon = remember(site.faviconPath) {
-        site.faviconPath?.let { path -> runCatching { BitmapFactory.decodeFile(path) }.getOrNull() }
+        site.faviconPath?.let { path -> runCatching { BitmapFactory.decodeFile(path) }.getOrNull()?.asImageBitmap() }
     }
-    val tile = if (favicon != null) CapiSiteTiles.colors[1] else CapiSiteTiles.colors[site.tileIndex]
+    SiteTile(favicon, site.monogram, site.tileIndex, size, radius, letterSize)
+}
+
+/** A tab's icon (P5.3): the page's favicon once it arrived, else the monogram of its title or host. */
+@Composable
+fun SiteIcon(url: String, title: String, icon: ImageBitmap?, size: Dp, radius: Dp, letterSize: TextUnit = (size.value * 0.43f).sp) {
+    SiteTile(icon, Sites.monogram(title, url), Sites.tileIndex(url), size, radius, letterSize)
+}
+
+@Composable
+private fun SiteTile(favicon: ImageBitmap?, monogram: Char, tileIndex: Int, size: Dp, radius: Dp, letterSize: TextUnit) {
+    val tile = if (favicon != null) CapiSiteTiles.colors[1] else CapiSiteTiles.colors[tileIndex]
     Box(
         modifier = Modifier.size(size).background(tile, RoundedCornerShape(radius)),
         contentAlignment = Alignment.Center,
     ) {
         if (favicon != null) {
-            Image(favicon.asImageBitmap(), contentDescription = null, Modifier.size(size * 0.6f))
+            Image(favicon, contentDescription = null, Modifier.size(size * 0.6f))
         } else {
             Text(
-                site.monogram.toString(),
+                monogram.toString(),
                 color = CapiSiteTiles.text,
                 fontFamily = SpaceGrotesk,
                 fontWeight = FontWeight(700),

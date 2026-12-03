@@ -40,10 +40,13 @@ the car and phone screens observe.
 
 **Options.** Room; DataStore with JSON; `SharedPreferences`.
 
-**Decision.** Room for tabs and shortcuts (ordering, partial updates, reactive `Flow` queries, migrations). DataStore
-Preferences for the few settings. Logins are kept by WebView's own cookie and storage persistence; we don't copy cookies.
+**Decision.** Room for tabs and shortcuts (ordering, partial updates, reactive `Flow` queries, migrations), in two
+database files: `browser.db` for shortcuts and `tabs.db` for tabs, so backup can include one and leave out the other.
+DataStore Preferences for the few settings. Logins are kept by WebView's own cookie and storage persistence; we don't
+copy cookies.
 
 **Consequences.** Schema migrations are needed with each schema change. Room schemas are exported and committed.
+`browser.db` version 2 dropped its unused `tabs` table when the tabs moved to `tabs.db` (P5).
 
 ## ADR-4: Install with adb as if from the Play Store
 

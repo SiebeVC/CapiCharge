@@ -1,5 +1,6 @@
 package be.capicharge.browser
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -20,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.ui.text.style.TextAlign
@@ -42,19 +44,29 @@ import kotlinx.coroutines.flow.Flow
  * floats at the top right; both screens leave that corner free of controls.
  */
 @Composable
-fun BrowserContent(tab: BrowserTab, pins: Flow<List<PinnedSite>>, actions: BrowserActions) {
+fun BrowserContent(
+    tabs: TabController,
+    pins: Flow<List<PinnedSite>>,
+    actions: BrowserActions,
+    overviewScroll: ScrollState,
+    coveredRightPx: Int = 0,
+) {
     val c = Capi.colors
     val pinList by pins.collectAsState(initial = emptyList())
-    BoxWithConstraints(Modifier.fillMaxSize().background(c.bg)) {
+    val coveredRight = with(LocalDensity.current) { coveredRightPx.toDp() }
+    BoxWithConstraints(Modifier.fillMaxSize().background(c.bg).padding(end = coveredRight)) {
         val d = if (maxHeight >= CarDimens.REGULAR_MIN_HEIGHT) CarDimens.Regular else CarDimens.Compact
-        // The WebView stays composed under Home: taking it out of the view tree and back loses
-        // its GPU surface (blank page). Home covers it and swallows the touches.
+        // Saved tabs are still loading (a few ms after app start).
+        val tab = tabs.active ?: return@BoxWithConstraints
+        // The WebViews stay composed under Home and the overview: taking them out of the view
+        // tree and back loses their GPU surface (blank page). The covers swallow the touches.
         val pinned = pinList.any { Sites.samePage(it.url, tab.url) }
-        BrowsingScreen(tab, pinned, actions, d)
+        BrowsingScreen(tabs, tab, pinned, actions, d)
         if (tab.showingHome) {
-            Box(Modifier.fillMaxSize().background(c.bg).pointerInput(Unit) { awaitEachGesture { awaitFirstDown() } }) {
-                HomeScreen(pinList, actions, d)
-            }
+            Cover { HomeScreen(pinList, actions, d, tabCount = tabs.tabs.size, onShowTabs = tabs::showOverview) }
+        }
+        if (tabs.showingOverview) {
+            Cover { TabOverview(tabs, pinList, d, overviewScroll) }
         }
         // Full screen (e.g. a video) covers everything, nav rail and address pill included.
         tab.fullscreenView?.let { view ->
@@ -67,6 +79,14 @@ fun BrowserContent(tab: BrowserTab, pins: Flow<List<PinnedSite>>, actions: Brows
             )
         }
     }
+}
+
+/** A full-screen layer over the page that keeps touches from reaching it. */
+@Composable
+private fun Cover(content: @Composable () -> Unit) {
+    Box(
+        Modifier.fillMaxSize().background(Capi.colors.bg).pointerInput(Unit) { awaitEachGesture { awaitFirstDown() } },
+    ) { content() }
 }
 
 /** Error page with Retry (P2.6). */

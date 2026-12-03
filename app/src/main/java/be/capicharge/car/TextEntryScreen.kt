@@ -10,9 +10,12 @@ import androidx.car.app.model.Template
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
+import be.capicharge.browser.BrowserTab
+import be.capicharge.browser.TabController
 import be.capicharge.browser.TextInputBroker
 import be.capicharge.browser.TextTarget
 import be.capicharge.session.PinnedSite
+import be.capicharge.session.Sites
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 
@@ -21,7 +24,7 @@ private const val MAX_SUGGESTIONS = 6
 
 /**
  * The car keyboard (P4.2, P4.4): a [SearchTemplate] for the address bar or a page's text field.
- * For the address bar it suggests matching pinned sites. Submitting hands the text to the
+ * For the address bar it suggests matching open tabs (switch to them) and pinned sites. Submitting hands the text to the
  * [broker]; text sent from the phone meanwhile closes this screen too.
  */
 class TextEntryScreen(
@@ -30,6 +33,7 @@ class TextEntryScreen(
     private val broker: TextInputBroker,
     private val initialText: String,
     pins: Flow<List<PinnedSite>>,
+    private val tabs: TabController,
     private val onOpenSite: (PinnedSite) -> Unit,
 ) : Screen(carContext) {
 
@@ -87,10 +91,16 @@ class TextEntryScreen(
             return list.setNoItemsMessage("Type, then press Search to fill in the field").build()
         }
         val q = query.trim()
+        // Other open tabs first: switching beats loading the page a second time.
+        val openTabs = if (q.isEmpty()) emptyList() else tabs.tabs.filter { tab ->
+            tab !== tabs.active && tab.url.isNotEmpty() &&
+                (tab.title.contains(q, ignoreCase = true) || Sites.host(tab.url).contains(q, ignoreCase = true))
+        }
+        openTabs.take(MAX_SUGGESTIONS).forEach { tab -> list.addItem(tabRow(tab)) }
         val matches = pinList.filter {
             q.isEmpty() || it.label.contains(q, ignoreCase = true) || it.host.contains(q, ignoreCase = true)
         }
-        matches.take(MAX_SUGGESTIONS).forEach { site ->
+        matches.take(MAX_SUGGESTIONS - openTabs.size.coerceAtMost(MAX_SUGGESTIONS)).forEach { site ->
             list.addItem(
                 Row.Builder()
                     .setTitle(site.label)
@@ -104,9 +114,21 @@ class TextEntryScreen(
                     .build(),
             )
         }
-        if (matches.isEmpty()) list.setNoItemsMessage("Press Search to open or search")
+        if (matches.isEmpty() && openTabs.isEmpty()) list.setNoItemsMessage("Press Search to open or search")
         return list.build()
     }
+
+    private fun tabRow(tab: BrowserTab): Row =
+        Row.Builder()
+            .setTitle(tab.title.ifBlank { Sites.displayHost(tab.url) })
+            .addText("Open tab · ${Sites.displayHost(tab.url)}")
+            .setOnClickListener {
+                done = true
+                broker.dismiss()
+                tabs.select(tab)
+                screenManager.pop()
+            }
+            .build()
 
     private fun close(dismiss: Boolean) {
         done = true

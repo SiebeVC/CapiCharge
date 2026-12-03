@@ -10,16 +10,22 @@ sequenceDiagram
     participant H as BrowserHost
     participant R as TabRepository
 
+    participant T as TabController
+
+    Note over T,R: At app start, AppGraph creates the TabController,<br/>which loads the tabs and the active tab from tabs.db.
+    T->>R: load()
     AA->>S: bind CarAppService, onCreateScreen()
-    S->>R: load tabs, active tab
     S-->>AA: BrowserScreen (NavigationTemplate)
     AA->>B: onSurfaceAvailable(surface, w, h, dpi)
     B->>H: attach(surface, w, h, dpi)
     H->>H: createVirtualDisplay + show Presentation
-    H->>R: activeTab
-    H->>H: WebView.loadUrl(tab.url), restore scroll
+    H->>T: attach(presentation context)
+    T->>T: WebView for the active tab: loadUrl(tab.url), then restore scroll
     Note over H: Cookies and site storage come from the WebView profile,<br/>so the user is still logged in.
 ```
+
+If the process was still running, the `TabController` still has all tabs in memory (with their back/forward history),
+so the car shows them right away. Other tabs get their `WebView` when they're shown.
 
 ## 6.2 Tapping a pinned site
 
@@ -85,7 +91,18 @@ is open, its "Send to car" field takes focus instead.
 
 ## 6.6 Disconnecting
 
-1. Android Auto calls `onSurfaceDestroyed`. `BrowserHost` saves the current URL and scroll position, releases the `VirtualDisplay`
-   and dismisses the `Presentation`.
-2. `Session` `ON_STOP` → `CookieManager.flush()`, and the tab state is written to Room.
+1. Android Auto calls `onSurfaceDestroyed`. `BrowserHost` dismisses the `Presentation` and releases the
+   `VirtualDisplay`. `TabController` keeps each live tab's scroll position and history in memory, destroys its `WebView`
+   and saves the tab list to `tabs.db`.
+2. `Session` `ON_STOP` → `CookieManager.flush()`, and the tab list is written to Room once more.
+
+## 6.7 Switching tabs and opening new windows
+
+1. The **Tabs** button at the bottom of the nav rail (or the tab counter on Home) opens the tab overview. Tapping a card
+   or a chip in the tab strip makes that tab active: the old tab captures its preview, pauses its media and its
+   `WebView`; the new tab gets a `WebView` if it has none (dropping the least recently shown one beyond 3) and resumes.
+2. A tap on a `target=_blank` link or a `window.open()` call after a tap reaches `WebChromeClient.onCreateWindow`.
+   `TabController` inserts a new tab right after the opener, gives it a fresh `WebView` and hands that to the page, so
+   `window.opener` keeps working (sign-in popups). Without a tap the page can't open windows. When the page calls
+   `window.close()`, the tab closes.
 3. On the next connection, flow 6.1 restores everything.

@@ -48,7 +48,7 @@ class BrowserScreen(carContext: CarContext, private val host: BrowserHost) : Scr
     init {
         host.actions = this
         host.setDarkMode(carContext.isDarkMode)
-        host.tab.onIcon = { pageUrl, icon -> lifecycleScope.launch { graph.shortcuts.onIconReceived(pageUrl, icon) } }
+        host.tabs.onIcon = { pageUrl, icon -> lifecycleScope.launch { graph.shortcuts.onIconReceived(pageUrl, icon) } }
         carContext.getCarService(AppManager::class.java).setSurfaceCallback(
             SurfaceBridge(host, onSurfaceReady = ::surfaceReady),
         )
@@ -61,22 +61,28 @@ class BrowserScreen(carContext: CarContext, private val host: BrowserHost) : Scr
 
             override fun onDestroy(owner: LifecycleOwner) {
                 main.removeCallbacks(checkSurface)
-                host.tab.fieldListener = null
+                host.tabs.fieldListener = null
+                host.tabs.onIcon = { _, _ -> }
                 graph.textInput.detach()
                 host.detach()
             }
         })
     }
 
-    /** Text from the car keyboard and the phone goes to this tab; page fields report to the broker (P4). */
+    /** Text from the car keyboard and the phone goes to the active tab; its page fields report to the broker (P4). */
     private fun connectTextInput() {
         val broker = graph.textInput
-        val tab = host.tab
+        val tabs = host.tabs
         broker.attach(object : TextSink {
-            override fun load(url: String) = tab.load(url)
-            override fun fillField(text: String) = tab.fillField(text)
+            override fun load(url: String) {
+                tabs.active?.load(url)
+                tabs.hideOverview()
+            }
+            override fun fillField(text: String) {
+                tabs.active?.fillField(text)
+            }
         })
-        tab.fieldListener = object : FieldListener {
+        tabs.fieldListener = object : FieldListener {
             override fun onFieldFocused(field: TextTarget.WebField) = broker.onFieldFocused(field)
             override fun onFieldTapped(field: TextTarget.WebField) = broker.onFieldTapped(field)
             override fun onFieldBlurred() = broker.onFieldBlurred()
@@ -91,7 +97,10 @@ class BrowserScreen(carContext: CarContext, private val host: BrowserHost) : Scr
     private fun showKeyboard(target: TextTarget) {
         // The address starts empty: deleting a long URL key by key on the car keyboard is tedious.
         val initial = (target as? TextTarget.WebField)?.value.orEmpty()
-        val screen = TextEntryScreen(carContext, target, graph.textInput, initial, graph.shortcuts.pins, onOpenSite = ::open)
+        val screen = TextEntryScreen(
+            carContext, target, graph.textInput, initial, graph.shortcuts.pins, host.tabs,
+            onOpenSite = ::open,
+        )
         screen.lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onDestroy(owner: LifecycleOwner) {
                 if (keyboard === screen) keyboard = null
@@ -112,7 +121,7 @@ class BrowserScreen(carContext: CarContext, private val host: BrowserHost) : Scr
         // The template needs at least one action; everything else is drawn on the surface, so the
         // page can use the full height.
         val actions = ActionStrip.Builder()
-            .addAction(iconAction(R.drawable.ic_reload) { host.tab.reload() })
+            .addAction(iconAction(R.drawable.ic_reload) { host.tabs.active?.reload() })
             .build()
 
         return NavigationTemplate.Builder()
@@ -124,16 +133,19 @@ class BrowserScreen(carContext: CarContext, private val host: BrowserHost) : Scr
     // --- BrowserActions, called from the surface UI ---
 
     override fun home() {
+        val tab = host.tabs.active ?: return
         lifecycleScope.launch {
             val homePage = graph.settings.homePage.first()
-            if (homePage != null) host.tab.load(homePage) else host.tab.showHome()
+            if (homePage != null) tab.load(homePage) else tab.showHome()
         }
     }
 
-    override fun open(site: PinnedSite) = host.tab.load(site.url)
+    override fun open(site: PinnedSite) {
+        host.tabs.active?.load(site.url)
+    }
 
     override fun togglePin() {
-        val tab = host.tab
+        val tab = host.tabs.active ?: return
         if (tab.url.isEmpty()) return
         lifecycleScope.launch { graph.shortcuts.toggle(tab.url, tab.title) }
     }

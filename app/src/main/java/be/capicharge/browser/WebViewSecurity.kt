@@ -23,8 +23,9 @@ fun WebSettings.applyCapiDefaults() {
     mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
     safeBrowsingEnabled = true
     setGeolocationEnabled(false)
+    // New windows open as tabs, but only after a tap (P5.9): pages can't pop windows up on their own.
     javaScriptCanOpenWindowsAutomatically = false
-    setSupportMultipleWindows(false)
+    setSupportMultipleWindows(true)
 
     // Pinch zoom comes from the car (onScale -> zoomBy). No wide viewport: that also turns off
     // double-tap zoom, which quick taps on the car screen kept triggering.

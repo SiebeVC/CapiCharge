@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Android backup up to Android 11 (P5.8, §8.4). Only what's listed here is backed up: open tabs
+    (tabs.db) and the WebView profile with its cookies stay on the phone, so logins never leave it.
+-->
+<full-backup-content>
+        <!-- Pinned sites (Room, WAL files included), settings (DataStore) and site icons. -->
+        <include domain="database" path="browser.db" />
+        <include domain="database" path="browser.db-wal" />
+        <include domain="database" path="browser.db-shm" />
+        <include domain="file" path="datastore/" />
+        <include domain="file" path="favicons/" />
+</full-backup-content>

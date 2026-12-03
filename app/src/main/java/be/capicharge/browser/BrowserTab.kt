@@ -2,7 +2,9 @@ package be.capicharge.browser
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.os.Bundle
+import android.os.Message
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -20,12 +22,20 @@ import android.webkit.WebViewClient
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.webkit.JavaScriptReplyProxy
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import org.json.JSONObject
 
 private const val CRASH_LOOP_MS = 10_000L
+
+/** Tab previews in the tab overview are drawn at this fraction of the page's size (P5.3). */
+private const val PREVIEW_SCALE = 0.4f
+
+/** Pages that grow after loading (lazy content) get a second try at the restored scroll position. */
+private const val SCROLL_RETRY_MS = 600L
 
 /** Text fields on the page, reported by [FIELD_SCRIPT] (P4.3). */
 interface FieldListener {
@@ -38,17 +48,24 @@ interface FieldListener {
 data class PageError(val url: String, val description: String)
 
 /**
- * One tab. It outlives the car surface: the [WebView] only exists while a surface is attached,
- * and its back/forward history is kept in a [Bundle] in between. Persisting tabs to Room is P5.
+ * One tab. It outlives the car surface: the [WebView] only exists while a surface is attached and
+ * the tab is one of the few kept alive (P5.2); its back/forward history is kept in a [Bundle] in
+ * between. `TabController` stores the URL, title and scroll position in Room (P5.4).
  *
  * A tab starts on the Home screen (P3.5), which sits in front of the page: Back on the first page
  * returns to Home, Forward from Home returns to the page.
  */
-class BrowserTab(startUrl: String? = null) {
+class BrowserTab(
+    val id: Long,
+    startUrl: String? = null,
+    startTitle: String = "",
+    startScrollY: Int = 0,
+    home: Boolean = startUrl.isNullOrEmpty(),
+) {
 
     var url by mutableStateOf(startUrl.orEmpty()); private set
-    var showingHome by mutableStateOf(startUrl == null); private set
-    var title by mutableStateOf(""); private set
+    var showingHome by mutableStateOf(home); private set
+    var title by mutableStateOf(startTitle); private set
     var progress by mutableStateOf(0); private set
     var canGoBack by mutableStateOf(false); private set
     var canGoForward by mutableStateOf(false); private set
@@ -61,8 +78,26 @@ class BrowserTab(startUrl: String? = null) {
     var fullscreenView by mutableStateOf<View?>(null); private set
     private var fullscreenCallback: WebChromeClient.CustomViewCallback? = null
 
+    /** The page as last seen, for the tab overview; null until the tab has been shown. */
+    var preview by mutableStateOf<ImageBitmap?>(null); private set
+
+    /** The page's icon, for the tab strip and overview. */
+    var icon by mutableStateOf<ImageBitmap?>(null); private set
+
     /** Called with the page URL when the page's icon arrives, to store favicons of pinned sites. */
     var onIcon: (pageUrl: String, icon: Bitmap) -> Unit = { _, _ -> }
+
+    /** A page finished loading: time to save the tab and flush cookies (P5.4, P5.6). */
+    var onPageLoaded: () -> Unit = {}
+
+    /**
+     * The page opened a new window (a `target=_blank` link or `window.open` after a tap, P5.9).
+     * Returns the WebView of a new tab, or null to refuse.
+     */
+    var onNewWindow: () -> WebView? = { null }
+
+    /** The page closed its own window (`window.close()`), e.g. a sign-in popup that finished. */
+    var onCloseWindow: () -> Unit = {}
 
     /** Told about focused and tapped text fields on the page. */
     var fieldListener: FieldListener? = null
@@ -75,18 +110,34 @@ class BrowserTab(startUrl: String? = null) {
 
     private var context: Context? = null
     private var savedState: Bundle? = null
+    private var foreground = false
+
+    /** Scroll position to go back to once [pendingScrollUrl] has loaded again (P5.5). */
+    private var pendingScrollY = startScrollY
+    private var pendingScrollUrl = startUrl.orEmpty()
+
+    /** Scroll position of the page, in pixels; the stored one while the page isn't loaded. */
+    val scrollY: Int get() = webView?.scrollY?.takeIf { pendingScrollY == 0 } ?: pendingScrollY
+
+    val isAlive: Boolean get() = webView != null
     private val main = Handler(Looper.getMainLooper())
     private var lastCrashAt = Long.MIN_VALUE / 2
 
-    fun attach(context: Context) {
+    /** Creates the WebView. With [load] false it stays blank, for a new window the opener fills. */
+    fun attach(context: Context, load: Boolean = true) {
         this.context = context
-        createWebView(restore = true)
+        createWebView(restore = true, load = load)
     }
 
     /** Saves history and destroys the WebView. Call after it's removed from the screen. */
     fun detach() {
         exitFullscreen()
         webView?.let { view ->
+            capturePreview()
+            if (pendingScrollY == 0) {
+                pendingScrollY = view.scrollY
+                pendingScrollUrl = url
+            }
             savedState = Bundle().also { view.saveState(it) }
             destroyLater(view)
         }
@@ -94,10 +145,47 @@ class BrowserTab(startUrl: String? = null) {
         context = null
     }
 
+    /**
+     * The active tab runs; background tabs are paused and their video and audio stopped, since
+     * they can't be seen or stopped from the car (P5.2).
+     */
+    fun setForeground(active: Boolean) {
+        if (foreground == active) return
+        foreground = active
+        val view = webView ?: return
+        if (active) {
+            if (!showingHome) view.onResume()
+        } else {
+            capturePreview()
+            exitFullscreen()
+            view.evaluateJavascript(PAUSE_MEDIA_SCRIPT, null)
+            view.onPause()
+        }
+    }
+
+    /** Draws the visible part of the page into [preview], scaled down. */
+    fun capturePreview() {
+        val view = webView ?: return
+        if (showingHome || view.width <= 0 || view.height <= 0) return
+        runCatching {
+            val bitmap = Bitmap.createBitmap(
+                (view.width * PREVIEW_SCALE).toInt().coerceAtLeast(1),
+                (view.height * PREVIEW_SCALE).toInt().coerceAtLeast(1),
+                Bitmap.Config.ARGB_8888,
+            )
+            val canvas = Canvas(bitmap)
+            canvas.scale(PREVIEW_SCALE, PREVIEW_SCALE)
+            canvas.translate(-view.scrollX.toFloat(), -view.scrollY.toFloat())
+            view.draw(canvas)
+            preview = bitmap.asImageBitmap()
+        }
+    }
+
     fun load(input: String) {
         val target = Urls.normalize(input)
         if (target.isEmpty()) return
         error = null
+        pendingScrollY = 0
         url = target
         leaveHome()
         webView?.loadUrl(target)
@@ -121,7 +209,7 @@ class BrowserTab(startUrl: String? = null) {
     private fun leaveHome() {
         if (!showingHome) return
         showingHome = false
-        webView?.onResume()
+        if (foreground) webView?.onResume()
     }
 
     fun back() {
@@ -207,7 +295,7 @@ class BrowserTab(startUrl: String? = null) {
             webViewClient = Client()
             webChromeClient = Chrome()
         }
-        if (showingHome) view.onPause()
+        if (showingHome || !foreground) view.onPause()
         val restored = restore && savedState?.let { view.restoreState(it) } != null
         savedState = null
         if (!restored && load && url.isNotEmpty()) view.loadUrl(url)
@@ -240,6 +328,27 @@ class BrowserTab(startUrl: String? = null) {
         view.destroy()
     }
 
+    /**
+     * Back to where the page was scrolled before it was restored (P5.5); once now and once more
+     * after content that loads late has had a moment.
+     */
+    private fun restoreScroll(view: WebView) {
+        val y = pendingScrollY
+        if (y <= 0) return
+        if (url != pendingScrollUrl) {
+            // The user went to another page before the old one came back.
+            pendingScrollY = 0
+            return
+        }
+        view.scrollTo(0, y)
+        main.postDelayed({
+            if (webView === view && pendingScrollY == y) {
+                view.scrollTo(0, y)
+                pendingScrollY = 0
+            }
+        }, SCROLL_RETRY_MS)
+    }
+
     private fun updateNavigation(view: WebView) {
         webCanGoBack = view.canGoBack()
         webCanGoForward = view.canGoForward()
@@ -262,6 +371,8 @@ class BrowserTab(startUrl: String? = null) {
         override fun onPageFinished(view: WebView, url: String) {
             this@BrowserTab.url = url
             updateNavigation(view)
+            restoreScroll(view)
+            onPageLoaded()
         }
 
         override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) {
@@ -293,7 +404,21 @@ class BrowserTab(startUrl: String? = null) {
         }
 
         override fun onReceivedIcon(view: WebView, icon: Bitmap) {
+            this@BrowserTab.icon = icon.asImageBitmap()
             onIcon(view.url ?: url, icon)
+        }
+
+        /** Only after a tap: pages can't open windows on their own (popup blocking). */
+        override fun onCreateWindow(view: WebView, isDialog: Boolean, isUserGesture: Boolean, resultMsg: Message): Boolean {
+            if (!isUserGesture) return false
+            val newView = onNewWindow() ?: return false
+            (resultMsg.obj as WebView.WebViewTransport).webView = newView
+            resultMsg.sendToTarget()
+            return true
+        }
+
+        override fun onCloseWindow(window: WebView) {
+            if (window === webView) onCloseWindow()
         }
 
         /** The page asked for full screen (`requestFullscreen`, e.g. a video player's button). */

@@ -9,6 +9,7 @@ import android.util.Log
 import android.view.InputDevice
 import android.view.MotionEvent
 import android.view.Surface
+import androidx.compose.foundation.ScrollState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -26,18 +27,31 @@ import kotlinx.coroutines.flow.Flow
 
 private const val TAG = "CapiBrowser"
 
+/** Less than this at the right edge is Android Auto's normal margin, not a card covering us. */
+private const val COVER_MIN_PX = 64
+
 /**
  * Draws the browser on the car's surface (§8.1, P2.1): surface → private VirtualDisplay →
  * Presentation → ComposeView. Knows nothing about Android Auto; `car.SurfaceBridge` feeds it.
  */
 class BrowserHost(
     private val context: Context,
-    val tab: BrowserTab,
+    val tabs: TabController,
     private val pins: Flow<List<PinnedSite>>,
 ) {
 
     private var dark by mutableStateOf(true)
+
+    /**
+     * Pixels at the right of the surface that Android Auto covers with its own cards (split
+     * screen on wide displays, e.g. the media card). The UI stays out of them.
+     */
+    private var coveredRight by mutableStateOf(0)
+    private var visibleRight: Int? = null
     private val scroller = TouchScroller()
+
+    /** Scroll position of the tab overview's grid; car drags move it (P5.3). */
+    private val overviewScroll = ScrollState(0)
 
     private var virtualDisplay: VirtualDisplay? = null
     private var presentation: Presentation? = null
@@ -62,19 +76,24 @@ class BrowserHost(
         // A Presentation dismisses itself when its display's metrics change, so rebuild.
         detach()
         size = newSize
+        updateCovered()
 
         val vd = context.getSystemService(DisplayManager::class.java).createVirtualDisplay(
             "CapiCharge", width, height, dpi, surface, DisplayManager.VIRTUAL_DISPLAY_FLAG_OWN_CONTENT_ONLY,
         )
         val pres = Presentation(context, vd.display)
         val hostOwner = HostOwner().also { it.start() }
-        tab.attach(pres.context)
+        tabs.attach(pres.context)
 
         val view = ComposeView(pres.context).apply {
             setViewTreeLifecycleOwner(hostOwner)
             setViewTreeSavedStateRegistryOwner(hostOwner)
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
-            setContent { CapiTheme(dark = dark) { BrowserContent(tab, pins, actions ?: error("actions not set")) } }
+            setContent {
+                CapiTheme(dark = dark) {
+                    BrowserContent(tabs, pins, actions ?: error("actions not set"), overviewScroll, coveredRight)
+                }
+            }
         }
         pres.setContentView(view)
         pres.show()
@@ -90,7 +109,7 @@ class BrowserHost(
         if (presentation == null && virtualDisplay == null) return
         presentation?.dismiss()
         composeView?.disposeComposition()
-        tab.detach()
+        tabs.detach()
         owner?.stop()
         virtualDisplay?.release()
         presentation = null
@@ -101,18 +120,37 @@ class BrowserHost(
         Log.i(TAG, "detached")
     }
 
+    /** The part of the surface the user can see (§8.1); the rest is under Android Auto's own UI. */
+    fun setVisibleArea(left: Int, right: Int) {
+        visibleRight = right
+        updateCovered()
+    }
+
+    private fun updateCovered() {
+        val width = size?.first ?: return
+        val right = visibleRight ?: return
+        // A few pixels of margin are normal; only a card counts as covered.
+        coveredRight = (width - right).takeIf { it > COVER_MIN_PX } ?: 0
+    }
+
     fun setDarkMode(isDark: Boolean) {
         dark = isDark
     }
 
     /** Car touch input, already in surface pixels (= virtual display pixels) (§8.3, P2.3). */
     fun onInput(input: BrowserInput) {
-        if (tab.showingHome && input !is BrowserInput.Tap) return
+        if (input is BrowserInput.Tap) return tap(input.x, input.y)
+        if (tabs.showingOverview) {
+            if (input is BrowserInput.Scroll) overviewScroll.dispatchRawDelta(input.distanceY)
+            return
+        }
+        val tab = tabs.active ?: return
+        if (tab.showingHome) return
         when (input) {
-            is BrowserInput.Tap -> tap(input.x, input.y)
             is BrowserInput.Scroll -> tab.webView?.let { scroller.scroll(it, input.distanceX, input.distanceY) }
             is BrowserInput.Fling -> scroller.end()
             is BrowserInput.Scale -> if (!isDoubleTap(input) && input.factor in 0.02f..50f) tab.webView?.zoomBy(input.factor)
+            is BrowserInput.Tap -> Unit
         }
     }
 

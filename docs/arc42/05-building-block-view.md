@@ -42,7 +42,6 @@ All blocks run in the same app process. The phone activity and the car session s
 | `BrowserSession` | Session lifecycle. Restores the browser state when created, flushes it on `ON_STOP`. |
 | `BrowserScreen` | Returns a `NavigationTemplate` with an action strip (Address, Add shortcut, Tabs) and a map action strip with the pan button. |
 | `TextEntryScreen` | `SearchTemplate` used for the address bar (suggestions from shortcuts and open tabs) and for filling in a focused web text field. |
-| `TabsScreen` | `ListTemplate` of open tabs. Switch, close, or open a new tab. |
 | `SurfaceBridge` | Implements `SurfaceCallback`. Forwards the surface to `browser.BrowserHost` and maps click/scroll/fling/scale to `BrowserInput`. |
 
 ## 5.3 Level 2: `browser`
@@ -53,8 +52,10 @@ All blocks run in the same app process. The phone activity and the car session s
 | `BrowserPresentation` | Hosts a `ComposeView` with the `CapiTheme` from the design. Switches between the Home, Browsing and Tab overview screens. |
 | `NavRail` | Compose: left rail with Back, Forward, Reload, Home, Tabs; address pill with lock icon and pin toggle. |
 | `HomeScreen` | Compose: header, search bar, 4 × 2 pinned-site grid, "Edit pins". |
-| `TabOverviewScreen` | Compose: pinned chips, 4-column tab cards, Close all, New tab. |
-| `TabController` | One `WebView` per tab (at most 3 alive, others restored lazily from their URL). Reports URL/title changes to `session`. |
+| `TabOverview` | Compose: "Your tabs", Close all, New tab, pinned chips (each opens a new tab), 4-column tab cards with the page's last preview and a close button. Car drags scroll the cards. |
+| `TabStrip` | Compose: the Browsing screen's compact tab strip; as many tab chips as fit next to the address pill, always including the active tab. |
+| `TabController` | Lives in `AppGraph` for the whole process. Owns the `BrowserTab`s and the active one; at most 3 keep a `WebView` (least recently shown lose it first, keeping their history in memory), background tabs are paused. Opens tabs for new windows. Saves the tab list through `TabRepository` and restores it at app start. |
+| `BrowserTab` | One tab: its `WebView` while alive, URL, title, scroll position, icon and preview image. |
 | `InputDispatcher` | Turns `BrowserInput` into `MotionEvent`s or scroll/zoom calls on the presentation's content. The `WebView` is embedded with `AndroidView`. |
 | `TextInputBroker` | Single entry point for text from either the car keyboard or the phone. Knows whether the target is the address bar or a focused web field and delivers the text there. |
 
@@ -62,7 +63,8 @@ All blocks run in the same app process. The phone activity and the car session s
 
 | Element | Responsibility |
 |---------|----------------|
-| `BrowserDatabase` | Room database: `TabEntity`, `ShortcutEntity`. |
-| `TabRepository` | Open, close, select, update the URL/title/scroll of a tab. Exposes `tabs` and `activeTab` flows. |
+| `BrowserDatabase` | Room database `browser.db`: `ShortcutEntity`. Included in Android backup. |
+| `TabDatabase` | Room database `tabs.db`: `TabEntity`. Left out of Android backup. |
+| `TabRepository` | Loads and saves the tab list as one snapshot (order, active tab, URL, title, scroll Y) and keeps it consistent. `TabOrder` holds the rules for where a new tab goes and which tab becomes active after a close. |
 | `ShortcutRepository` | Add, rename, reorder, delete. Exposes `shortcuts: Flow<List<Shortcut>>` (the pinned sites). |
 | `SettingsRepository` | DataStore: search engine URL template, home page. |

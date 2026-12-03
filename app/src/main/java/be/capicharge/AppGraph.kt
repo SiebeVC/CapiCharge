@@ -3,13 +3,15 @@ package be.capicharge
 import android.content.Context
 import androidx.datastore.preferences.preferencesDataStore
 import be.capicharge.browser.BrowserInput
-import be.capicharge.browser.BrowserTab
+import be.capicharge.browser.TabController
 import be.capicharge.browser.TextInputBroker
 import be.capicharge.phone.PhoneKeyboardNotifier
 import be.capicharge.session.BrowserDatabase
 import be.capicharge.session.FaviconStore
 import be.capicharge.session.SettingsRepository
 import be.capicharge.session.ShortcutRepository
+import be.capicharge.session.TabDatabase
+import be.capicharge.session.TabRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -23,13 +25,17 @@ private val Context.settingsDataStore by preferencesDataStore(name = "settings")
  */
 class AppGraph(context: Context) {
     private val appContext = context.applicationContext
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    /** For work that must finish even when the screen that started it goes away. */
+    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     val database: BrowserDatabase by lazy { BrowserDatabase.create(appContext) }
     val settings: SettingsRepository by lazy { SettingsRepository(appContext.settingsDataStore) }
     val shortcuts: ShortcutRepository by lazy {
         ShortcutRepository(database.shortcutDao(), FaviconStore(appContext.filesDir))
     }
+
+    /** Open tabs (P5). Created at app start, so the saved tabs are loaded before the car asks. */
+    val tabs = TabController(TabRepository(TabDatabase.create(appContext).tabDao()), scope)
 
     /** Text from the car keyboard and the phone (P4.1). */
     val textInput = TextInputBroker()
@@ -38,9 +44,6 @@ class AppGraph(context: Context) {
         scope.launch { settings.searchEngine.collect { textInput.searchTemplate = it } }
         PhoneKeyboardNotifier(appContext, textInput).start(scope)
     }
-
-    /** The tab shown in the car, if connected. Replaced by `TabRepository` in P5.1. */
-    var activeTab: BrowserTab? = null
 
     /** Feeds car input into the browser; the debug build uses it to replay scroll gestures. */
     var carInput: ((BrowserInput) -> Unit)? = null

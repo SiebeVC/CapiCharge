@@ -18,10 +18,17 @@ flowchart LR
 - `onStableAreaChanged` gives the area not covered by template chrome. On the DHU the action strip reserves a full-width
   band of 88 of 400 px, too much for a browser. So Back, Forward and Home are in our own nav rail on the surface, the
   action strip keeps only the one action the template requires (Reload), and the page starts at the top: that button
-  overlaps the page's top-right corner. Only the host's edge margin (the stable area's left inset) is applied.
-- The WebView stays in the view tree under the *Home* screen. Taking it out and putting it back loses its GPU surface
-  (blank page). Home covers it, swallows touches, and pauses the page's video and audio (`WebView.onPause()` plus a
-  script that pauses media elements).
+  overlaps the page's top-right corner. Only the host's edge margin (the stable area's left inset) is applied. The
+  top row (address pill, tab strip, overview header) keeps that corner free for the button.
+- On wide screens Android Auto can show its own card (e.g. the media player) over the right part of the surface; the
+  surface keeps its size and `onVisibleAreaChanged` reports the smaller visible part. The UI then lays out in the
+  visible part only.
+- The WebViews stay in the view tree under the *Home* screen and the tab overview, and the live WebViews of other tabs
+  stay under the active one. Taking one out and putting it back loses its GPU surface (blank page). Home covers the
+  page, swallows touches, and pauses the page's video and audio (`WebView.onPause()` plus a script that pauses media
+  elements); background tabs are paused the same way.
+- Tab previews are drawn from the WebView into a bitmap at 40 % size when the tab goes to the background or the
+  overview opens.
 - The WebView gets `MATCH_PARENT` layout params. With Compose's default (wrap content) pages saw a 0 px tall viewport, so
   `100vh` consent dialogs were invisible and inner scroll areas collapsed.
 - Full screen (`WebChromeClient.onShowCustomView`, e.g. a video player) is drawn over the whole surface, nav rail
@@ -85,17 +92,23 @@ Two input paths, one broker (`TextInputBroker`):
 
 | Data | Store | When written |
 |------|-------|--------------|
-| Tabs (id, URL, title, position, active, scroll Y) | Room `TabEntity` | `onPageFinished`, tab switch, `onSurfaceDestroyed`, `Session` `ON_STOP` |
-| Shortcuts (id, label, URL, position, favicon path) | Room `ShortcutEntity` | Every edit |
+| Tabs (id, URL, title, position, active, scroll Y) | Room `TabEntity` in `tabs.db` | `onPageFinished`, tab switch, open/close, `onSurfaceDestroyed`, `Session` `ON_STOP` |
+| Shortcuts (id, label, URL, position, favicon path) | Room `ShortcutEntity` in `browser.db` | Every edit |
 | Settings (search engine, home page) | DataStore Preferences | Every change |
 | Cookies (logins) | WebView `CookieManager` | WebView's own storage. `flush()` on `ON_STOP` and after each page load |
 | localStorage, IndexedDB, cache | WebView profile in the app data dir | Managed by WebView |
 | Favicons | `filesDir/favicons/` | When a shortcut is added |
 
 - `WebView.saveState()` bundles aren't persisted to disk (not stable across WebView versions). Restoring a tab reloads its
-  URL and scroll position. The back/forward list inside a tab isn't kept across restarts.
-- Android backup includes shortcuts and settings but excludes tabs and the WebView profile, so logins stay on the device.
-- A "Clear browsing data" action on the phone screen wipes tabs, cookies and site storage.
+  URL and scroll position. The back/forward list inside a tab is kept in memory while the app runs, not across restarts.
+- The stored scroll position is the page's (`WebView.scrollY`). Sites that scroll an inner element instead (most web
+  apps) open at the top after a restart.
+- Tab previews in the tab overview live in memory only.
+- Tabs are in their own database file so that Android backup (`backup_rules.xml`, `data_extraction_rules.xml`) can
+  include `browser.db`, the DataStore settings and favicons, and leave out `tabs.db` and the WebView profile: logins
+  stay on the device.
+- "Clear browsing data" on the phone screen closes all tabs (one new Home tab is left) and deletes the stored tabs,
+  cookies, site storage (`WebStorage`) and the WebView cache. Pinned sites and settings stay.
 
 ## 8.5 Driving Behaviour
 

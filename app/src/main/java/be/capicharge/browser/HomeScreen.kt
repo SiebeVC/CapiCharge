@@ -48,13 +48,14 @@ private const val GRID_COLUMNS = 4
 private const val GRID_MAX = 8
 
 /**
- * The Home screen (P3.5, design: *Home · Pinned sites*): header with logo and wordmark,
- * "Where to, next?", search bar and the pinned-site grid with "Edit pins". The design's tab strip
- * (P5), "Parked" chip (no driving lock, ADR-7), voice button, "Pick up where you left off",
- * Read aloud and History (extras) aren't built here.
+ * The Home screen (P3.5, design: *Home · Pinned sites*): header with logo, wordmark and the tab
+ * counter (P5.3), "Where to, next?", search bar and the pinned-site grid with "Edit pins". The
+ * design's tab strip on Home (the Browsing screen has one), "Parked" chip (no driving lock,
+ * ADR-7), voice button, "Pick up where you left off", Read aloud and History (extras) aren't
+ * built here.
  */
 @Composable
-fun HomeScreen(pins: List<PinnedSite>, actions: BrowserActions, d: CarDimens) {
+fun HomeScreen(pins: List<PinnedSite>, actions: BrowserActions, d: CarDimens, tabCount: Int, onShowTabs: () -> Unit) {
     val c = Capi.colors
     var editing by remember { mutableStateOf(false) }
 
@@ -63,7 +64,7 @@ fun HomeScreen(pins: List<PinnedSite>, actions: BrowserActions, d: CarDimens) {
         modifier = Modifier.fillMaxHeight().fillMaxWidth(if (d.compact) 1f else 0.61f).padding(d.screenPadding),
         verticalArrangement = Arrangement.spacedBy(d.sectionGap),
     ) {
-        Row(Modifier.height(d.headerHeight), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().height(d.headerHeight), verticalAlignment = Alignment.CenterVertically) {
             LogoTile(d)
             Spacer(Modifier.size(12.dp))
             Text(
@@ -77,7 +78,12 @@ fun HomeScreen(pins: List<PinnedSite>, actions: BrowserActions, d: CarDimens) {
             if (d.compact) {
                 Spacer(Modifier.size(28.dp))
                 Headline(d)
+                Spacer(Modifier.size(20.dp))
+            } else {
+                Spacer(Modifier.weight(1f))
             }
+            // The design's tab counter; on compact screens it stays clear of Android Auto's button.
+            TabCounterButton(tabCount, d, onClick = onShowTabs)
         }
         if (!d.compact) Headline(d)
 
@@ -231,8 +237,8 @@ private object NoActions : BrowserActions {
 
 @Preview(name = "Home · regular", widthDp = 1920, heightDp = 720)
 @Composable
-private fun HomeRegularPreview() = CapiTheme(dark = true) { HomeScreen(previewPins, NoActions, CarDimens.Regular) }
+private fun HomeRegularPreview() = CapiTheme(dark = true) { HomeScreen(previewPins, NoActions, CarDimens.Regular, tabCount = 3, onShowTabs = {}) }
 
 @Preview(name = "Home · compact", widthDp = 800, heightDp = 400)
 @Composable
-private fun HomeCompactPreview() = CapiTheme(dark = true) { HomeScreen(previewPins, NoActions, CarDimens.Compact) }
+private fun HomeCompactPreview() = CapiTheme(dark = true) { HomeScreen(previewPins, NoActions, CarDimens.Compact, tabCount = 3, onShowTabs = {}) }

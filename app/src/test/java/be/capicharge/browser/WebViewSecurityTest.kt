@@ -31,7 +31,7 @@ class WebViewSecurityTest {
         verify(settings).safeBrowsingEnabled = true
         verify(settings).setGeolocationEnabled(false)
         verify(settings).javaScriptCanOpenWindowsAutomatically = false
-        verify(settings).setSupportMultipleWindows(false)
+        verify(settings).setSupportMultipleWindows(true)
     }
 
     @Test

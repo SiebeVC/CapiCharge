@@ -33,14 +33,14 @@ import be.capicharge.browser.BrowserInput
 class DebugLoadReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val graph = context.appGraph
-        intent.getStringExtra("url")?.let { graph.activeTab?.load(it) }
+        intent.getStringExtra("url")?.let { graph.tabs.active?.load(it) }
         // Same path as pressing Search on the car keyboard or Send on the phone (--es send 'text').
         intent.getStringExtra("send")?.let { graph.textInput.send(it) }
         // Run JavaScript in the page and log the result under "CapiDebug" (--es js '...', or --es js64 <base64> to avoid shell quoting).
         val js = intent.getStringExtra("js")
             ?: intent.getStringExtra("js64")?.let { String(Base64.decode(it, Base64.DEFAULT)) }
         js?.let { js ->
-            graph.activeTab?.webView?.evaluateJavascript(js) { Log.i("CapiDebug", it) }
+            graph.tabs.active?.webView?.evaluateJavascript(js) { Log.i("CapiDebug", it) }
         }
 
         val dy = intent.getIntExtra("dy", 0)
