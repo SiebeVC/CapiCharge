@@ -8,6 +8,7 @@ import android.os.Message
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.util.Log
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
@@ -17,6 +18,7 @@ import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -26,6 +28,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.webkit.JavaScriptReplyProxy
+import be.capicharge.adblock.ADBLOCK_LISTENER
+import be.capicharge.adblock.ADBLOCK_TAG
+import be.capicharge.adblock.AdBlocker
+import be.capicharge.adblock.COSMETIC_SCRIPT
+import be.capicharge.adblock.Domains
+import be.capicharge.adblock.RequestTypes
+import java.io.ByteArrayInputStream
 import androidx.webkit.UserAgentMetadata
 import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewCompat
@@ -153,6 +162,15 @@ class BrowserTab(
         }
         WebSettingsCompat.setUserAgentMetadata(view.settings, metadata)
     }
+
+    /** Ad and tracker blocking (X.2); null blocks nothing. */
+    var adBlocker: AdBlocker? = null
+
+    /**
+     * Host of the page in this tab, for ad blocking's third-party and per-site checks. Read on
+     * WebView's network thread, so it's set from the main-frame request itself.
+     */
+    @Volatile private var pageHost = ""
 
     /** The page only scrolls from mouse-wheel events (a Flutter web app, §8.3). */
     var scrollsByWheel = false; private set
@@ -330,10 +348,16 @@ class BrowserTab(
                 WebViewCompat.addWebMessageListener(this, FIELD_LISTENER, setOf("*")) { _, message, _, _, frame ->
                     message.data?.let { onFieldMessage(it, frame) }
                 }
+                WebViewCompat.addWebMessageListener(this, ADBLOCK_LISTENER, setOf("*")) { _, _, origin, isMainFrame, frame ->
+                    val frameHost = origin.host.orEmpty().lowercase()
+                    val page = if (isMainFrame) frameHost else pageHost
+                    frame.postMessage(adBlocker?.cosmeticCss(frameHost, page).orEmpty())
+                }
             }
             if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
                 WebViewCompat.addDocumentStartJavaScript(this, CHROME_OBJECT_SCRIPT, setOf("*"))
                 WebViewCompat.addDocumentStartJavaScript(this, FIELD_SCRIPT, setOf("*"))
+                WebViewCompat.addDocumentStartJavaScript(this, COSMETIC_SCRIPT, setOf("*"))
             }
             // Consent and login flows hop between domains (e.g. vtmgo.be -> myprivacy.dpgmedia.be).
             CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
@@ -415,7 +439,22 @@ class BrowserTab(
     }
 
     private inner class Client : WebViewClient() {
+        /** Ad blocking (X.2): runs on WebView's network thread for every request. */
+        override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
+            val blocker = adBlocker ?: return null
+            val url = request.url.toString()
+            if (request.isForMainFrame) {
+                pageHost = Domains.hostOf(url)
+                return null
+            }
+            if (!blocker.shouldBlock(url, pageHost, RequestTypes.of(url, request.requestHeaders.orEmpty()))) return null
+            if (Log.isLoggable(ADBLOCK_TAG, Log.DEBUG)) Log.d(ADBLOCK_TAG, "Blocked $url")
+            // Fails like a blocked request in a desktop ad blocker: the page's error handling runs.
+            return WebResourceResponse("text/plain", "utf-8", 403, "Blocked", emptyMap(), ByteArrayInputStream(ByteArray(0)))
+        }
+
         override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
+            pageHost = Domains.hostOf(url)
             scrollsByWheel = false
             fieldFrame = null
             fieldListener?.onFieldBlurred()

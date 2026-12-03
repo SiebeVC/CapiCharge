@@ -34,9 +34,11 @@ import be.capicharge.ui.theme.CapiShape
 import be.capicharge.ui.theme.CapiSize
 import be.capicharge.ui.theme.CapiTheme
 import be.capicharge.ui.theme.CapiType
+import java.text.DateFormat
+import java.util.Date
 
 /**
- * The phone's Settings page: search engine, desktop site (X.1), browsing data, updates and the
+ * The phone's Settings page: search engine, desktop site (X.1), ad blocking (X.2), browsing data, updates and the
  * setup guide. Opened from the main screen; the back gesture or the arrow goes back.
  */
 @Composable
@@ -80,41 +82,114 @@ fun SettingsButton(onClick: () -> Unit) {
  */
 @Composable
 fun DesktopSiteSection(on: Boolean, onChange: (Boolean) -> Unit) {
+    SettingsCard("WEBSITES") {
+        SwitchRow(
+            "Desktop site",
+            "Sites show their computer version in the car. Turn this on for sites that won't play " +
+                "video in a phone browser, such as Netflix. Open pages reload.",
+            on,
+            onChange,
+        )
+    }
+}
+
+/**
+ * Ad and tracker blocking (X.2): the switch, the date of the filter lists, and the sites where
+ * ads are allowed because blocking broke them. [carSite] is the site open in the car, if any.
+ */
+@Composable
+fun AdBlockSection(
+    on: Boolean,
+    listsDate: Long?,
+    carSite: String?,
+    allowed: Set<String>,
+    onChange: (Boolean) -> Unit,
+    onAllow: (String) -> Unit,
+    onBlockAgain: (String) -> Unit,
+) {
+    val c = Capi.colors
+    val lists = listsDate?.let { " (lists of ${DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(it))})" }.orEmpty()
+    SettingsCard("ADS AND TRACKERS") {
+        SwitchRow(
+            "Block ads and trackers",
+            "Ads, trackers and the empty boxes they leave are removed from pages, with EasyList and " +
+                "EasyPrivacy$lists. The lists update every week. Open pages reload.",
+            on,
+            onChange,
+        )
+        if (on) {
+            if (carSite != null && carSite !in allowed) {
+                Body("A site that doesn't work with blocking? Allow ads on the site open in the car:")
+                PhoneButton("Allow ads on $carSite", filled = false) { onAllow(carSite) }
+            }
+            if (allowed.isNotEmpty()) {
+                Text("Ads allowed on", style = CapiType.caption, color = c.textMuted)
+                allowed.sorted().forEach { site ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(site, style = CapiType.body, color = c.text, modifier = Modifier.weight(1f))
+                        Icon(
+                            painterResource(R.drawable.ic_close),
+                            contentDescription = "Block ads on $site again",
+                            tint = c.textSecondary,
+                            modifier = Modifier
+                                .size(CapiSize.minTouch)
+                                .clip(RoundedCornerShape(CapiShape.button))
+                                .clickable { onBlockAgain(site) }
+                                .padding(20.dp),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** A section label with a card under it, like the other phone sections. */
+@Composable
+private fun SettingsCard(label: String, content: @Composable () -> Unit) {
     val c = Capi.colors
     val shape = RoundedCornerShape(CapiShape.card)
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("WEBSITES", style = CapiType.sectionLabel, color = c.textMuted)
-        Row(
+        Text(label, style = CapiType.sectionLabel, color = c.textMuted)
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = CapiSize.minTouch)
                 .clip(shape)
                 .background(c.surface)
                 .border(1.dp, c.border, shape)
-                .clickable(role = Role.Switch) { onChange(!on) }
                 .padding(20.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("Desktop site", style = CapiType.button, color = c.text)
-                Body(
-                    "Sites show their computer version in the car. Turn this on for sites that won't play " +
-                        "video in a phone browser, such as Netflix. Open pages reload.",
-                )
-            }
-            Switch(
-                checked = on,
-                onCheckedChange = onChange,
-                colors = SwitchDefaults.colors(
-                    checkedThumbColor = c.onAccent,
-                    checkedTrackColor = c.accent,
-                    uncheckedThumbColor = c.textMuted,
-                    uncheckedTrackColor = c.control,
-                    uncheckedBorderColor = c.borderStrong,
-                ),
-            )
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) { content() }
+    }
+}
+
+/** A setting that is on or off: the whole row toggles it. */
+@Composable
+private fun SwitchRow(title: String, description: String, on: Boolean, onChange: (Boolean) -> Unit) {
+    val c = Capi.colors
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = CapiSize.minTouch)
+            .clickable(role = Role.Switch) { onChange(!on) },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(title, style = CapiType.button, color = c.text)
+            Body(description)
         }
+        Switch(
+            checked = on,
+            onCheckedChange = onChange,
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = c.onAccent,
+                checkedTrackColor = c.accent,
+                uncheckedThumbColor = c.textMuted,
+                uncheckedTrackColor = c.control,
+                uncheckedBorderColor = c.borderStrong,
+            ),
+        )
     }
 }
 
@@ -124,6 +199,7 @@ private fun SettingsPreview() = CapiTheme(dark = true) {
     SettingsPage(onBack = {}) {
         SearchEngineSection(SearchEngines.all.first().template, onSelect = {})
         DesktopSiteSection(on = true, onChange = {})
+        AdBlockSection(true, 1796297460000L, "nieuwsblad.be", setOf("vtmgo.be"), {}, {}, {})
         BrowsingDataSection(onClear = {})
     }
 }

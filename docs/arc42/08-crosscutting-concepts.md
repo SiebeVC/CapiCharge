@@ -111,7 +111,8 @@ Two input paths, one broker (`TextInputBroker`):
 |------|-------|--------------|
 | Tabs (id, URL, title, position, active, scroll Y) | Room `TabEntity` in `tabs.db` | `onPageFinished`, tab switch, open/close, `onSurfaceDestroyed`, `Session` `ON_STOP` |
 | Shortcuts (id, label, URL, position, favicon path) | Room `ShortcutEntity` in `browser.db` | Every edit |
-| Settings (search engine, home page, desktop site) | DataStore Preferences | Every change |
+| Settings (search engine, home page, desktop site, ad blocking, sites with ads allowed) | DataStore Preferences | Every change |
+| Filter lists (EasyList, EasyPrivacy) | Bundled in `assets/adblock/`; newer downloads in `filesDir/adblock/` | Weekly download (§8.8) |
 | Cookies (logins) | WebView `CookieManager` | WebView's own storage. `flush()` on `ON_STOP` and after each page load |
 | localStorage, IndexedDB, cache | WebView profile in the app data dir | Managed by WebView |
 | Favicons | `filesDir/favicons/` | When a shortcut is added |
@@ -154,4 +155,29 @@ Two input paths, one broker (`TextInputBroker`):
   and a document-start script (`androidx.webkit`) adds an empty `window.chrome`. Without it VRT MAX took the WebView for
   Safari and chose a FairPlay stream that can't play.
 - Release host validator: only Google's Android Auto hosts (`hosts_allowlist_sample`) may bind the service.
-- Nothing is sent anywhere except the websites visited and the GitHub update check.
+- Nothing is sent anywhere except the websites visited, the GitHub update check and the weekly filter-list download
+  from easylist.to (no data about the user or the pages goes with it).
+- Ads and trackers are blocked by default (§8.8).
+
+## 8.8 Ad and Tracker Blocking
+
+Extra X.2, [ADR-9](09-architecture-decisions.md#adr-9-block-ads-with-filter-lists-inside-the-webview-client).
+
+- **Lists:** EasyList (ads) and EasyPrivacy (trackers), unmodified. They ship in the APK, so blocking works offline from
+  the first start. `FilterLists` downloads newer ones from easylist.to when the loaded lists' *Last modified* is a week
+  old, checks that they're real lists, and keeps them in `filesDir/adblock/`; a failed download is tried again a day
+  later. Parsing both takes about 1.6 s on a Galaxy S25, on a background thread at app start; until then nothing is
+  blocked.
+- **Requests:** `BrowserTab`'s `WebViewClient.shouldInterceptRequest` asks `AdBlocker` about every request except the
+  page itself, and answers a blocked one with an empty `403`. Rules are indexed by a word their URLs must contain, so a
+  check takes about 10 µs. WebView doesn't tell a request's type, so `RequestTypes` guesses it from `Sec-Fetch-Dest`,
+  `Accept` and the extension; when it can't, type-specific rules only apply if they cover scripts or XHR.
+- **Ad boxes:** a document-start script asks the app, over a web message listener (`capiAdblock`), for the hiding CSS of
+  its frame's site and adds it as a `<style>`: EasyList's generic `##` rules (about 220 KB) plus the site's own,
+  minus its `#@#` exceptions, in groups of 20 selectors so one selector Chromium doesn't know only drops its group.
+- **Not supported** (filters skipped): scriptlets (`+js`), extended CSS (`#?#`, `:has-text`…), `$redirect`, `$csp`,
+  `$removeparam`, popup filters. `$document`, `$elemhide` and `$generichide` exceptions are honoured.
+- **Off switches:** a phone setting turns blocking off, and a site that breaks can be allowed ("Allow ads on <site open in
+  the car>"); sites count by registrable domain (`m.nieuwsblad.be` → `nieuwsblad.be`). Pages on affected sites reload.
+- **Debugging:** `adb shell setprop log.tag.CapiAdblock DEBUG` logs every blocked URL; `FilterSet.blockingFilter` says
+  which filter blocked it.

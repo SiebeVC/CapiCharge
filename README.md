@@ -15,6 +15,7 @@ app/src/main/java/be/capicharge/
 ├── session/                        Room database (tabs, pinned sites) and settings (DataStore)
 ├── phone/                          Phone companion screen (Compose)
 ├── update/                         Daily check for a newer GitHub release
+├── adblock/                        Ad and tracker blocking with EasyList / EasyPrivacy (lists in assets/adblock/)
 └── ui/                             Site icons, wordmark; theme/: design tokens, fonts and CapiTheme
 spike/                              Throw-away P0 spike, removed after P0.4
 scripts/install-as-play.sh          Build and install a module on the phone with adb
@@ -78,6 +79,7 @@ Debug builds accept any host. Release builds accept only the hosts in the
 library's allowlist (see `BrowserCarAppService`). Debug builds can also be driven from adb with
 `DebugLoadReceiver` (open a URL, run JavaScript, replay scrolls), e.g.
 `adb shell am broadcast -n be.capicharge.debug/be.capicharge.debug.DebugLoadReceiver --es url https://example.com`.
+`adb shell setprop log.tag.CapiAdblock DEBUG` makes any build log the requests ad blocking blocks.
 
 ## Release
 

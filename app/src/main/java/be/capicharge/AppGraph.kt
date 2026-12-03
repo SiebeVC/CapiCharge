@@ -2,6 +2,8 @@ package be.capicharge
 
 import android.content.Context
 import androidx.datastore.preferences.preferencesDataStore
+import be.capicharge.adblock.AdBlocker
+import be.capicharge.adblock.FilterLists
 import be.capicharge.browser.BrowserInput
 import be.capicharge.browser.TabController
 import be.capicharge.browser.TextInputBroker
@@ -45,12 +47,32 @@ class AppGraph(context: Context) {
     /** Daily check for a newer GitHub release (P6.5). */
     val updates: UpdateChecker by lazy { UpdateChecker(appContext.settingsDataStore, versionName) }
 
+    /** Ad and tracker blocking (X.2), with its lists loaded and kept up to date in the background. */
+    val adBlocker = AdBlocker()
+
     /** Text from the car keyboard and the phone (P4.1). */
     val textInput = TextInputBroker()
 
     init {
         scope.launch { settings.searchEngine.collect { textInput.searchTemplate = it } }
         scope.launch { settings.desktopSite.collect { tabs.desktopSite = it } }
+        tabs.adBlocker = adBlocker
+        FilterLists(appContext, adBlocker).start(scope)
+        // Pages reload when blocking changes for their site, so the change shows at once.
+        scope.launch {
+            settings.adBlocking.collect { on ->
+                val changed = adBlocker.enabled != on
+                adBlocker.enabled = on
+                if (changed) tabs.reloadPages { true }
+            }
+        }
+        scope.launch {
+            settings.adsAllowedOn.collect { sites ->
+                val before = adBlocker.allowedSites
+                adBlocker.allowedSites = sites
+                if (before != sites) tabs.reloadPages { (it in before) != (it in sites) }
+            }
+        }
         PhoneKeyboardNotifier(appContext, textInput).start(scope)
     }
 

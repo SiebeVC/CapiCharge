@@ -117,3 +117,19 @@ driving. CapiCharge can't change that.
 **Consequences.** Adds the Compose compiler plugin and libraries. Design changes are made in the tokens first, then in
 the code. Input events from `SurfaceCallback` are dispatched to the `ComposeView`, which routes them to Compose and the
 embedded `WebView` alike.
+
+## ADR-9: Block ads with filter lists inside the WebView client
+
+**Context.** Users want what an ad-blocking extension gives them: cleaner, faster pages on the car screen. Android
+System WebView ([ADR-5](#adr-5-use-android-system-webview)) has no extension support.
+
+**Decision.** Block in the app: parse EasyList and EasyPrivacy, block requests in `shouldInterceptRequest`, and hide ad
+boxes with CSS injected by a document-start script. Bundle the lists and download newer ones weekly (§8.8).
+
+**Alternatives.** GeckoView with uBlock Origin (a second engine, ~50 MB, and Widevine/VRT MAX would need re-testing);
+a private DNS or VPN filter (blocks whole hosts only, and a VPN app is out of scope); an existing Android ad-block
+library (none maintained without native code or big dependencies).
+
+**Consequences.** Only part of the filter syntax is supported, so some ads stay. A list can break a site: the user then
+allows ads on that site from the phone. The app makes one new kind of outgoing request (the weekly download, nothing
+about the user). The APK grows by about 1 MB (compressed lists).

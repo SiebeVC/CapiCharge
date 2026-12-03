@@ -10,6 +10,7 @@
 | R4 | The host locks the keyboard while driving. | High | Low | Phone "Send to car" path ([ADR-6](09-architecture-decisions.md#adr-6-two-text-input-paths-car-keyboard-and-phone)). |
 | R5 | Losing the release signing key. | Low | High: updates impossible without uninstalling (data loss). | Keep an offline backup of the keystore and its passwords: `~/.capicharge/` (key, password, GitHub secret values) copied to two places. |
 | R6 | Heavy pages (video, ads) drain the battery and heat up the phone in the car. | Medium | Medium | At most 3 live `WebView`s; pause inactive ones. |
+| R8 | A filter list blocks something a site needs (video player, consent dialog, login). | Medium | Medium: the site breaks while blocking is on. | Per-site "Allow ads" on the phone and the main switch; filters are checked on the JVM against known-good URLs (`FilterSetTest`), e.g. HLN's video player, which an over-wide `$ping` filter once blocked. |
 | R7 | Android Auto's input injection rules change so that synthetic `MotionEvent`s on the presentation stop working. | Low | High | Isolated in `TouchScroller` / `WheelScroller` and `BrowserHost.onInput`; the events they send are covered by Robolectric tests in CI (`ScrollerTest`), the effect on real pages by a manual DHU check. |
 
 ## 11.2 Technical Debt

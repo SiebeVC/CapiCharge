@@ -12,6 +12,7 @@ flowchart LR
     HU[Car head unit]
     Web[(Websites)]
     GH[(GitHub Releases)]
+    EL[(easylist.to)]
     PC[PC with adb]
 
     Driver -- touch, keyboard --> HU
@@ -19,6 +20,7 @@ flowchart LR
     HU <-- projection: video out, touch in --> AA
     AA <-- Car App Library --> App
     App -- HTTPS --> Web
+    App -- weekly list download --> EL
     PC -- download APK --> GH
     PC -- adb install as Play Store --> App
 ```
@@ -30,6 +32,7 @@ flowchart LR
 | Android Auto | Surface, touch events | Templates, frames drawn on the surface |
 | Websites | HTML, JS, media | HTTP requests, cookies |
 | GitHub Releases | Latest version metadata, APK | Update check (optional) |
+| easylist.to | EasyList and EasyPrivacy filter lists (X.2) | A plain download, once a week |
 | PC with adb | The APK, installed with the Play Store as installer | – |
 
 ## 3.2 Technical Context
@@ -40,6 +43,7 @@ flowchart LR
 | Android Auto ↔ CapiCharge | Car App Library IPC: `CarAppService` binding, templates, `SurfaceCallback` |
 | CapiCharge ↔ web | Android System WebView (Chromium) over HTTPS |
 | CapiCharge ↔ GitHub | HTTPS REST (`/repos/{owner}/{repo}/releases/latest`) for the update check |
+| CapiCharge ↔ easylist.to | HTTPS GET of `easylist.txt` and `easyprivacy.txt` when the loaded lists are a week old |
 
 ## 3.3 Out of Scope
 

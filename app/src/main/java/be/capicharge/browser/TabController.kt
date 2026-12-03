@@ -9,6 +9,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import be.capicharge.adblock.AdBlocker
+import be.capicharge.adblock.Domains
 import be.capicharge.session.SavedTab
 import be.capicharge.session.SavedTabs
 import be.capicharge.session.TabOrder
@@ -81,8 +83,24 @@ class TabController(private val repository: TabRepository, private val scope: Co
             tabs.forEach { it.desktopSite = value }
         }
 
+    /** Ad and tracker blocking (X.2), shared by every tab. */
+    var adBlocker: AdBlocker? = null
+        set(value) {
+            field = value
+            tabs.forEach { it.adBlocker = value }
+        }
+
+    /** Reloads the open pages on sites where [affected] says blocking changed (X.2). */
+    fun reloadPages(affected: (site: String) -> Boolean) {
+        tabs.forEach { tab ->
+            val site = Domains.siteOfUrl(tab.url) ?: return@forEach
+            if (tab.isAlive && !tab.showingHome && affected(site)) tab.reload()
+        }
+    }
+
     private fun setUp(tab: BrowserTab) = tab.apply {
         desktopSite = this@TabController.desktopSite
+        adBlocker = this@TabController.adBlocker
         onIcon = { url, icon -> this@TabController.onIcon(url, icon) }
         onPageLoaded = {
             CookieManager.getInstance().flush()

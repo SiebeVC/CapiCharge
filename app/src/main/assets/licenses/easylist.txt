@@ -1,0 +1,8 @@
+EasyList and EasyPrivacy
+https://easylist.to/
+
+CapiCharge bundles unmodified copies of EasyList and EasyPrivacy (assets/adblock/) and downloads
+newer versions from easylist.to once a week. Both lists are by The EasyList authors and are
+dual-licensed under the GNU General Public License version 3 (https://www.gnu.org/licenses/gpl-3.0.html)
+and the Creative Commons Attribution-ShareAlike 3.0 Unported licence
+(https://creativecommons.org/licenses/by-sa/3.0/). See https://easylist.to/pages/licence.html.

@@ -46,6 +46,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import be.capicharge.R
+import be.capicharge.adblock.Domains
 import be.capicharge.appGraph
 import be.capicharge.browser.Urls
 import be.capicharge.session.PinnedSite
@@ -59,7 +60,7 @@ import be.capicharge.ui.theme.CapiType
 
 /**
  * Phone-side companion screen: "Send to car" and pinned sites, with a Settings page for the search
- * engine, desktop site (X.1), clearing browsing data, updates and the setup guide.
+ * engine, desktop site (X.1), ad blocking (X.2), clearing browsing data, updates and the setup guide.
  */
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -76,6 +77,11 @@ class MainActivity : ComponentActivity() {
                 val searchEngine by graph.settings.searchEngine.collectAsState(initial = "")
                 val update by graph.updates.state.collectAsState(initial = UpdateState.Unknown)
                 val desktopSite by graph.settings.desktopSite.collectAsState(initial = false)
+                val adBlocking by graph.settings.adBlocking.collectAsState(initial = true)
+                val adsAllowedOn by graph.settings.adsAllowedOn.collectAsState(initial = emptySet())
+                val listsDate by graph.adBlocker.listsDate.collectAsState()
+                // The site open in the car, for "Allow ads on …" (X.2).
+                val carSite = graph.tabs.active?.takeIf { !it.showingHome }?.url?.let(Domains::siteOfUrl)
                 var showingSettings by rememberSaveable { mutableStateOf(false) }
                 BackHandler(enabled = showingSettings) { showingSettings = false }
                 val scope = rememberCoroutineScope()
@@ -113,6 +119,12 @@ class MainActivity : ComponentActivity() {
                         DesktopSiteSection(desktopSite) { on ->
                             scope.launch { graph.settings.setDesktopSite(on) }
                         }
+                        AdBlockSection(
+                            adBlocking, listsDate, carSite, adsAllowedOn,
+                            onChange = { on -> scope.launch { graph.settings.setAdBlocking(on) } },
+                            onAllow = { site -> scope.launch { graph.settings.allowAds(site) } },
+                            onBlockAgain = { site -> scope.launch { graph.settings.blockAdsAgain(site) } },
+                        )
                         BrowsingDataSection(onClear = {
                             graph.scope.launch { graph.tabs.clearBrowsingData(applicationContext) }
                         })

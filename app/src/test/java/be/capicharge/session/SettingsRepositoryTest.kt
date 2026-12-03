@@ -38,6 +38,18 @@ class SettingsRepositoryTest {
     }
 
     @Test
+    fun storesAdBlocking() = runBlocking {
+        assertEquals(true, repo.adBlocking.first())
+        assertEquals(emptySet<String>(), repo.adsAllowedOn.first())
+        repo.setAdBlocking(false)
+        repo.allowAds("nieuwsblad.be")
+        repo.allowAds("vrt.be")
+        repo.blockAdsAgain("vrt.be")
+        assertEquals(false, repo.adBlocking.first())
+        assertEquals(setOf("nieuwsblad.be"), repo.adsAllowedOn.first())
+    }
+
+    @Test
     fun storesDesktopSite() = runBlocking {
         repo.setDesktopSite(true)
         assertEquals(true, repo.desktopSite.first())
