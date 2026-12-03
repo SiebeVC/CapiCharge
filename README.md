@@ -2,7 +2,7 @@
 
 A web browser for the car screen through Android Auto, built on the
 [Android for Cars App Library](https://developer.android.com/training/cars/apps). It's installed with adb
-(no Play Store, no root). Architecture: [`docs/arc42/`](docs/arc42/), planning:
+(no Play Store, no root). Website: **[siebevc.github.io/CapiCharge](https://siebevc.github.io/CapiCharge/)**. Architecture: [`docs/arc42/`](docs/arc42/), planning:
 [`docs/planning.md`](docs/planning.md), design: [`docs/design/design/`](docs/design/design/README.md).
 
 ## Install on your phone
