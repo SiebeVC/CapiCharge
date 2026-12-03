@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -30,6 +31,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
@@ -47,6 +49,9 @@ import be.capicharge.ui.theme.CapiType
 private const val GRID_COLUMNS = 4
 private const val GRID_MAX = 8
 
+/** Narrower than this (CapiCharge as the card beside another app), Home drops the headline and stacks its pins. */
+private val NARROW_WIDTH = 640.dp
+
 /**
  * The Home screen (P3.5, design: *Home · Pinned sites*): header with logo, wordmark and the tab
  * counter (P5.3), "Where to, next?", search bar and the pinned-site grid with "Edit pins". The
@@ -59,6 +64,8 @@ fun HomeScreen(pins: List<PinnedSite>, actions: BrowserActions, d: CarDimens, ta
     val c = Capi.colors
     var editing by remember { mutableStateOf(false) }
 
+    BoxWithConstraints {
+    val narrow = maxWidth < NARROW_WIDTH
     Column(
         // The design's left column (1.55fr of 2.55fr); the right column holds extras only.
         modifier = Modifier.fillMaxHeight().fillMaxWidth(if (d.compact) 1f else 0.61f).padding(d.screenPadding),
@@ -75,7 +82,9 @@ fun HomeScreen(pins: List<PinnedSite>, actions: BrowserActions, d: CarDimens, ta
                 style = CapiType.wordmark,
                 color = c.text,
             )
-            if (d.compact) {
+            if (narrow) {
+                Spacer(Modifier.weight(1f))
+            } else if (d.compact) {
                 Spacer(Modifier.size(28.dp))
                 Headline(d)
                 Spacer(Modifier.size(20.dp))
@@ -103,11 +112,12 @@ fun HomeScreen(pins: List<PinnedSite>, actions: BrowserActions, d: CarDimens, ta
                     color = c.textSecondary,
                 )
             } else {
-                PinGrid(pins.take(GRID_MAX), d, editing, onClick = { site ->
+                PinGrid(pins.take(GRID_MAX), d, editing, narrow, onClick = { site ->
                     if (editing) actions.unpin(site) else actions.open(site)
                 })
             }
         }
+    }
     }
 }
 
@@ -162,12 +172,16 @@ private fun SearchBar(d: CarDimens, onClick: () -> Unit) {
 }
 
 @Composable
-private fun PinGrid(pins: List<PinnedSite>, d: CarDimens, editing: Boolean, onClick: (PinnedSite) -> Unit) {
+private fun PinGrid(pins: List<PinnedSite>, d: CarDimens, editing: Boolean, narrow: Boolean, onClick: (PinnedSite) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(d.groupGap)) {
         pins.chunked(GRID_COLUMNS).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(d.groupGap)) {
                 row.forEach { site ->
-                    PinTile(site, d, editing, Modifier.weight(1f)) { onClick(site) }
+                    if (narrow) {
+                        StackedPinTile(site, d, editing, Modifier.weight(1f)) { onClick(site) }
+                    } else {
+                        PinTile(site, d, editing, Modifier.weight(1f)) { onClick(site) }
+                    }
                 }
                 repeat(GRID_COLUMNS - row.size) { Spacer(Modifier.weight(1f)) }
             }
@@ -200,6 +214,44 @@ private fun PinTile(site: PinnedSite, d: CarDimens, editing: Boolean, modifier: 
         if (editing) {
             Icon(painterResource(R.drawable.ic_close), contentDescription = null, tint = c.textSecondary, modifier = Modifier.size(24.dp))
         }
+    }
+}
+
+/** A pin as icon over name, like an app launcher, for a narrow Home. */
+@Composable
+private fun StackedPinTile(site: PinnedSite, d: CarDimens, editing: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val c = Capi.colors
+    val shape = RoundedCornerShape(CapiShape.card)
+    Column(
+        modifier = modifier
+            .height(d.pinTile + 24.dp)
+            .clip(shape)
+            .background(c.surface)
+            .border(1.dp, if (editing) c.borderStrong else c.border, shape)
+            .clickable(onClickLabel = if (editing) "Unpin ${site.label}" else site.label, onClick = onClick)
+            .padding(horizontal = 6.dp, vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
+    ) {
+        Box {
+            SiteIcon(site, d.pinIcon, d.pinIconRadius)
+            if (editing) {
+                Icon(
+                    painterResource(R.drawable.ic_close),
+                    contentDescription = null,
+                    tint = c.textSecondary,
+                    modifier = Modifier.align(Alignment.TopEnd).size(18.dp).background(c.surface, RoundedCornerShape(9.dp)),
+                )
+            }
+        }
+        Text(
+            site.label,
+            style = CapiType.caption,
+            color = c.text,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 
@@ -242,3 +294,7 @@ private fun HomeRegularPreview() = CapiTheme(dark = true) { HomeScreen(previewPi
 @Preview(name = "Home · compact", widthDp = 800, heightDp = 400)
 @Composable
 private fun HomeCompactPreview() = CapiTheme(dark = true) { HomeScreen(previewPins, NoActions, CarDimens.Compact, tabCount = 3, onShowTabs = {}) }
+
+@Preview(name = "Home · narrow card", widthDp = 468, heightDp = 504)
+@Composable
+private fun HomeNarrowPreview() = CapiTheme(dark = true) { HomeScreen(previewPins, NoActions, CarDimens.Compact, tabCount = 3, onShowTabs = {}) }

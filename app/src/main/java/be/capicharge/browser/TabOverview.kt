@@ -50,6 +50,9 @@ import be.capicharge.ui.theme.CapiType
 
 private const val GRID_COLUMNS = 4
 
+/** Narrower than this (CapiCharge as the card beside another app), cards come 2 per row. */
+private val NARROW_CARDS_WIDTH = 640.dp
+
 /** The active card's accent halo, outside its 2 dp ring. */
 private val HALO = 6.dp
 
@@ -83,13 +86,16 @@ fun TabOverview(tabs: TabController, pins: List<PinnedSite>, d: CarDimens, scrol
 @Composable
 private fun Header(tabs: TabController, d: CarDimens) {
     val c = Capi.colors
+    BoxWithConstraints {
+    val narrow = maxWidth < NARROW_CARDS_WIDTH
     Row(
         modifier = Modifier.fillMaxWidth().height(d.overviewHeader),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(if (d.compact) 12.dp else 20.dp),
     ) {
         LogoTile(d)
-        Text("Your tabs", style = CapiType.screenTitle.copy(fontSize = d.overviewTitle), color = c.text, maxLines = 1)
+        // In a narrow side card the buttons need the room.
+        if (!narrow) Text("Your tabs", style = CapiType.screenTitle.copy(fontSize = d.overviewTitle), color = c.text, maxLines = 1)
         Spacer(Modifier.weight(1f))
         val shape = RoundedCornerShape(CapiShape.button)
         Box(
@@ -101,7 +107,7 @@ private fun Header(tabs: TabController, d: CarDimens) {
                 .padding(horizontal = 22.dp),
             contentAlignment = Alignment.Center,
         ) {
-            Text("Close all", style = CapiType.button.copy(fontSize = 18.sp), color = c.textSecondary)
+            Text("Close all", style = CapiType.button.copy(fontSize = 18.sp), color = c.textSecondary, maxLines = 1)
         }
         Row(
             modifier = Modifier
@@ -114,10 +120,11 @@ private fun Header(tabs: TabController, d: CarDimens) {
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Icon(painterResource(R.drawable.ic_plus), contentDescription = null, tint = c.onAccent, modifier = Modifier.size(24.dp))
-            Text("New tab", style = CapiType.button.copy(fontWeight = FontWeight(700)), color = c.onAccent)
+            Text("New tab", style = CapiType.button.copy(fontWeight = FontWeight(700)), color = c.onAccent, maxLines = 1)
         }
         // Android Auto's action button floats here.
         Spacer(Modifier.width(d.actionCorner))
+    }
     }
 }
 
@@ -165,21 +172,22 @@ private fun PinnedChips(pins: List<PinnedSite>, d: CarDimens, onOpen: (PinnedSit
     }
 }
 
-/** Tab cards, 4 per row; a row fills the space as drawn, more rows scroll. */
+/** Tab cards, 4 per row (2 in a narrow side card); a row fills the space as drawn, more rows scroll. */
 @Composable
 private fun Cards(tabs: TabController, d: CarDimens, scroll: ScrollState, modifier: Modifier) {
     BoxWithConstraints(modifier) {
         // Room for the active card's halo around the grid.
         val rowHeight = maxHeight - HALO * 2
+        val columns = if (maxWidth < NARROW_CARDS_WIDTH) 2 else GRID_COLUMNS
         // Open on the active tab's row.
-        val activeRow = tabs.tabs.indexOf(tabs.active).coerceAtLeast(0) / GRID_COLUMNS
+        val activeRow = tabs.tabs.indexOf(tabs.active).coerceAtLeast(0) / columns
         val rowStep = with(LocalDensity.current) { (rowHeight + d.tabCardGap).roundToPx() }
         LaunchedEffect(Unit) { scroll.scrollTo(activeRow * rowStep) }
         Column(
             modifier = Modifier.fillMaxSize().verticalScroll(scroll).padding(HALO),
             verticalArrangement = Arrangement.spacedBy(d.tabCardGap),
         ) {
-            tabs.tabs.chunked(GRID_COLUMNS).forEach { row ->
+            tabs.tabs.chunked(columns).forEach { row ->
                 Row(Modifier.fillMaxWidth().height(rowHeight), horizontalArrangement = Arrangement.spacedBy(d.tabCardGap)) {
                     row.forEach { tab ->
                         TabCard(
@@ -191,7 +199,7 @@ private fun Cards(tabs: TabController, d: CarDimens, scroll: ScrollState, modifi
                             onClose = { tabs.close(tab) },
                         )
                     }
-                    repeat(GRID_COLUMNS - row.size) { Spacer(Modifier.weight(1f)) }
+                    repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
         }

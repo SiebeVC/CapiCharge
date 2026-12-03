@@ -28,6 +28,8 @@ flowchart LR
   720 dp tall (a 1920 × 720 screen at 200 dpi is 552 dp) the Compose UI is drawn at a lower density so the design's
   720 dp fit the height; pages keep the car's density. With an Android Auto card next to us, or when the design would
   shrink below 75 % (the 800 × 400 DHU), the compact layout is used at the car's own density.
+  As the narrow card beside another app (about 470 dp wide) Home drops its headline and stacks its pins, and the tab
+  overview drops its title and shows 2 cards per row.
 - Tab previews of pages drawn on the GPU (WebGL, Flutter apps) come out as one flat colour; those are dropped and the
   card shows the site's icon instead.
 - The WebViews stay in the view tree under the *Home* screen and the tab overview, and the live WebViews of other tabs
