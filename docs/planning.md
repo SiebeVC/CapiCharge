@@ -123,7 +123,7 @@ and [§8.3](arc42/08-crosscutting-concepts.md#84-persistence).
 | ✅ P5.4 | Save tab state on page load, tab switch, open/close, surface loss and `ON_STOP` | S | P5.2 | Killing the app keeps the tabs |
 | ✅ P5.5 | Restore tabs, active tab and scroll position when the car reconnects | M | P5.4 | Scenario QS-3 (within 3 s) |
 | 🚧 P5.6 | Keep logins: `CookieManager.flush()` after page loads and on `ON_STOP` | S | P5.4 | Scenario QS-4 (still logged in after reboot) |
-| 🚧 P5.7 | "Clear browsing data" on the phone (tabs, cookies, site storage, cache); pinned sites and settings stay | S | P5.6 | Everything is gone afterwards |
+| ✅ P5.7 | "Clear browsing data" on the phone (tabs, cookies, site storage, cache); pinned sites and settings stay | S | P5.6 | Everything is gone afterwards |
 | ✅ P5.8 | Backup rules: back up pinned sites, settings and favicons, exclude tabs and the WebView profile | S | P5.1 | Verified with `adb shell bmgr` |
 | ✅ P5.9 | New windows (`target=_blank`, `window.open` after a tap) open as a new tab after the opener; `window.close()` closes it and returns to the opener | S | P5.2 | A `target=_blank` link opens a new tab; a sign-in popup returns to its page |
 
