@@ -111,7 +111,7 @@ Two input paths, one broker (`TextInputBroker`):
 |------|-------|--------------|
 | Tabs (id, URL, title, position, active, scroll Y) | Room `TabEntity` in `tabs.db` | `onPageFinished`, tab switch, open/close, `onSurfaceDestroyed`, `Session` `ON_STOP` |
 | Shortcuts (id, label, URL, position, favicon path) | Room `ShortcutEntity` in `browser.db` | Every edit |
-| Settings (search engine, home page) | DataStore Preferences | Every change |
+| Settings (search engine, home page, desktop site) | DataStore Preferences | Every change |
 | Cookies (logins) | WebView `CookieManager` | WebView's own storage. `flush()` on `ON_STOP` and after each page load |
 | localStorage, IndexedDB, cache | WebView profile in the app data dir | Managed by WebView |
 | Favicons | `filesDir/favicons/` | When a shortcut is added |
