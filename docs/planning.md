@@ -61,7 +61,7 @@ Pays off [TD1](arc42/11-risks-and-technical-debt.md#112-technical-debt).
 | ✅ P1.4 | `SettingsRepository` on DataStore (search engine, home page) | S | P1.2 | Settings survive an app restart |
 | ✅ P1.5 | CI: build and unit tests on every push (GitHub Actions) | S | P1.2 | Green check on `main` |
 | ✅ P1.6 | JUnit set up; Claude Code hook runs `gradlew test` before every `git push` and blocks it on failure | S | – | A failing test blocks the push |
-| ✅ P1.7 | Jetpack Compose + design theme: `Theme.kt` and tokens from [`docs/design/design/`](design/design/), fonts (Space Grotesk, Inter, Newsreader), dark (default) and light, capybara logo as app icon ([ADR-8](arc42/09-architecture-decisions.md#adr-8-jetpack-compose-and-the-capicharge-design-for-the-car-screen-ui)) | M | P1.2 | A Compose preview matches the design's colours and type |
+| ✅ P1.7 | Jetpack Compose + design theme: `Theme.kt` and tokens from [`docs/design/design/`](design/design/), fonts (Space Grotesk, Inter, Newsreader), dark (default) and light, capybara logo as app icon (since 2026-12-03 the design's shaded logo: adaptive launcher icon with a charging ring and themed monochrome icon, header mark as PNG, wordmark "charge" in the brand gradient) ([ADR-8](arc42/09-architecture-decisions.md#adr-8-jetpack-compose-and-the-capicharge-design-for-the-car-screen-ui)) | M | P1.2 | A Compose preview matches the design's colours and type |
 | ✅ P1.8 | `scripts/install-as-play.sh`: build and install a module with adb, installer = Play Store | S | – | Installed app shows `installer=com.android.vending` |
 
 ## P2 Browsing core

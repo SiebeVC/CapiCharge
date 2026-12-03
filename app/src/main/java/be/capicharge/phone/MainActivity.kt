@@ -43,6 +43,7 @@ import be.capicharge.appGraph
 import be.capicharge.browser.Urls
 import be.capicharge.session.PinnedSite
 import kotlinx.coroutines.launch
+import be.capicharge.ui.Wordmark
 import be.capicharge.ui.theme.Capi
 import be.capicharge.ui.theme.CapiShape
 import be.capicharge.ui.theme.CapiTheme
@@ -156,13 +157,7 @@ private fun Header() {
             Image(painterResource(R.drawable.ic_capicharge_logo), contentDescription = null, Modifier.size(40.dp))
         }
         Spacer(Modifier.width(14.dp))
-        Text(
-            buildAnnotatedString {
-                withStyle(SpanStyle(color = c.text)) { append("capi") }
-                withStyle(SpanStyle(color = c.accent)) { append("charge") }
-            },
-            style = CapiType.wordmark,
-        )
+        Wordmark()
     }
 }
 

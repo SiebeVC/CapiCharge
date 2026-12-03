@@ -3,7 +3,7 @@
 A browser for in-car screens, with tabs, pinned sites, reader view and a read-aloud "listen mode" for driving.
 
 - **Live design canvas:** https://claude.ai/artifact/DrLa6VEforktSFwZQRoMMK (private until shared from its Share menu; PNG/PDF export is under Share › Export)
-- **Tokens:** [`tokens.json`](tokens.json) · **Compose colours:** [`Theme.kt`](Theme.kt) · **Logo:** [`logo/`](logo/)
+- **Tokens:** [`tokens.json`](tokens.json) · **Compose colours:** [`Theme.kt`](Theme.kt) · **Logo (PNG):** [`logo/`](logo/) · **App icon:** [`app-icon/`](app-icon/)
 
 ---
 
@@ -117,13 +117,52 @@ All three are free Google Fonts.
 
 ## 6. Logo
 
-A side-on capybara with a charge bolt on its body and a charging cable as its tail, ending in a plug.
+A chubby, side-on capybara drawn with real depth: soft shading on the body and head, light along the back, a darker snout, a relaxed half-closed eye, a rosy cheek and a ground shadow. A glossy golden bolt glows on its side. Its "tail" is a mint charging cable ending in a glossy violet plug.
 
-| File | Use |
+![capicharge logo](logo/capicharge-lockup-dark.png)
+
+| File | Size | Use |
+|---|---|---|
+| [`logo/capicharge-logo.png`](logo/capicharge-logo.png) | 1024 × 1024 | Main logo mark, transparent background |
+| [`logo/capicharge-logo-256.png`](logo/capicharge-logo-256.png) | 256 × 256 | Small mark for headers, favicons, UI |
+| [`logo/capicharge-logo-sleeping.png`](logo/capicharge-logo-sleeping.png) | 1024 × 1024 | Driving-lock illustration (eyes closed, "z z") |
+| [`logo/capicharge-lockup-dark.png`](logo/capicharge-lockup-dark.png) | 1848 × 460 | Mark + wordmark, for dark backgrounds |
+| [`logo/capicharge-lockup-light.png`](logo/capicharge-lockup-light.png) | 1848 × 460 | Mark + wordmark, for light backgrounds |
+| [`logo/capicharge-badge.png`](logo/capicharge-badge.png) | 1024 × 1024 | App-icon badge (rounded), for store pages, websites and social avatars |
+| `logo/source/*.svg` | — | Editable sources the PNGs are rendered from. Edit these and re-export rather than editing the PNGs. |
+
+**Wordmark:** "capi" in the text colour and "charge" in a mint gradient (`#B4FFF6` → `#6EE7D8` → `#22B3A2`). On light backgrounds the gradient is a teal one (`#22C7B3` → `#12A594` → `#0B7A6E`). Set in Space Grotesk Bold with −0.045em letter spacing.
+
+**Main colours:** body `#C68653` (lit `#E6B07C`, shadow `#94592F`), belly `#E7B886`, snout `#9A6440` → `#6E4329`, legs `#7E5034` → `#4E301F`, bolt `#FFF0A0` → `#FFCC33` → `#FF9414`, cable `#9AF7EC` → `#2DBFAE`, plug `#C9C0FF` → `#7C69F0`, cheek `#FF8F7A`.
+
+**Usage:**
+- **Minimum size:** 32 px for the mark and 120 px wide for the lockup. Below that, use the badge.
+- **Clear space:** at least the height of the ear on every side.
+- **Backgrounds:** don't place the mark on busy photos or brown backgrounds. Use the badge instead.
+
+## 7. App icon
+
+An Android **adaptive icon**: the shaded capybara inside a glowing mint charging ring (about 87 % full), with the plug resting in the ring's gap. Behind it is a dark navy gradient with a soft mint halo.
+
+| File | What it is |
 |---|---|
-| [`logo/capicharge-logo.svg`](logo/capicharge-logo.svg) | App icon / header mark (transparent background) |
-| [`logo/capicharge-logo-sleeping.svg`](logo/capicharge-logo-sleeping.svg) | Driving-lock illustration |
+| [`app-icon/play-store-512.png`](app-icon/play-store-512.png) | Google Play listing icon, 512 × 512 (Play adds the rounded mask) |
+| `app-icon/android/res/mipmap-{mdpi…xxxhdpi}/ic_launcher_foreground.png` | Adaptive icon foreground layer, 108 dp (108–432 px) |
+| `app-icon/android/res/mipmap-{mdpi…xxxhdpi}/ic_launcher_background.png` | Adaptive icon background layer, 108 dp |
+| `app-icon/android/res/mipmap-{mdpi…xxxhdpi}/ic_launcher.png`, `ic_launcher_round.png` | Legacy icons for Android 7.1 and older (48–192 px) |
+| `app-icon/android/res/mipmap-anydpi-v26/ic_launcher.xml`, `ic_launcher_round.xml` | Adaptive icon definitions (point at the PNG layers) |
+| `app-icon/android/res/drawable/ic_launcher_monochrome.xml` | Flat themed icon for Android 13+ (the system tints it) |
 
-Logo colours: body `#C98B5A`, belly `#E2B48A`, ears/feet/snout `#7A4E34` / `#8A5A3B`, eye `#0A0C10` with a white highlight, bolt `#FFD34D`, cable = accent, plug `#A99BFF`.
+**To use it:** copy the contents of `app-icon/android/res/` into your app's `app/src/main/res/`, replacing the default launcher icons. Then make sure `AndroidManifest.xml` has:
 
-In the header it sits on a 56 px tile (`surfaceRaised`, 2 px accent border, 18 px radius), next to the wordmark **capi**charge, where "charge" is in the accent colour.
+```xml
+<application
+    android:icon="@mipmap/ic_launcher"
+    android:roundIcon="@mipmap/ic_launcher_round"
+    ... >
+```
+
+**Geometry (108 dp canvas):**
+- Ring: centre 54, radius 29, stroke 3.4. Everything fits inside the 66 dp safe zone, so it works with circle, squircle and rounded-square masks.
+- Ring colours: gradient `#B4FFF6` → `#6EE7D8` → `#22B3A2` with a soft glow, on track `#1B2731`.
+- Background: gradient `#18262F` → `#080C10`, with a mint halo.

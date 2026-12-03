@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import be.capicharge.R
 import be.capicharge.session.PinnedSite
 import be.capicharge.ui.SiteIcon
+import be.capicharge.ui.Wordmark
 import be.capicharge.ui.theme.Capi
 import be.capicharge.ui.theme.CapiShape
 import be.capicharge.ui.theme.CapiSize
@@ -76,14 +77,7 @@ fun HomeScreen(pins: List<PinnedSite>, actions: BrowserActions, d: CarDimens, ta
         Row(Modifier.fillMaxWidth().height(d.headerHeight), verticalAlignment = Alignment.CenterVertically) {
             LogoTile(d)
             Spacer(Modifier.size(12.dp))
-            Text(
-                buildAnnotatedString {
-                    append("capi")
-                    withStyle(SpanStyle(color = c.accent)) { append("charge") }
-                },
-                style = CapiType.wordmark,
-                color = c.text,
-            )
+            Wordmark()
             if (narrow) {
                 Spacer(Modifier.weight(1f))
             } else if (d.compact) {

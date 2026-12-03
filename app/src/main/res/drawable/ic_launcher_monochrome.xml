@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- capicharge themed (monochrome) icon, Android 13+. The system tints it; the eye and bolt are cut out. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <path
+        android:pathData="M25.99,61.51 A29,29 0 1,1 40.39,79.61"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="3"
+        android:strokeLineCap="round" />
+
+    <group
+        android:translateX="29.56"
+        android:translateY="26.76"
+        android:scaleX="0.43"
+        android:scaleY="0.43">
+        <path
+            android:pathData="M18,82 C9,84 6,90 8,99"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="3.4"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M4.9,98 h6.2 a2.4,2.4 0 0,1 2.4,2.4 v4.2 a2.4,2.4 0 0,1 -2.4,2.4 h-6.2 a2.4,2.4 0 0,1 -2.4,-2.4 v-4.2 a2.4,2.4 0 0,1 2.4,-2.4z M5.8,107 v4.4 M10.2,107 v4.4"
+            android:fillColor="#FFFFFFFF" />
+        <path
+            android:pathData="M5.8,107 v4.4 M10.2,107 v4.4"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="1.8"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M31,86 a6,6 0 0,1 6,6 v3 a6,6 0 0,1 -12,0 v-3 a6,6 0 0,1 6,-6z M72,86 a6,6 0 0,1 6,6 v3 a6,6 0 0,1 -12,0 v-3 a6,6 0 0,1 6,-6z"
+            android:fillColor="#FFFFFFFF" />
+        <group android:rotation="-24" android:pivotX="72" android:pivotY="29">
+            <path
+                android:pathData="M67,29 a5,6.2 0 1,0 10,0 a5,6.2 0 1,0 -10,0z"
+                android:fillColor="#FFFFFFFF" />
+        </group>
+        <!-- body with bolt cut out -->
+        <path
+            android:fillType="evenOdd"
+            android:pathData="M16,76 C16,56 32,45 56,45 C76,45 90,56 90,74 C90,88 82,96 70,96 L32,96 C22,96 16,88 16,76 Z M47,57 L35,74 H43.5 L40,88 L53,70 H44.5 L49,57 Z"
+            android:fillColor="#FFFFFFFF" />
+        <!-- head with eye cut out -->
+        <path
+            android:fillType="evenOdd"
+            android:pathData="M62,42 C62,31 70,26 82,26 L100,26 C108,26 113,32 113,40 L113,54 C113,61 108,65 100,65 L80,65 C69,65 62,56 62,48 Z M83.3,38.8 a2.7,3.1 0 1,0 5.4,0 a2.7,3.1 0 1,0 -5.4,0z"
+            android:fillColor="#FFFFFFFF" />
+    </group>
+</vector>

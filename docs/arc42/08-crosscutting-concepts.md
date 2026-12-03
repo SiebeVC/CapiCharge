@@ -55,6 +55,10 @@ The car-screen UI follows the design in [`docs/design/design/`](../design/design
 least 64 dp. The design's *Driving lock · Listen mode* screen isn't built (ADR-7). The design's platform notes about
 template-only UI don't apply here, because of ADR-1.
 
+The logo is shaded artwork (gradients, blur), so the app uses the design's PNG exports: the adaptive launcher icon
+(foreground, background and a themed monochrome layer) and a 256 px header mark. Brand colours that `Theme.kt` doesn't
+carry, such as the wordmark gradient, live in `Brand.kt`, taken from `tokens.json`.
+
 ## 8.3 Input Handling
 
 ### Touch

@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 108 108">
+  <defs>
+    <radialGradient id="gBody" cx="0.42" cy="0.22" r="0.85">
+      <stop offset="0" stop-color="#E6B07C"/>
+      <stop offset="0.55" stop-color="#C68653"/>
+      <stop offset="1" stop-color="#94592F"/>
+    </radialGradient>
+    <radialGradient id="gHead" cx="0.45" cy="0.18" r="0.9">
+      <stop offset="0" stop-color="#EAB683"/>
+      <stop offset="0.6" stop-color="#C98A57"/>
+      <stop offset="1" stop-color="#9C6238"/>
+    </radialGradient>
+    <linearGradient id="gMuzzle" x1="0" y1="0" x2="1" y2="0.3">
+      <stop offset="0" stop-color="#A76D44" stop-opacity="0"/>
+      <stop offset="0.35" stop-color="#9A6440"/>
+      <stop offset="1" stop-color="#6E4329"/>
+    </linearGradient>
+    <linearGradient id="gBelly" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#EDC296" stop-opacity="0"/>
+      <stop offset="0.45" stop-color="#E7B886"/>
+      <stop offset="1" stop-color="#D49E6C"/>
+    </linearGradient>
+    <linearGradient id="gLeg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7E5034"/>
+      <stop offset="1" stop-color="#4E301F"/>
+    </linearGradient>
+    <radialGradient id="gEar" cx="0.4" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#A9714A"/>
+      <stop offset="1" stop-color="#6F4429"/>
+    </radialGradient>
+    <linearGradient id="gBolt" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0" stop-color="#FFF0A0"/>
+      <stop offset="0.45" stop-color="#FFCC33"/>
+      <stop offset="1" stop-color="#FF9414"/>
+    </linearGradient>
+    <linearGradient id="gCable" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9AF7EC"/>
+      <stop offset="1" stop-color="#2DBFAE"/>
+    </linearGradient>
+    <linearGradient id="gPlug" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#C9C0FF"/>
+      <stop offset="1" stop-color="#7C69F0"/>
+    </linearGradient>
+    <radialGradient id="gCheek" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FF8F7A" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#FF8F7A" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="fShadow" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>
+    <filter id="fGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.4"/></filter>
+    <filter id="fSoft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.6"/></filter>
+    <clipPath id="cBody"><path d="M16 76 C 16 56, 32 45, 56 45 C 76 45, 90 56, 90 74 C 90 88, 82 96, 70 96 L 32 96 C 22 96, 16 88, 16 76 Z"/></clipPath>
+    <clipPath id="cHead"><path d="M62 42 C 62 31, 70 26, 82 26 L 100 26 C 108 26, 113 32, 113 40 L 113 54 C 113 61, 108 65, 100 65 L 80 65 C 69 65, 62 56, 62 48 Z"/></clipPath>
+  
+    <linearGradient id="gBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#18262F"/>
+      <stop offset="1" stop-color="#080C10"/>
+    </linearGradient>
+    <radialGradient id="gHalo" cx="0.5" cy="0.55" r="0.5">
+      <stop offset="0" stop-color="#6EE7D8" stop-opacity="0.26"/>
+      <stop offset="0.6" stop-color="#6EE7D8" stop-opacity="0.07"/>
+      <stop offset="1" stop-color="#6EE7D8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gRing" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#B4FFF6"/>
+      <stop offset="0.5" stop-color="#6EE7D8"/>
+      <stop offset="1" stop-color="#22B3A2"/>
+    </linearGradient>
+    <filter id="fRing" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.8"/></filter>
+  </defs>
+  <!-- background layer -->
+  <rect width="108" height="108" fill="url(#gBg)"/>
+  <circle cx="54" cy="56" r="40" fill="url(#gHalo)"/>
+  <!-- foreground layer -->
+  <circle cx="54" cy="54" r="29" fill="none" stroke="#1B2731" stroke-width="3.4"/>
+  <path d="M25.99 61.51 A 29 29 0 1 1 40.39 79.61" fill="none" stroke="#6EE7D8" stroke-width="3.4" stroke-linecap="round" opacity="0.6" filter="url(#fRing)"/>
+  <path d="M25.99 61.51 A 29 29 0 1 1 40.39 79.61" fill="none" stroke="url(#gRing)" stroke-width="3.4" stroke-linecap="round"/>
+  <g transform="translate(29.56 26.76) scale(0.43)">
+
+  <!-- ground shadow -->
+  <ellipse cx="56" cy="101.5" rx="40" ry="4.2" fill="#000000" opacity="0.32" filter="url(#fShadow)"/>
+
+  <!-- cable + plug -->
+  <path d="M18 82 C 9 84, 6 90, 8 99" fill="none" stroke="#1D7F74" stroke-width="4.4" stroke-linecap="round"/>
+  <path d="M18 82 C 9 84, 6 90, 8 99" fill="none" stroke="url(#gCable)" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M5.8 107 v4.4 M10.2 107 v4.4" stroke="#B9C0CC" stroke-width="2" stroke-linecap="round"/>
+  <path d="M5.4 107 v4 M9.8 107 v4" stroke="#EEF2F7" stroke-width="0.8" stroke-linecap="round"/>
+  <rect x="2.5" y="98" width="11" height="9.4" rx="2.6" fill="url(#gPlug)"/>
+  <rect x="3.6" y="98.9" width="8.8" height="2.2" rx="1.1" fill="#FFFFFF" opacity="0.45"/>
+
+  <!-- legs -->
+  <rect x="25" y="86" width="12" height="15" rx="6" fill="url(#gLeg)"/>
+  <rect x="66" y="86" width="12" height="15" rx="6" fill="url(#gLeg)"/>
+  <path d="M27 99.5 h8 M68 99.5 h8" stroke="#3A2416" stroke-width="1.1" stroke-linecap="round" opacity="0.6"/>
+
+  <!-- ear -->
+  <ellipse cx="72" cy="29" rx="5" ry="6.2" transform="rotate(-24 72 29)" fill="url(#gEar)"/>
+  <ellipse cx="72.5" cy="30" rx="2.3" ry="3.4" transform="rotate(-24 72.5 30)" fill="#4A2C1B"/>
+
+  <!-- body -->
+  <path d="M16 76 C 16 56, 32 45, 56 45 C 76 45, 90 56, 90 74 C 90 88, 82 96, 70 96 L 32 96 C 22 96, 16 88, 16 76 Z" fill="url(#gBody)"/>
+  <g clip-path="url(#cBody)">
+    <path d="M14 90 C 34 82, 64 81, 92 86 L 92 100 L 14 100 Z" fill="url(#gBelly)"/>
+    <!-- rim light along the back -->
+    <path d="M20 66 C 26 53, 40 47.5, 58 47.5 C 70 47.5, 79 51, 85 57" fill="none" stroke="#FFE2C2" stroke-width="2.4" stroke-linecap="round" opacity="0.45" filter="url(#fSoft)"/>
+    <!-- fur strokes -->
+    <g stroke="#7A4A2A" stroke-width="0.8" stroke-linecap="round" opacity="0.18" fill="none">
+      <path d="M28 60 q2 -2.4 4.6 -3"/><path d="M36 56 q2.2 -2 4.8 -2.4"/><path d="M60 54 q2.4 -1 5 -0.6"/>
+      <path d="M68 58 q2.4 0 4.6 1.2"/><path d="M24 70 q1.6 -2.6 3.8 -3.8"/><path d="M76 66 q2 0.8 3.6 2.6"/>
+    </g>
+  </g>
+
+  <!-- head -->
+  <path d="M62 42 C 62 31, 70 26, 82 26 L 100 26 C 108 26, 113 32, 113 40 L 113 54 C 113 61, 108 65, 100 65 L 80 65 C 69 65, 62 56, 62 48 Z" fill="url(#gHead)"/>
+  <g clip-path="url(#cHead)">
+    <path d="M96 24 C 106 26, 116 32, 116 44 L 116 68 L 94 68 C 100 56, 101 36, 96 24 Z" fill="url(#gMuzzle)"/>
+    <path d="M66 36 C 70 29.5, 78 27.6, 90 27.6 L 101 27.6" fill="none" stroke="#FFE6CC" stroke-width="2" stroke-linecap="round" opacity="0.5" filter="url(#fSoft)"/>
+    <path d="M66 58 C 72 64, 86 66, 104 66" fill="none" stroke="#6E4127" stroke-width="3" opacity="0.35" filter="url(#fSoft)"/>
+    <ellipse cx="88" cy="52.5" rx="6.5" ry="4.2" fill="url(#gCheek)"/>
+  </g>
+  <!-- nose, mouth, whiskers -->
+  <ellipse cx="109.2" cy="39.5" rx="1.55" ry="2.35" fill="#2A1810"/>
+  <ellipse cx="108.8" cy="38.7" rx="0.45" ry="0.7" fill="#FFFFFF" opacity="0.35"/>
+  <path d="M104.5 59.5 Q 107.5 61.2 110.5 59.2" fill="none" stroke="#2A1810" stroke-width="1.5" stroke-linecap="round"/>
+
+  <!-- relaxed eye -->
+  <ellipse cx="86" cy="38.8" rx="2.8" ry="3.2" fill="#140C07"/>
+  <circle cx="87.1" cy="39.8" r="0.95" fill="#FFFFFF"/>
+  <circle cx="85.1" cy="40.6" r="0.4" fill="#FFFFFF" opacity="0.7"/>
+  <path d="M82.5 38.3 Q 86 35 89.5 38.3 Z" fill="#D49866"/>
+  <path d="M82.7 38.4 Q 86 37.6 89.3 38.4" fill="none" stroke="#4A2C1B" stroke-width="1.05" stroke-linecap="round"/>
+
+  <!-- bolt with glow -->
+  <path d="M47 57 L 35 74 H 43.5 L 40 88 L 53 70 H 44.5 L 49 57 Z" fill="#FFC233" opacity="0.55" filter="url(#fGlow)"/>
+  <path d="M47 57 L 35 74 H 43.5 L 40 88 L 53 70 H 44.5 L 49 57 Z" fill="url(#gBolt)" stroke="#6B3A12" stroke-width="1.7" stroke-linejoin="round"/>
+  <path d="M46.6 59.6 L 38.6 71.6" stroke="#FFFFFF" stroke-width="1.1" stroke-linecap="round" opacity="0.6"/>
+</g>
+</svg>

@@ -33,7 +33,9 @@ any screen.
 - **Toolkit:** Jetpack Compose (ADR-8). Copy `Theme.kt` into package `be.capicharge.ui.theme`. `tokens.json` stays the
   source of truth; change it first when the design changes.
 - **Sizes:** touch targets at least 64 dp. Site icons fall back to a letter monogram on a pastel tile.
-- **Logo:** `logo/capicharge-logo.svg` for the app icon and header.
+- **Logo:** the app icon is the design's adaptive icon from `app-icon/android/res/` (copied into `app/src/main/res`);
+  the header mark is `logo/capicharge-logo-256.png` (`drawable-nodpi/ic_capicharge_logo.png`). The SVG sources in
+  `logo/source/` use blur filters, so they can't be vector drawables: re-export the PNGs when the logo changes.
 - Parts of the design that belong to extras (reader view, read aloud, private tabs, voice, history, send to phone) are
   only built in phase X of the planning.
 
