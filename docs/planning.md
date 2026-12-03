@@ -136,7 +136,7 @@ See [ADR-4](arc42/09-architecture-decisions.md#adr-4-install-with-adb-as-if-from
 
 | ID | Feature | Size | Depends on | Done when |
 |----|---------|------|------------|-----------|
-| 🚧 P6.1 | Create the release keystore (`scripts/create-release-keystore.sh`, in `~/.capicharge/`); back it up offline; `keystore.properties` git-ignored | S | – | Backup exists in two places (risk R5) |
+| ✅ P6.1 | Create the release keystore (`scripts/create-release-keystore.sh`, in `~/.capicharge/`); back it up offline; `keystore.properties` git-ignored | S | – | Backup exists in two places (risk R5) |
 | ✅ P6.2 | Release signing config read from `keystore.properties` or CI secrets | S | P6.1 | `./gradlew assembleRelease` gives a signed APK |
 | ✅ P6.3 | GitHub Actions release workflow on `v*` tags: check the tag matches `versionName`, test, build, sign, verify, upload APK + SHA-256 | M | P6.2, P1.5 | Tagging `v0.1.0` creates a Release with the APK |
 | ✅ P6.4 | Release host validator (Google hosts only); own builds get the app ID `be.capicharge.debug` ("CapiCharge Dev") so they sit next to the release build | S | P1.1 | Release build still runs in the car |
