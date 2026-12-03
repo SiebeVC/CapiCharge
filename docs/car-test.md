@@ -8,9 +8,12 @@ Already checked on the DHU (1920 × 720) on 2026-12-03: QS-2 (update 0.1.0 → 0
 (99 % of frames ≤ 14 ms while scrolling VRT NWS) and QS-7 (only `car` uses the Car App Library). The car still has
 the last word for QS-2 and QS-6: other screen, other connection.
 
+**Chosen for the car (2026-12-03):** QS-1, QS-3, QS-4, QS-5, *Layout and look* and *Input*. QS-2 and QS-6 count
+as covered by the DHU. v1.0.0 was published before this test; fixes go into 1.0.x.
+
 ## Before you go
 
-- [ ] Phone has CapiCharge **0.1.1 or newer** from GitHub Releases, installed as a Play Store app.
+- [ ] Phone has CapiCharge **1.0.0 or newer** from GitHub Releases, installed as a Play Store app.
 - [ ] Android Auto developer setting *Unknown sources* is on.
 - [ ] Log in to one website you use (for QS-4), in CapiCharge on the car screen or the DHU.
 
