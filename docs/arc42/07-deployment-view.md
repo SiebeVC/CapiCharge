@@ -63,7 +63,8 @@ The phone companion screen shows these steps (*Setup*), and so does the root `RE
 
 - Always install with `scripts/install-as-play.sh <module>`, never with `./gradlew installDebug`. Unknown sources is
   needed either way, but recording the Play Store keeps the option open should Android Auto relax its check.
-- Debug builds accept any host, so the Desktop Head Unit works. The DHU needs Android Auto developer mode and the head
+- Debug builds are `be.capicharge.debug` ("CapiCharge Dev"), signed with the debug key, so they install next to the
+  release build instead of over it. Debug builds accept any host, so the Desktop Head Unit works. The DHU needs Android Auto developer mode and the head
   unit server (*⋮ → Start head unit server*); the first connection asks for authorization on the phone. Switching the
   phone's USB mode stops the head unit server. See the root `README.md`.
 - The release keystore is never committed. `scripts/create-release-keystore.sh` created it once in `~/.capicharge/`

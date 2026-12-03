@@ -55,6 +55,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Own builds sit next to the release build: they're signed with another key, so
+            // they couldn't be installed over it (P6.4).
+            applicationIdSuffix = ".debug"
+        }
         release {
             signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = false

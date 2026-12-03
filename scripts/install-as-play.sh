@@ -28,4 +28,4 @@ adb install -r -i com.android.vending "$apk"
 
 package="$(grep -m1 'applicationId' "${module}/build.gradle.kts" | sed -E 's/.*"(.*)".*/\1/')"
 echo "Installer recorded on the device:"
-adb shell pm list packages --user current -i "$package"
+adb shell pm list packages --user current -i 2>/dev/null | grep "package:${package}" || true

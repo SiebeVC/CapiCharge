@@ -1,0 +1,4 @@
+<resources>
+    <!-- Own builds (be.capicharge.debug) next to the release build in the launchers. -->
+    <string name="app_name">CapiCharge Dev</string>
+</resources>
