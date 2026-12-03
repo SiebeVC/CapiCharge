@@ -8,7 +8,7 @@
 | R2 | A `WebView` on a `VirtualDisplay` backed by the car surface renders badly or not at all on some phones. | Low (P0: works on a Galaxy S25 with the DHU) | High | **Spike first** (see 11.3). Fallback: off-screen rendering to bitmaps drawn on the surface ([ADR-1](09-architecture-decisions.md#adr-1-render-web-content-through-a-virtualdisplay-on-the-navigation-surface), option 2). |
 | R3 | Scroll/fling events only arrive in pan mode, and the host leaves pan mode on its own. | Low (P0: scroll arrived without pan mode) | Medium: pages can't be scrolled. | Keep `Action.PAN` as a fallback; scroll buttons in the nav rail as a last resort. |
 | R4 | The host locks the keyboard while driving. | High | Low | Phone "Send to car" path ([ADR-6](09-architecture-decisions.md#adr-6-two-text-input-paths-car-keyboard-and-phone)). |
-| R5 | Losing the release signing key. | Low | High: updates impossible without uninstalling (data loss). | Keep an offline backup of the keystore and its passwords. |
+| R5 | Losing the release signing key. | Low | High: updates impossible without uninstalling (data loss). | Keep an offline backup of the keystore and its passwords: `~/.capicharge/` (key, password, GitHub secret values) copied to two places. |
 | R6 | Heavy pages (video, ads) drain the battery and heat up the phone in the car. | Medium | Medium | At most 3 live `WebView`s; pause inactive ones. |
 | R7 | Android Auto's input injection rules change so that synthetic `MotionEvent`s on the presentation stop working. | Low | High | Isolated in `InputDispatcher`; covered by an instrumented test on the DHU. |
 
@@ -17,7 +17,7 @@
 | ID | Debt | Plan |
 |----|------|------|
 | ~~TD1~~ | ~~The code was an EV-charging skeleton.~~ Paid off in P1: replaced by the navigation-category browser skeleton. | Done. The `spike` module is removed once P0.4 (real car) is done. |
-| TD2 | Few tests yet; Room DAOs are only covered once instrumented tests exist. | CI runs build + unit tests (P1.5). Add unit tests per feature, DAO tests with P7.3, and the release workflow from [chapter 7](07-deployment-view.md). |
+| TD2 | Few tests yet; Room DAOs aren't tested directly. | CI runs build + unit tests (P1.5); the release workflow runs them too. Migrations are tested on the JVM with Robolectric (P6.7), which can also cover the DAOs with P7.3. Instrumented tests are avoided: running them on the phone uninstalls the app and its data. |
 
 ## 11.3 Recommended Spike (before building features)
 

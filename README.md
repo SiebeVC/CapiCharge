@@ -14,9 +14,11 @@ app/src/main/java/be/capicharge/
 ├── browser/                        Browser engine and car-screen UI (from P2)
 ├── session/                        Room database (tabs, pinned sites) and settings (DataStore)
 ├── phone/                          Phone companion screen (Compose)
-└── ui/theme/                       Design tokens, fonts and CapiTheme
+├── update/                         Daily check for a newer GitHub release
+└── ui/                             Site icons, wordmark; theme/: design tokens, fonts and CapiTheme
 spike/                              Throw-away P0 spike, removed after P0.4
 scripts/install-as-play.sh          Build and install a module on the phone with adb
+scripts/create-release-keystore.sh  Create the release signing key (once)
 ```
 
 ## Build
@@ -29,24 +31,31 @@ Needs JDK 17 or newer (the JDK that ships with Android Studio works) and SDK pla
 
 ## Install on your phone
 
-No Play Store and no root: you build CapiCharge on a PC and install it with
-[adb](https://developer.android.com/tools/releases/platform-tools).
+No Play Store and no root, just a PC with [adb](https://developer.android.com/tools/releases/platform-tools).
 
 1. **Turn on USB debugging.** On the phone, open *Settings → About phone → Software information* and tap
    *Build number* 7 times. Then turn on *Settings → Developer options → USB debugging*.
 2. **Connect the phone to the PC** with a USB cable and allow the "Allow USB debugging?" prompt on the phone.
    `adb devices` should list it as `device`.
-3. **Build and install:**
-   ```
-   scripts/install-as-play.sh app
-   ```
-   The script installs the app with the Play Store recorded as installer and prints `installer=com.android.vending`.
-   Use it for updates too: it installs over the old version, so your tabs, pinned sites and logins stay.
+3. **Install CapiCharge as a Play Store app**, either a release or your own build:
+   - **Release:** download `capicharge-<version>.apk` from [Releases](https://github.com/SiebeVC/CapiCharge/releases)
+     and run
+     ```
+     adb install -r -i com.android.vending capicharge-<version>.apk
+     ```
+   - **Own build:** `scripts/install-as-play.sh app` builds the debug version and installs it the same way.
+
+   Both record the Play Store as installer and install over an older version, so your tabs, pinned sites and logins
+   stay. A release and an own build are signed with different keys, so you can't switch between them without
+   uninstalling (which deletes that data).
 4. **Allow the app in Android Auto.** Open the Android Auto settings on the phone, tap *Version* 10 times to turn on
    developer mode, then choose *⋮ → Developer settings* and check **Unknown sources**. Android Auto hides apps that
    didn't come from the Play Store without this, even with the Play Store recorded as installer.
 5. **Connect to the car.** The setting applies from the next connection. CapiCharge then shows up in the Android Auto
    app launcher; if not, add it under *Customize launcher*.
+
+**Updates:** CapiCharge's phone screen says when a new release is out (it checks once a day). Install it with the
+same command. The phone screen also shows these steps under *Setup*.
 
 ## Test on the Desktop Head Unit (DHU)
 
@@ -66,3 +75,20 @@ No Play Store and no root: you build CapiCharge on a PC and install it with
 
 Debug builds accept any host. Release builds accept only the hosts in the
 library's allowlist (see `BrowserCarAppService`).
+
+## Release
+
+Releases are signed with one key that must never change (ADR-4, risk R5): an update signed with another key can
+only be installed by uninstalling first, which deletes the user's tabs and logins.
+
+- **The key** was created once with `scripts/create-release-keystore.sh` in `~/.capicharge/` (back that folder up
+  in two places). `keystore.properties` points Gradle at it and is git-ignored, so `./gradlew assembleRelease`
+  gives a signed APK on that PC.
+- **GitHub Actions** signs with the repository secrets `CAPI_KEYSTORE_BASE64`, `CAPI_KEYSTORE_PASSWORD`,
+  `CAPI_KEY_ALIAS` and `CAPI_KEY_PASSWORD` (values in `~/.capicharge/github-secrets.txt`).
+- **To release:** raise `versionCode` and `versionName` in `app/build.gradle.kts`, commit, then tag and push:
+  ```
+  git tag v0.2.0 && git push origin v0.2.0
+  ```
+  The `Release` workflow tests, builds and signs the app and publishes `capicharge-0.2.0.apk` with its SHA-256.
+  The tag must match `versionName`.

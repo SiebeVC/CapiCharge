@@ -78,7 +78,7 @@ fun BrowsingDataSection(onClear: () -> Unit) {
 }
 
 @Composable
-private fun PhoneButton(label: String, filled: Boolean, onClick: () -> Unit) {
+internal fun PhoneButton(label: String, filled: Boolean, onClick: () -> Unit) {
     val c = Capi.colors
     val shape = RoundedCornerShape(CapiShape.button)
     Box(

@@ -1,7 +1,9 @@
 package be.capicharge.phone
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -26,6 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -42,6 +45,7 @@ import be.capicharge.R
 import be.capicharge.appGraph
 import be.capicharge.browser.Urls
 import be.capicharge.session.PinnedSite
+import be.capicharge.update.UpdateState
 import kotlinx.coroutines.launch
 import be.capicharge.ui.Wordmark
 import be.capicharge.ui.theme.Capi
@@ -49,7 +53,7 @@ import be.capicharge.ui.theme.CapiShape
 import be.capicharge.ui.theme.CapiTheme
 import be.capicharge.ui.theme.CapiType
 
-/** Phone-side companion screen: "Send to car", pinned sites, settings and clearing browsing data. Setup and updates follow in P6. */
+/** Phone-side companion screen: "Send to car", pinned sites, settings, clearing browsing data, updates and the setup guide. */
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -63,7 +67,10 @@ class MainActivity : ComponentActivity() {
                 val target by graph.textInput.target.collectAsState()
                 val request by graph.textInput.request.collectAsState()
                 val searchEngine by graph.settings.searchEngine.collectAsState(initial = "")
+                val update by graph.updates.state.collectAsState(initial = UpdateState.Unknown)
                 val scope = rememberCoroutineScope()
+                // At most once a day, while this screen is open (P6.5).
+                LaunchedEffect(Unit) { graph.updates.check() }
                 val editor = remember {
                     object : PinEditor {
                         override fun add(url: String, label: String) {
@@ -89,6 +96,13 @@ class MainActivity : ComponentActivity() {
                     BrowsingDataSection(onClear = {
                         graph.scope.launch { graph.tabs.clearBrowsingData(applicationContext) }
                     })
+                    UpdateSection(
+                        update,
+                        graph.versionName,
+                        onOpenRelease = { url -> startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) },
+                        onCheckNow = { scope.launch { graph.updates.check(force = true) } },
+                    )
+                    SetupSection()
                 }
             }
         }
@@ -123,21 +137,11 @@ fun PhoneHome(sections: @Composable () -> Unit = {}) {
             style = CapiType.body,
             color = c.textSecondary,
         )
-        Column(
-            modifier = Modifier
-                .background(c.surface, RoundedCornerShape(CapiShape.card))
-                .border(1.dp, c.border, RoundedCornerShape(CapiShape.card))
-                .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Text("FIRST TIME IN THE CAR", style = CapiType.sectionLabel, color = c.textMuted)
-            Text(
-                "In Android Auto settings, tap Version 10 times, then ⋮ → Developer settings → " +
-                    "Unknown sources. It takes effect the next time the phone connects.",
-                style = CapiType.caption,
-                color = c.textSecondary,
-            )
-        }
+        Text(
+            "Not in the car's launcher yet? See Setup at the bottom.",
+            style = CapiType.caption,
+            color = c.textMuted,
+        )
         sections()
     }
 }

@@ -12,6 +12,7 @@ import be.capicharge.session.SettingsRepository
 import be.capicharge.session.ShortcutRepository
 import be.capicharge.session.TabDatabase
 import be.capicharge.session.TabRepository
+import be.capicharge.update.UpdateChecker
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -36,6 +37,13 @@ class AppGraph(context: Context) {
 
     /** Open tabs (P5). Created at app start, so the saved tabs are loaded before the car asks. */
     val tabs = TabController(TabRepository(TabDatabase.create(appContext).tabDao()), scope)
+
+    /** The installed version, e.g. `0.1.0`. */
+    val versionName: String =
+        appContext.packageManager.getPackageInfo(appContext.packageName, 0).versionName.orEmpty()
+
+    /** Daily check for a newer GitHub release (P6.5). */
+    val updates: UpdateChecker by lazy { UpdateChecker(appContext.settingsDataStore, versionName) }
 
     /** Text from the car keyboard and the phone (P4.1). */
     val textInput = TextInputBroker()

@@ -8,3 +8,7 @@ build/
 .externalNativeBuild/
 .cxx/
 .kotlin/
+# Release signing (P6.1): never commit the key or its passwords.
+keystore.properties
+*.jks
+*.keystore

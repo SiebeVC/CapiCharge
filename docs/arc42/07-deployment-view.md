@@ -27,7 +27,7 @@ flowchart LR
 
 | Node | Artifact / configuration |
 |------|--------------------------|
-| GitHub Actions | Workflow on tag `v*`: `./gradlew assembleRelease`, signs with the keystore from repository secrets, uploads the APK to the Release. |
+| GitHub Actions | Workflow `release.yml` on tag `v*`: checks the tag matches `versionName`, runs the unit tests, `./gradlew assembleRelease` signed with the key from the repository secrets (`CAPI_KEYSTORE_BASE64`, `CAPI_KEYSTORE_PASSWORD`, `CAPI_KEY_ALIAS`, `CAPI_KEY_PASSWORD`), verifies the signature and publishes the Release. The repository is public, so the app's update check needs no token. |
 | GitHub Release | `capicharge-<version>.apk` plus its SHA-256 checksum. |
 | PC | Android SDK platform-tools (adb). Installs with `scripts/install-as-play.sh` (debug builds) or `adb install -r -i com.android.vending capicharge-<version>.apk` (releases). |
 | Phone | USB debugging on. CapiCharge installed with the Play Store recorded as installer. Android System WebView kept up to date by system updates. |
@@ -46,15 +46,18 @@ flowchart LR
 5. Connect to the car. The setting only takes effect on a new connection, so CapiCharge appears in the Android Auto
    launcher from the next time the phone connects (also in *Customize launcher* after that).
 
-The phone companion screen shows these steps.
+The phone companion screen shows these steps (*Setup*), and so does the root `README.md`.
 
 ## 7.3 Updates
 
 - Install the newer APK over the old one with the same adb command (`-r` keeps the app data). It must be signed with
   **the same key**. Otherwise Android refuses the update, and uninstalling first would wipe the stored tabs and logins.
 - `update` checks `GET https://api.github.com/repos/SiebeVC/CapiCharge/releases/latest` at most once a day while the phone
-  screen is open, and tells the user a new version is available to install with adb. Nothing is installed by the app.
-- `versionCode` increases with every release. Room migrations keep the stored tabs and shortcuts across updates.
+  screen is open (*Check now* asks right away), and tells the user a new version is available to install with adb.
+  Nothing is downloaded or installed by the app. The answer is stored in DataStore; offline checks are retried next
+  time.
+- `versionCode` increases with every release. Room migrations keep the stored tabs and shortcuts across updates;
+  `MigrationTest` opens a database of every exported schema version with the current app (QS-2).
 
 ## 7.4 Development
 
@@ -63,4 +66,5 @@ The phone companion screen shows these steps.
 - Debug builds accept any host, so the Desktop Head Unit works. The DHU needs Android Auto developer mode and the head
   unit server (*⋮ → Start head unit server*); the first connection asks for authorization on the phone. Switching the
   phone's USB mode stops the head unit server. See the root `README.md`.
-- The release keystore is never committed. `keystore.properties` is git-ignored.
+- The release keystore is never committed. `scripts/create-release-keystore.sh` created it once in `~/.capicharge/`
+  (with a backup README and the values for the GitHub secrets); `keystore.properties` points to it and is git-ignored.
