@@ -59,7 +59,7 @@ any screen.
 ## Product decisions (don't revisit without asking)
 
 - No driving lock: no speed monitoring, no passenger mode (ADR-7).
-- Session = open tabs + logins. No browsing history in v1.0 (history is extra X.7, which updates ADR-3 when built).
+- Session = open tabs + logins. No browsing history in v1.0 (history is extra X.8, which updates ADR-3 when built).
 - The design's extras (reader view, read aloud, private tabs, voice, history, send to phone) come after v1.0.
 - Text input: car keyboard (`SearchTemplate`) and phone "Send to car".
 - The app name stays CapiCharge.

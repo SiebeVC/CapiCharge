@@ -165,13 +165,14 @@ order once P7 is done. Each one updates the arc42 docs when it's built.
 | ID | Feature | Size | Depends on | Done when |
 |----|---------|------|------------|-----------|
 | X.1 | Desktop site: a setting on the phone ("Use desktop site") that sends a desktop Chrome user agent instead of the mobile one, for sites that only play video on desktop (e.g. Netflix blocks playback in mobile browsers). Widevine is already available (checked on the Netflix page) | S | P3.8 | With the switch on, a Netflix title plays in the car |
-| X.2 | Reader view: the design's serif reader page (Newsreader, paper colours) with a Reader toggle in the side panel | L | P7 | Articles open in reader view as on the *Browsing* screen |
-| X.3 | Text size control (A− / % / A+) in the side panel, for reader view and normal pages | S | X.2 | Size persists per site |
-| X.4 | Read aloud: text-to-speech of the current page with a player (previous / pause / next, speed, up next) | L | X.2 | A page is read aloud through the car speakers |
-| X.5 | Private tabs: Open / Private switch in the tab overview; private tabs aren't stored and use a separate WebView profile | M | P5 | Closing a private tab leaves no cookies or tab behind |
-| X.6 | Voice search: the voice button in the Home search bar, using the car microphone | M | P4.2 | Speaking a query opens the results |
-| X.7 | Browsing history: History button and "Pick up where you left off" list with reading progress on Home. Reverses the "no history" decision, so ADR-3 and §8.3 must be updated | M | P5 | Recently read pages show on Home with progress |
-| X.8 | Send to phone: open the current page on the phone (notification with the link) | S | P5 | Tapping it in the car shows the page on the phone |
+| X.2 | Ad and tracker blocking: block requests to ad and tracker servers from a filter list (EasyList / EasyPrivacy) in `shouldInterceptRequest`, before they load, so pages are cleaner and faster on the car screen. The list is bundled and refreshed now and then; a switch on the phone turns it off, per site too for sites that break | M | P5 | Ads on a typical news site are gone and the page still works |
+| X.3 | Reader view: the design's serif reader page (Newsreader, paper colours) with a Reader toggle in the side panel | L | P7 | Articles open in reader view as on the *Browsing* screen |
+| X.4 | Text size control (A− / % / A+) in the side panel, for reader view and normal pages | S | X.3 | Size persists per site |
+| X.5 | Read aloud: text-to-speech of the current page with a player (previous / pause / next, speed, up next) | L | X.3 | A page is read aloud through the car speakers |
+| X.6 | Private tabs: Open / Private switch in the tab overview; private tabs aren't stored and use a separate WebView profile | M | P5 | Closing a private tab leaves no cookies or tab behind |
+| X.7 | Voice search: the voice button in the Home search bar, using the car microphone | M | P4.2 | Speaking a query opens the results |
+| X.8 | Browsing history: History button and "Pick up where you left off" list with reading progress on Home. Reverses the "no history" decision, so ADR-3 and §8.3 must be updated | M | P5 | Recently read pages show on Home with progress |
+| X.9 | Send to phone: open the current page on the phone (notification with the link) | S | P5 | Tapping it in the car shows the page on the phone |
 
 ## Later (not planned)
 

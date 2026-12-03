@@ -60,7 +60,7 @@ private val HALO = 6.dp
  * The Tab overview (P5.3, design: *Tab overview*): "Your tabs" with Close all and New tab, the
  * pinned sites as chips (each opens in a new tab), and the tabs as 4-column cards with a preview
  * and a close button. The active tab has the accent ring. Tapping a card switches to it. The
- * design's Open / Private switch is extra X.5. Car drags scroll the cards through [scroll].
+ * design's Open / Private switch is extra X.6. Car drags scroll the cards through [scroll].
  */
 @Composable
 fun TabOverview(tabs: TabController, pins: List<PinnedSite>, d: CarDimens, scroll: ScrollState) {
