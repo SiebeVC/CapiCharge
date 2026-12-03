@@ -85,7 +85,7 @@ only be installed by uninstalling first, which deletes the user's tabs and login
   in two places). `keystore.properties` points Gradle at it and is git-ignored, so `./gradlew assembleRelease`
   gives a signed APK on that PC.
 - **GitHub Actions** signs with the repository secrets `CAPI_KEYSTORE_BASE64`, `CAPI_KEYSTORE_PASSWORD`,
-  `CAPI_KEY_ALIAS` and `CAPI_KEY_PASSWORD` (values in `~/.capicharge/github-secrets.txt`).
+  `CAPI_KEY_ALIAS` and `CAPI_KEY_PASSWORD` (already set; the password is in `~/.capicharge/BACKUP-README.txt`).
 - **To release:** raise `versionCode` and `versionName` in `app/build.gradle.kts`, commit, then tag and push:
   ```
   git tag v0.2.0 && git push origin v0.2.0
