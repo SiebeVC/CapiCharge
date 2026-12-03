@@ -10,7 +10,7 @@
 | R4 | The host locks the keyboard while driving. | High | Low | Phone "Send to car" path ([ADR-6](09-architecture-decisions.md#adr-6-two-text-input-paths-car-keyboard-and-phone)). |
 | R5 | Losing the release signing key. | Low | High: updates impossible without uninstalling (data loss). | Keep an offline backup of the keystore and its passwords: `~/.capicharge/` (key, password, GitHub secret values) copied to two places. |
 | R6 | Heavy pages (video, ads) drain the battery and heat up the phone in the car. | Medium | Medium | At most 3 live `WebView`s; pause inactive ones. |
-| R7 | Android Auto's input injection rules change so that synthetic `MotionEvent`s on the presentation stop working. | Low | High | Isolated in `InputDispatcher`; covered by an instrumented test on the DHU. |
+| R7 | Android Auto's input injection rules change so that synthetic `MotionEvent`s on the presentation stop working. | Low | High | Isolated in `TouchScroller` / `WheelScroller` and `BrowserHost.onInput`; the events they send are covered by Robolectric tests in CI (`ScrollerTest`), the effect on real pages by a manual DHU check. |
 
 ## 11.2 Technical Debt
 
