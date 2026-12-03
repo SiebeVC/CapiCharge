@@ -20,7 +20,8 @@ flowchart LR
   action strip keeps only the one action the template requires (Reload), and the page starts at the top: that button
   overlaps the page's top-right corner. Only the host's edge margin (the stable area's left inset) is applied. The
   top row (address pill, tab strip, overview header) keeps that corner free for the button.
-- On wide screens Android Auto can show its own card (e.g. the media player) over the right part of the surface; the
+- On wide screens Android Auto can show its own card (e.g. the media player) over the right part of the surface, or,
+  when another app is the main app, show us as the card on the right (visible area about x 1190–1775 of 1790); the
   surface keeps its size and `onVisibleAreaChanged` reports the smaller visible part. The UI then lays out in the
   visible part only, in the compact layout.
 - Layout choice (`CarLayout.choose`): the whole screen gets the regular layout as drawn. When the screen is less than

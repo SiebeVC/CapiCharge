@@ -52,14 +52,16 @@ fun BrowserContent(
     pins: Flow<List<PinnedSite>>,
     actions: BrowserActions,
     overviewScroll: ScrollState,
+    coveredLeftPx: Int = 0,
     coveredRightPx: Int = 0,
 ) {
     val c = Capi.colors
     val pinList by pins.collectAsState(initial = emptyList())
+    val coveredLeft = with(LocalDensity.current) { coveredLeftPx.toDp() }
     val coveredRight = with(LocalDensity.current) { coveredRightPx.toDp() }
-    BoxWithConstraints(Modifier.fillMaxSize().background(c.bg).padding(end = coveredRight)) {
+    BoxWithConstraints(Modifier.fillMaxSize().background(c.bg).padding(start = coveredLeft, end = coveredRight)) {
         val carDensity = LocalDensity.current
-        val layout = CarLayout.choose(constraints.maxHeight, carDensity.density, covered = coveredRightPx > 0)
+        val layout = CarLayout.choose(constraints.maxHeight, carDensity.density, covered = coveredLeftPx > 0 || coveredRightPx > 0)
         // Only the Compose UI is scaled; pages keep the car's density.
         CompositionLocalProvider(LocalDensity provides Density(layout.density, carDensity.fontScale)) {
             Screens(tabs, pinList, actions, overviewScroll, layout.dimens)

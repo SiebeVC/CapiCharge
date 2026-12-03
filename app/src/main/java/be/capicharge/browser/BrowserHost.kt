@@ -49,7 +49,10 @@ class BrowserHost(
      * Pixels at the right of the surface that Android Auto covers with its own cards (split
      * screen on wide displays, e.g. the media card). The UI stays out of them.
      */
+    /** Pixels covered by an Android Auto card at the left and right edge (split screen). */
+    private var coveredLeft by mutableStateOf(0)
     private var coveredRight by mutableStateOf(0)
+    private var visibleLeft = 0
     private var visibleRight: Int? = null
     private val scroller = TouchScroller()
     private val wheel = WheelScroller()
@@ -98,7 +101,7 @@ class BrowserHost(
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
             setContent {
                 CapiTheme(dark = dark) {
-                    BrowserContent(tabs, pins, actions ?: error("actions not set"), overviewScroll, coveredRight)
+                    BrowserContent(tabs, pins, actions ?: error("actions not set"), overviewScroll, coveredLeft, coveredRight)
                 }
             }
         }
@@ -129,6 +132,7 @@ class BrowserHost(
 
     /** The part of the surface the user can see (§8.1); the rest is under Android Auto's own UI. */
     fun setVisibleArea(left: Int, right: Int) {
+        visibleLeft = left
         visibleRight = right
         updateCovered()
     }
@@ -136,7 +140,9 @@ class BrowserHost(
     private fun updateCovered() {
         val width = size?.first ?: return
         val right = visibleRight ?: return
-        // A few pixels of margin are normal; only a card counts as covered.
+        // A few pixels of margin are normal; only a card counts as covered. The card sits on the
+        // right when we're the main app, and we're the card on the right when another app is.
+        coveredLeft = visibleLeft.takeIf { it > COVER_MIN_PX } ?: 0
         coveredRight = (width - right).takeIf { it > COVER_MIN_PX } ?: 0
     }
 
