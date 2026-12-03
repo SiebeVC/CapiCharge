@@ -29,6 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -42,6 +43,7 @@ import be.capicharge.session.PinnedSite
 import be.capicharge.ui.SiteIcon
 import be.capicharge.ui.Wordmark
 import be.capicharge.ui.theme.Capi
+import be.capicharge.ui.theme.CapiShadow
 import be.capicharge.ui.theme.CapiShape
 import be.capicharge.ui.theme.CapiSize
 import be.capicharge.ui.theme.CapiTheme
@@ -156,6 +158,7 @@ private fun SearchBar(d: CarDimens, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .height(d.searchBar)
+            .dropShadow(shape, CapiShadow.searchBar)
             .clip(shape)
             .background(c.field)
             .border(1.dp, c.track, shape)
