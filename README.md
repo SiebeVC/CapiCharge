@@ -27,6 +27,27 @@ scripts/install-as-play.sh          Build and install a module on the phone with
 
 Needs JDK 17 or newer (the JDK that ships with Android Studio works) and SDK platform `android-37.2`.
 
+## Install on your phone
+
+No Play Store and no root: you build CapiCharge on a PC and install it with
+[adb](https://developer.android.com/tools/releases/platform-tools).
+
+1. **Turn on USB debugging.** On the phone, open *Settings → About phone → Software information* and tap
+   *Build number* 7 times. Then turn on *Settings → Developer options → USB debugging*.
+2. **Connect the phone to the PC** with a USB cable and allow the "Allow USB debugging?" prompt on the phone.
+   `adb devices` should list it as `device`.
+3. **Build and install:**
+   ```
+   scripts/install-as-play.sh app
+   ```
+   The script installs the app with the Play Store recorded as installer and prints `installer=com.android.vending`.
+   Use it for updates too: it installs over the old version, so your tabs, pinned sites and logins stay.
+4. **Allow the app in Android Auto.** Open the Android Auto settings on the phone, tap *Version* 10 times to turn on
+   developer mode, then choose *⋮ → Developer settings* and check **Unknown sources**. Android Auto hides apps that
+   didn't come from the Play Store without this, even with the Play Store recorded as installer.
+5. **Connect to the car.** The setting applies from the next connection. CapiCharge then shows up in the Android Auto
+   app launcher; if not, add it under *Customize launcher*.
+
 ## Test on the Desktop Head Unit (DHU)
 
 1. Install on a phone as a Play Store app: `scripts/install-as-play.sh app` (needs USB debugging).
