@@ -36,6 +36,9 @@ any screen.
 - **Logo:** the app icon is the design's adaptive icon from `app-icon/android/res/` (copied into `app/src/main/res`);
   the header mark is `logo/capicharge-logo-256.png` (`drawable-nodpi/ic_capicharge_logo.png`). The SVG sources in
   `logo/source/` use blur filters, so they can't be vector drawables: re-export the PNGs when the logo changes.
+  Own builds (CapiCharge Dev) get the Dev variants in `app/src/debug/res`: the adaptive icon is made from
+  `app-icon/dev-icon-1024.png` (scaled into the middle 72 of 108 dp, background `#181A26`), the header mark from
+  `logo/capicharge-logo-dev.png`.
 - Parts of the design that belong to extras (reader view, read aloud, private tabs, voice, history, send to phone) are
   only built in phase X of the planning.
 

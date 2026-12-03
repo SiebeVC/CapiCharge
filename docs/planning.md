@@ -139,7 +139,7 @@ See [ADR-4](arc42/09-architecture-decisions.md#adr-4-install-with-adb-as-if-from
 | ✅ P6.1 | Create the release keystore (`scripts/create-release-keystore.sh`, in `~/.capicharge/`); back it up offline; `keystore.properties` git-ignored | S | – | Backup exists in two places (risk R5) |
 | ✅ P6.2 | Release signing config read from `keystore.properties` or CI secrets | S | P6.1 | `./gradlew assembleRelease` gives a signed APK |
 | ✅ P6.3 | GitHub Actions release workflow on `v*` tags: check the tag matches `versionName`, test, build, sign, verify, upload APK + SHA-256 | M | P6.2, P1.5 | Tagging `v0.1.0` creates a Release with the APK |
-| ✅ P6.4 | Release host validator (Google hosts only); own builds get the app ID `be.capicharge.debug` ("CapiCharge Dev") so they sit next to the release build | S | P1.1 | Release build still runs in the car |
+| ✅ P6.4 | Release host validator (Google hosts only); own builds get the app ID `be.capicharge.debug` ("CapiCharge Dev") so they sit next to the release build, with their own Dev app icon and header logo | S | P1.1 | Release build still runs in the car |
 | ✅ P6.5 | Update check against the GitHub Releases API, at most once a day, with "Check now" on the phone screen (the repository is public, so no token) | M | P6.3 | Older install says a new version is available to install with adb |
 | 🚧 P6.6 | Setup guide on the phone screen and in the README: USB debugging, install with adb as Play Store, Android Auto Unknown sources | S | P1.2 | Scenario QS-1 with a fresh phone |
 | ✅ P6.7 | Room migration test so updates keep data: every exported schema version is built with data and opened by the current app, on the JVM with Robolectric (instrumented tests would uninstall the app) | S | P5 | Scenario QS-2 |
