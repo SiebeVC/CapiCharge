@@ -152,7 +152,7 @@ See [ADR-4](arc42/09-architecture-decisions.md#adr-4-install-with-adb-as-if-from
 | ✅ P7.2 | Performance pass: pause inactive WebViews, check frame rate | M | P5.2 | Scenario QS-6 (30 fps scrolling) |
 | ✅ P7.3 | Unit tests for `session`, `browser` logic; JVM (Robolectric) tests for the car input path: finger drag, wheel scroll and fling (risk R7). The DHU stays a manual check | M | P5 | Runs in CI |
 | ✅ P7.4 | Design review: compare every screen with the design canvas and fix differences; README update | S | P5 | No visible differences left |
-| P7.5 | Full run through all quality scenarios in [chapter 10](arc42/10-quality-requirements.md) in the real car | M | All | All QS pass |
+| 🚧 P7.5 | Full run through all quality scenarios in [chapter 10](arc42/10-quality-requirements.md) in the real car, following the checklist in [`car-test.md`](car-test.md) | M | All | All QS pass |
 | P7.6 | Tag and publish **v1.0.0** | S | P7.5 | Release on GitHub |
 
 ---
