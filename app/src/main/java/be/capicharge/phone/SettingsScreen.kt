@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import be.capicharge.ui.Body
 import be.capicharge.ui.PhoneButton
 import be.capicharge.R
+import be.capicharge.browser.SpeedSource
 import be.capicharge.session.SearchEngines
 import be.capicharge.ui.theme.Capi
 import be.capicharge.ui.theme.CapiShape
@@ -146,6 +147,51 @@ fun AdBlockSection(
     }
 }
 
+/**
+ * The optional driving lock (X.11, ADR-7), off by default: covers the car screen while the car
+ * moves. [locationAllowed] is false when the GPS fallback has no permission; [source] is where
+ * the speed came from in the current or last car session.
+ */
+@Composable
+fun DrivingLockSection(
+    on: Boolean,
+    pause: Boolean,
+    locationAllowed: Boolean,
+    source: SpeedSource?,
+    onChange: (Boolean) -> Unit,
+    onPauseChange: (Boolean) -> Unit,
+    onAllowLocation: () -> Unit,
+) {
+    val c = Capi.colors
+    SettingsCard("DRIVING") {
+        SwitchRow(
+            "Lock while driving",
+            "Covers the car screen while the car moves and comes back after standing still for 15 seconds. " +
+                "The speed comes from the car, or from the phone's location if the car doesn't send it. " +
+                "CapiCharge can't tell a driver from a passenger, so this is your choice.",
+            on,
+            onChange,
+        )
+        if (on) {
+            SwitchRow(
+                "Pause sound while locked",
+                "Pauses video and audio on the pages when the lock starts. Off: the sound keeps playing.",
+                pause,
+                onPauseChange,
+            )
+            if (!locationAllowed) {
+                Body("Without location access, the lock only works in cars that send their speed.")
+                PhoneButton("Allow location", filled = false, onClick = onAllowLocation)
+            }
+            Text(
+                source?.let { "Speed comes from ${it.label}." } ?: "No speed received yet: connect to the car.",
+                style = CapiType.caption,
+                color = c.textMuted,
+            )
+        }
+    }
+}
+
 /** A section label with a card under it, like the other phone sections. */
 @Composable
 private fun SettingsCard(label: String, content: @Composable () -> Unit) {
@@ -202,6 +248,7 @@ private fun SettingsPreview() = CapiTheme(dark = true) {
         SearchEngineSection(SearchEngines.all.first().template, onSelect = {})
         DesktopSiteSection(on = true, onChange = {})
         AdBlockSection(true, 1796297460000L, "nieuwsblad.be", setOf("vtmgo.be"), {}, {}, {})
+        DrivingLockSection(true, false, false, SpeedSource.CAR, {}, {}, {})
         BrowsingDataSection(onClear = {})
     }
 }

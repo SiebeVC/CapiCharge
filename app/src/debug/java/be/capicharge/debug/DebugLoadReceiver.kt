@@ -25,6 +25,11 @@ import be.capicharge.browser.BrowserInput
  *
  *     adb shell am broadcast -n be.capicharge.debug/be.capicharge.debug.DebugLoadReceiver --es js 'document.title'
  *
+ * Pretend the car drives at a speed in km/h, for the optional driving lock (X.11; needs the lock
+ * turned on and the car screen open). 50 locks; 0 unlocks after 15 seconds:
+ *
+ *     adb shell am broadcast -n be.capicharge.debug/be.capicharge.debug.DebugLoadReceiver --ef speed 50
+ *
  * Zoom the page as if pinched on the car screen:
  *
  *     adb shell am broadcast -n be.capicharge.debug/be.capicharge.debug.DebugLoadReceiver --ef zoom 5
@@ -45,6 +50,12 @@ class DebugLoadReceiver : BroadcastReceiver() {
             ?: intent.getStringExtra("js64")?.let { String(Base64.decode(it, Base64.DEFAULT)) }
         js?.let { js ->
             graph.tabs.active?.webView?.evaluateJavascript(js) { Log.i("CapiDebug", it) }
+        }
+
+        // A speed as if from the car (--ef speed 50), for the driving lock (X.11).
+        if (intent.hasExtra("speed")) {
+            graph.driving.testSpeed?.invoke(intent.getFloatExtra("speed", 0f)) ?: Log.i("CapiDebug", "driving lock is off")
+            return
         }
 
         // Zoom the page like a pinch from the car (--ef zoom 5 zooms in 5x; capped by the page's maximum-scale).

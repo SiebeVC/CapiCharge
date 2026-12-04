@@ -9,6 +9,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -73,6 +74,19 @@ class MainActivity : ComponentActivity() {
                 val adBlocking by graph.settings.adBlocking.collectAsState(initial = true)
                 val adsAllowedOn by graph.settings.adsAllowedOn.collectAsState(initial = emptySet())
                 val listsDate by graph.adBlocker.listsDate.collectAsState()
+                val drivingLock by graph.settings.drivingLock.collectAsState(initial = false)
+                val pauseWhenLocked by graph.settings.pauseWhenLocked.collectAsState(initial = false)
+                val speedSource by graph.driving.source.collectAsState()
+                var locationAllowed by remember { mutableStateOf(hasLocation()) }
+                val askLocation = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+                    locationAllowed = hasLocation()
+                }
+                val locationPermissions = arrayOf(
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION,
+                    // The car's speed; granted at install on most phones, asked here otherwise.
+                    "com.google.android.gms.permission.CAR_SPEED",
+                )
                 // The site open in the car, for "Allow ads on …" (X.2).
                 val carSite = graph.tabs.active?.takeIf { !it.showingHome }?.url?.let(Domains::siteOfUrl)
                 var showingSettings by rememberSaveable { mutableStateOf(false) }
@@ -119,6 +133,15 @@ class MainActivity : ComponentActivity() {
                             onAllow = { site -> scope.launch { graph.settings.allowAds(site) } },
                             onBlockAgain = { site -> scope.launch { graph.settings.blockAdsAgain(site) } },
                         )
+                        DrivingLockSection(
+                            drivingLock, pauseWhenLocked, locationAllowed, speedSource,
+                            onChange = { on ->
+                                scope.launch { graph.settings.setDrivingLock(on) }
+                                if (on && !locationAllowed) askLocation.launch(locationPermissions)
+                            },
+                            onPauseChange = { on -> scope.launch { graph.settings.setPauseWhenLocked(on) } },
+                            onAllowLocation = { askLocation.launch(locationPermissions) },
+                        )
                         BrowsingDataSection(onClear = {
                             graph.scope.launch { graph.tabs.clearBrowsingData(applicationContext) }
                         })
@@ -141,6 +164,10 @@ class MainActivity : ComponentActivity() {
     /** CapiCharge Installer's start screen (P6.9), the released one first; null when it isn't on the phone. */
     private fun installerIntent(): Intent? =
         INSTALLER_PACKAGES.firstNotNullOfOrNull(packageManager::getLaunchIntentForPackage)
+
+    /** The driving lock's GPS fallback (X.11) needs precise location. */
+    private fun hasLocation() =
+        checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
 
     /** The "Type for the car" notification needs this permission on Android 13+ (P4.7). */
     private fun askForNotifications() {
