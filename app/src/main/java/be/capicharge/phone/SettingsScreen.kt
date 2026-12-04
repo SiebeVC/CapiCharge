@@ -149,14 +149,14 @@ fun AdBlockSection(
 
 /**
  * The optional driving lock (X.11, ADR-7), off by default: covers the car screen while the car
- * moves. [locationAllowed] is false when the GPS fallback has no permission; [source] is where
+ * moves. [permissionsAllowed] is false while the car's speed or the location isn't allowed; [source] is where
  * the speed came from in the current or last car session.
  */
 @Composable
 fun DrivingLockSection(
     on: Boolean,
     pause: Boolean,
-    locationAllowed: Boolean,
+    permissionsAllowed: Boolean,
     source: SpeedSource?,
     onChange: (Boolean) -> Unit,
     onPauseChange: (Boolean) -> Unit,
@@ -179,9 +179,9 @@ fun DrivingLockSection(
                 pause,
                 onPauseChange,
             )
-            if (!locationAllowed) {
-                Body("Without location access, the lock only works in cars that send their speed.")
-                PhoneButton("Allow location", filled = false, onClick = onAllowLocation)
+            if (!permissionsAllowed) {
+                Body("The lock needs access to the car's speed and, for cars that don't send it, the phone's location.")
+                PhoneButton("Allow speed and location", filled = true, onClick = onAllowLocation)
             }
             Text(
                 source?.let { "Speed comes from ${it.label}." } ?: "No speed received yet: connect to the car.",

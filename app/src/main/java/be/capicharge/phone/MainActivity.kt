@@ -77,16 +77,10 @@ class MainActivity : ComponentActivity() {
                 val drivingLock by graph.settings.drivingLock.collectAsState(initial = false)
                 val pauseWhenLocked by graph.settings.pauseWhenLocked.collectAsState(initial = false)
                 val speedSource by graph.driving.source.collectAsState()
-                var locationAllowed by remember { mutableStateOf(hasLocation()) }
-                val askLocation = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
-                    locationAllowed = hasLocation()
+                var speedAllowed by remember { mutableStateOf(hasSpeedPermissions()) }
+                val askSpeed = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+                    speedAllowed = hasSpeedPermissions()
                 }
-                val locationPermissions = arrayOf(
-                    Manifest.permission.ACCESS_FINE_LOCATION,
-                    Manifest.permission.ACCESS_COARSE_LOCATION,
-                    // The car's speed; granted at install on most phones, asked here otherwise.
-                    "com.google.android.gms.permission.CAR_SPEED",
-                )
                 // The site open in the car, for "Allow ads on …" (X.2).
                 val carSite = graph.tabs.active?.takeIf { !it.showingHome }?.url?.let(Domains::siteOfUrl)
                 var showingSettings by rememberSaveable { mutableStateOf(false) }
@@ -134,13 +128,13 @@ class MainActivity : ComponentActivity() {
                             onBlockAgain = { site -> scope.launch { graph.settings.blockAdsAgain(site) } },
                         )
                         DrivingLockSection(
-                            drivingLock, pauseWhenLocked, locationAllowed, speedSource,
+                            drivingLock, pauseWhenLocked, speedAllowed, speedSource,
                             onChange = { on ->
                                 scope.launch { graph.settings.setDrivingLock(on) }
-                                if (on && !locationAllowed) askLocation.launch(locationPermissions)
+                                if (on && !speedAllowed) askSpeed.launch(SPEED_PERMISSIONS)
                             },
                             onPauseChange = { on -> scope.launch { graph.settings.setPauseWhenLocked(on) } },
-                            onAllowLocation = { askLocation.launch(locationPermissions) },
+                            onAllowLocation = { askSpeed.launch(SPEED_PERMISSIONS) },
                         )
                         BrowsingDataSection(onClear = {
                             graph.scope.launch { graph.tabs.clearBrowsingData(applicationContext) }
@@ -165,9 +159,9 @@ class MainActivity : ComponentActivity() {
     private fun installerIntent(): Intent? =
         INSTALLER_PACKAGES.firstNotNullOfOrNull(packageManager::getLaunchIntentForPackage)
 
-    /** The driving lock's GPS fallback (X.11) needs precise location. */
-    private fun hasLocation() =
-        checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+    /** The driving lock (X.11) reads the car's speed and, as fallback, the phone's location: both are asked at runtime. */
+    private fun hasSpeedPermissions() =
+        SPEED_PERMISSIONS.all { checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
 
     /** The "Type for the car" notification needs this permission on Android 13+ (P4.7). */
     private fun askForNotifications() {
@@ -228,3 +222,10 @@ private fun PhoneHomeLightPreview() = CapiTheme(dark = false) { PhoneHome() }
 
 /** CapiCharge Installer (P6.9): the released app and own builds. */
 private val INSTALLER_PACKAGES = listOf("be.capicharge.installer", "be.capicharge.installer.debug")
+
+/** The driving lock's permissions (X.11): the car's speed (a runtime permission of Google Play services) and precise location. */
+private val SPEED_PERMISSIONS = arrayOf(
+    "com.google.android.gms.permission.CAR_SPEED",
+    Manifest.permission.ACCESS_FINE_LOCATION,
+    Manifest.permission.ACCESS_COARSE_LOCATION,
+)
