@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: "Space Grotesk"; font-weight: 300 700;
+    src: url("fonts/space-grotesk-latin.woff2") format("woff2"); }
+  @font-face { font-family: "Inter"; font-weight: 100 900;
+    src: url("fonts/inter-latin.woff2") format("woff2"); }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    font-family: Inter, sans-serif; color: #12151B;
+    background: radial-gradient(900px 500px at 85% 40%, rgba(18,165,148,.16), transparent 70%), #F3F5F8;
+    display: grid; grid-template-columns: 560px 1fr; align-items: center; padding: 0 0 0 72px; gap: 40px;
+  }
+  .brand { display: flex; align-items: center; gap: 16px; margin-bottom: 34px; }
+  .brand img { width: 64px; height: 64px; border-radius: 16px; background: #fff; border: 3px solid #12A594; padding: 4px; }
+  .wm { font-family: "Space Grotesk"; font-weight: 700; font-size: 38px; letter-spacing: -0.02em; }
+  .wm span { background: linear-gradient(180deg, #22C7B3, #12A594 55%, #0B7A6E); -webkit-background-clip: text; color: transparent; }
+  h1 { font-family: "Space Grotesk"; font-weight: 600; font-size: 66px; line-height: 1.02; letter-spacing: -0.035em; }
+  p { margin-top: 22px; font-size: 25px; line-height: 1.4; color: #4A5260; }
+  .cta { margin-top: 36px; display: flex; align-items: center; gap: 18px; }
+  .button { white-space: nowrap; background: #12A594; color: #06201C; font-weight: 700; font-size: 25px; padding: 16px 30px; border-radius: 999px; }
+  .url { white-space: nowrap; font-size: 20px; color: #0B7A6E; font-weight: 600; }
+
+  .car { width: 640px; height: 400px; background: #0A0C10; border-radius: 34px; padding: 14px; box-shadow: 0 30px 60px rgba(20,30,45,.25); }
+  .glass { width: 100%; height: 100%; background: #F7F8FA; border-radius: 22px; padding: 26px 28px; }
+  .glass .top { display: flex; align-items: center; gap: 8px; font-family: "Space Grotesk"; font-weight: 700; font-size: 15px; }
+  .glass .top img { width: 26px; height: 26px; border-radius: 7px; border: 1.5px solid #12A594; background: #fff; }
+  .glass h2 { font-family: "Space Grotesk"; font-weight: 600; font-size: 34px; letter-spacing: -0.03em; margin: 16px 0 14px; }
+  .glass h2 span { color: #12A594; }
+  .search { background: #fff; border: 1px solid #E1E5EB; border-radius: 14px; padding: 15px 18px; font-size: 16px; color: #5B6472; }
+  .label { margin: 20px 0 10px; font-size: 11px; font-weight: 600; letter-spacing: .14em; color: #5B6472; }
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .tile { background: #fff; border: 1px solid #E1E5EB; border-radius: 12px; padding: 12px; display: flex; align-items: center; gap: 10px; }
+  .tile i { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; font-style: normal; font-weight: 700; font-size: 15px; color: #12151B; }
+  .tile b { font-size: 14px; display: block; } .tile small { font-size: 11px; color: #5B6472; }
+</style>
+</head>
+<body>
+  <div>
+    <div class="brand">
+      <img src="capicharge-logo-256.png" alt="">
+      <div class="wm">capi<span>charge</span></div>
+    </div>
+    <h1>A web browser for Android&nbsp;Auto</h1>
+    <p>Any website on your car screen. No root, no Play&nbsp;Store, no&nbsp;PC.</p>
+    <div class="cta">
+      <div class="button">Free download →</div>
+      <div class="url">siebevc.github.io/CapiCharge</div>
+    </div>
+  </div>
+  <div class="car">
+    <div class="glass">
+      <div class="top"><img src="capicharge-logo-256.png" alt=""><div>capi<span style="color:#12A594">charge</span></div></div>
+      <h2>Where to, <span>next?</span></h2>
+      <div class="search">Search or enter a website</div>
+      <div class="label">PINNED</div>
+      <div class="tiles">
+        <div class="tile"><i style="background:#FFB4A8">Y</i><div><b>YouTube</b><small>youtube.com</small></div></div>
+        <div class="tile"><i style="background:#E9EDF2">W</i><div><b>Wikipedia</b><small>wikipedia.org</small></div></div>
+        <div class="tile"><i style="background:#9FE7DD">V</i><div><b>VRT MAX</b><small>vrt.be</small></div></div>
+        <div class="tile"><i style="background:#B8D4FF">V</i><div><b>VTM GO</b><small>vtmgo.be</small></div></div>
+        <div class="tile"><i style="background:#FFD3B0">T</i><div><b>Telenet TV</b><small>telenet.tv</small></div></div>
+        <div class="tile"><i style="background:#D9CCFF">N</i><div><b>News</b><small>vrt.be/vrtnws</small></div></div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
