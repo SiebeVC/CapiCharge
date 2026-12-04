@@ -1,7 +1,8 @@
 name: Release
 
-# P6.3: pushing a tag vX.Y.Z builds, tests and signs the app and publishes a GitHub Release
-# with capicharge-X.Y.Z.apk and its SHA-256 (arc42 §7.1). The tag must match capicharge.versionName in gradle.properties.
+# P6.3, P6.9: pushing a tag vX.Y.Z builds, tests and signs the app and CapiCharge Installer and
+# publishes a GitHub Release with capicharge-X.Y.Z.apk, capicharge-installer-X.Y.Z.apk and their
+# SHA-256 (arc42 §7.1). The tag must match capicharge.versionName in gradle.properties.
 
 on:
   push:
@@ -55,12 +56,13 @@ jobs:
           CAPI_KEYSTORE_PASSWORD: ${{ secrets.CAPI_KEYSTORE_PASSWORD }}
           CAPI_KEY_ALIAS: ${{ secrets.CAPI_KEY_ALIAS }}
           CAPI_KEY_PASSWORD: ${{ secrets.CAPI_KEY_PASSWORD }}
-        run: ./gradlew test assembleRelease --console=plain
+        run: ./gradlew test :app:assembleRelease :installer:assembleRelease --console=plain
 
-      - name: Verify the signature
+      - name: Verify the signatures
         run: |
           apksigner="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner"
           "$apksigner" verify --print-certs app/build/outputs/apk/release/app-release.apk
+          "$apksigner" verify --print-certs installer/build/outputs/apk/release/installer-release.apk
 
       - name: Publish the release
         env:
@@ -69,8 +71,11 @@ jobs:
         run: |
           rm -f "$RUNNER_TEMP/capicharge-release.jks"
           apk="capicharge-$VERSION.apk"
+          installer="capicharge-installer-$VERSION.apk"
           cp app/build/outputs/apk/release/app-release.apk "$apk"
+          cp installer/build/outputs/apk/release/installer-release.apk "$installer"
           sha256sum "$apk" > "$apk.sha256"
-          gh release create "$GITHUB_REF_NAME" "$apk" "$apk.sha256" \
+          sha256sum "$installer" > "$installer.sha256"
+          gh release create "$GITHUB_REF_NAME" "$apk" "$apk.sha256" "$installer" "$installer.sha256" \
             --title "CapiCharge $VERSION" \
             --generate-notes

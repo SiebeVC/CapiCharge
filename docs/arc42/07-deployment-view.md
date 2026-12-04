@@ -27,8 +27,8 @@ flowchart LR
 
 | Node | Artifact / configuration |
 |------|--------------------------|
-| GitHub Actions | Workflow `release.yml` on tag `v*`: checks the tag matches `capicharge.versionName` in `gradle.properties`, runs the unit tests, `./gradlew assembleRelease` signed with the key from the repository secrets (`CAPI_KEYSTORE_BASE64`, `CAPI_KEYSTORE_PASSWORD`, `CAPI_KEY_ALIAS`, `CAPI_KEY_PASSWORD`), verifies the signature and publishes the Release. The repository is public, so the app's update check needs no token. |
-| GitHub Release | `capicharge-<version>.apk` plus its SHA-256 checksum. |
+| GitHub Actions | Workflow `release.yml` on tag `v*`: checks the tag matches `capicharge.versionName` in `gradle.properties`, runs the unit tests, `./gradlew :app:assembleRelease :installer:assembleRelease` signed with the key from the repository secrets (`CAPI_KEYSTORE_BASE64`, `CAPI_KEYSTORE_PASSWORD`, `CAPI_KEY_ALIAS`, `CAPI_KEY_PASSWORD`), verifies the signature and publishes the Release. The repository is public, so the app's update check needs no token. |
+| GitHub Release | `capicharge-<version>.apk` and `capicharge-installer-<version>.apk` (CapiCharge Installer, P6.9), each with its SHA-256 checksum. Both are signed with the release key. |
 | PC | Android SDK platform-tools (adb). Installs with `scripts/install-as-play.sh` (debug builds) or `adb install -r -i com.android.vending capicharge-<version>.apk` (releases). |
 | Phone | USB debugging on. CapiCharge installed with the Play Store recorded as installer. Android System WebView kept up to date by system updates. |
 | Android Auto app | Developer mode on and **Unknown sources** checked. Required: Android Auto 18.1 denies adb-installed apps even when the Play Store is recorded as installer (tested 2026-12-02). |
