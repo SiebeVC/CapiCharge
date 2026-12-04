@@ -52,7 +52,7 @@ flowchart LR
 The car-screen UI follows the design in [`docs/design/design/`](../design/design/README.md): colour tokens
 (`tokens.json`, `Theme.kt`), fonts (Space Grotesk, Inter, Newsreader), shapes, spacing, the capybara logo, and the
 *Home*, *Browsing* and *Tab overview* screens. Dark is the default, light follows the car's day mode. Touch targets are at
-least 64 dp. The design's *Driving lock · Listen mode* screen isn't built (ADR-7). The design's platform notes about
+least 64 dp. The design's *Driving lock* screen is built for the optional driving lock (ADR-7), without its read-aloud player (X.5). The design's platform notes about
 template-only UI don't apply here, because of ADR-1.
 
 The logo is shaded artwork (gradients, blur), so the app uses the design's PNG exports: the adaptive launcher icon
@@ -130,9 +130,18 @@ Two input paths, one broker (`TextInputBroker`):
 
 ## 8.5 Driving Behaviour
 
-- CapiCharge has **no driving lock**: pages, media and the nav rail behave the same whether the car is parked or moving
-  ([ADR-7](09-architecture-decisions.md#adr-7-no-driving-lock)).
-- CapiCharge doesn't read the car's speed and doesn't request the `CAR_SPEED` permission.
+- The **driving lock is optional and off by default**
+  ([ADR-7](09-architecture-decisions.md#adr-7-optional-driving-lock-off-by-default)). Off, pages, media and the nav rail
+  behave the same whether the car is parked or moving, and nothing is measured.
+- On (*Settings → Driving → Lock while driving* on the phone), `car.DrivingMonitor` listens to the car's speed
+  (`CarHardwareManager` → `CarInfo.addSpeedListener`, raw or display speed, whichever the car fills) and to the phone's
+  GPS as fallback; the car's speed wins while it arrived in the last 5 seconds. `car.DrivingDetector` (unit tested) locks
+  at 10 km/h or more and unlocks after 15 seconds at 3 km/h or less; speeds in between and missing samples keep the
+  state. The state is in `AppGraph.driving`, so the phone shows where the speed came from.
+- Locked, `BrowserHost` draws `DrivingLockScreen` over everything (full-screen video included), ignores scroll, fling and
+  zoom, and Reload does nothing. The tabs keep running: sound keeps playing unless *Pause sound while locked* is on,
+  which pauses every page's media once when the lock starts. Debug builds take a fake speed:
+  `DebugLoadReceiver --ef speed 50`.
 - Android Auto's own restrictions still apply and can't be turned off by the app. For example, the host may lock the
   `SearchTemplate` keyboard while driving or limit list lengths. The phone "Send to car" path covers the keyboard case.
 

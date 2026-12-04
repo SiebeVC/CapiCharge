@@ -176,6 +176,7 @@ order once P7 is done. Each one updates the arc42 docs when it's built.
 | X.8 | Browsing history: History button and "Pick up where you left off" list with reading progress on Home. Reverses the "no history" decision, so ADR-3 and §8.3 must be updated | M | P5 | Recently read pages show on Home with progress |
 | X.9 | Send to phone: open the current page on the phone (notification with the link) | S | P5 | Tapping it in the car shows the page on the phone |
 | X.10 | Install an older version (downgrade): Android refuses an older version over a newer one, so the app first backs up its data (tabs, pinned sites, settings, and the WebView profile with logins), uninstalls itself and installs the chosen release through the installer of P6.9; the older version then restores the backup. The backup is in a version-independent format (an older app can't open a newer database), stays on the phone, holds login cookies so it is deleted after the restore, and only versions that have the restore can be downgraded to | M | P6.9 | Going back one release keeps tabs, pins, settings and logins, and the app still shows in the car |
+| 🚧 X.11 | Optional driving lock, off by default (ADR-7 changed): *Lock while driving* in the phone settings covers the car screen with the design's *Driving lock* screen (sleeping capybara, "Driving" chip, "Eyes on the road."; no read-aloud player before X.5) while the car moves. Speed from the car (`CAR_SPEED`), the phone's GPS as fallback; locks at 10 km/h, lifts after 15 s standing still. Sound keeps playing unless *Pause sound while locked* is on. Phone shows the speed source. Debug: `--ef speed` | M | P7 | In the MG4 the lock starts when driving off, stays at a red light and lifts 15 s after parking |
 
 ## Later (not planned)
 
@@ -185,5 +186,4 @@ Ideas that came up but are out of scope for now ([§3.3](arc42/03-context-and-sc
 - Scroll buttons in the nav rail (fallback if pan-mode scrolling is unreliable, risk R3).
 - Downloads and file uploads.
 - Video playback while driving.
-- The design's *Driving lock · Listen mode* screen (there is no driving lock, see ADR-7).
 - Android Automotive OS (cars with Android built in).

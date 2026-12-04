@@ -106,17 +106,30 @@ and may be locked while driving. The phone is always available but needs the use
 While the car waits for text, the phone shows a notification with an inline reply field, so typing on the phone
 doesn't need the app open.
 
-## ADR-7: No driving lock
+## ADR-7: Optional driving lock, off by default
 
 **Context.** Many car apps block content while the car is moving. An earlier draft of this documentation had such a lock with
-an opt-in passenger mode.
+an opt-in passenger mode; v1.0 shipped without any lock. Users asked for a way to block the browser while driving, for
+themselves or for a shared car.
 
-**Decision.** CapiCharge has no driving lock. Browsing works the same whether the car is parked or moving. The app doesn't
-monitor speed.
+**Options.**
+1. No driving lock (v1.0).
+2. A lock that is always on, with a passenger mode to unlock it.
+3. An optional lock, off by default, that the user turns on in the phone settings.
 
-**Consequences.** No `CAR_SPEED` permission, no speed monitoring, no passenger-mode setting, less code. Responsibility for
-using the browser safely lies with the user. Android Auto may still restrict some host UI (such as the keyboard) while
-driving. CapiCharge can't change that.
+**Decision (X.11, 2026-12-04, replaces "no driving lock").** Option 3. With *Lock while driving* on, the car screen shows
+the design's *Driving lock* screen while the car moves: everything is covered, nothing scrolls, Reload does nothing; the
+tabs stay as they were. Speed comes from the car through the Car App Library (`CarInfo` speed, permission `CAR_SPEED`);
+when the car doesn't send it, from the phone's GPS (location permission, asked when the lock is turned on). The lock
+starts at 10 km/h and lifts after 15 seconds at 3 km/h or less, so red lights don't unlock it. Sound keeps playing
+unless *Pause sound while locked* is on. No passenger mode: CapiCharge can't tell a driver from a passenger, so turning
+the lock on is the user's choice.
+
+**Consequences.** Adds `CAR_SPEED` and location permissions, though nothing is measured while the lock is off. Whether a car
+sends its speed depends on the head unit; the phone settings show which source was used. Without the car's speed or
+location permission, the lock can't work. Responsibility stays with the user when the lock is off. Android Auto may
+still restrict some host UI (such as the keyboard) while driving; CapiCharge can't change that. The design's read-aloud
+player on the lock screen comes with read aloud (X.5).
 
 ## ADR-8: Jetpack Compose and the capicharge design for the car-screen UI
 
