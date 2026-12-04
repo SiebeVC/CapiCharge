@@ -28,18 +28,21 @@ class InstallerActivity : ComponentActivity() {
 
     private var state by mutableStateOf(InstallerState())
 
-    /** The APK handed to Android's installer, to tell the outcome when the user comes back. */
-    private var pending: ApkInfo? = null
+    /**
+     * The APK handed to Android's installer and when its app was last installed before (0: not
+     * installed), to tell the outcome when the user comes back.
+     */
+    private var pending: Pair<ApkInfo, Long>? = null
 
     private val systemInstaller = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         refresh()
-        val apk = pending ?: return@registerForActivityResult
+        val (apk, before) = pending ?: return@registerForActivityResult
         pending = null
         val now = installedApps.find(TargetApp.of(apk.packageName) ?: return@registerForActivityResult)
         state = state.copy(
             busy = null,
             message = when {
-                now == null || now.version != apk.version -> "${label(apk)} wasn't installed."
+                now == null || now.updated == before -> "${label(apk)} wasn't installed."
                 now.record.visibleInCar ->
                     "${label(apk)} is installed. It shows in Android Auto from the next time the phone connects to the car."
                 else -> "${label(apk)} is installed, but Android didn't record the Play Store as installer, so " +
@@ -82,6 +85,8 @@ class InstallerActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent { CapiTheme { InstallerScreen(state, actions) } }
+        // Also here: an install from the intent below may open Android's installer before onResume.
+        refresh()
         loadReleases()
         if (savedInstanceState == null) handle(intent)
     }
@@ -159,16 +164,17 @@ class InstallerActivity : ComponentActivity() {
             return
         }
         val app = TargetApp.of(apk.packageName)
+        val installed = app?.let(installedApps::find)
         val problem = ApkCheck.problem(
             apk,
-            app?.let(installedApps::find),
+            installed,
             app?.let { installer.installedCertificates(it.packageName) },
         )
         if (problem != null) {
             state = state.copy(busy = null, message = problem)
             return
         }
-        pending = apk
+        pending = apk to (installed?.updated ?: 0L)
         state = state.copy(busy = "Android's installer asks you to confirm ${label(apk)}." to null)
         systemInstaller.launch(installer.installIntent(file))
     }

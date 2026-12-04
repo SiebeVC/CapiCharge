@@ -35,8 +35,8 @@ data class InstallRecord(
     }
 }
 
-/** An installed CapiCharge. */
-data class InstalledApp(val app: TargetApp, val version: String, val record: InstallRecord)
+/** An installed CapiCharge; [updated] is when it was last installed (ms), to see whether a reinstall happened. */
+data class InstalledApp(val app: TargetApp, val version: String, val record: InstallRecord, val updated: Long = 0)
 
 /** Reads which CapiCharge apps are installed and how. */
 class InstalledApps(private val packages: PackageManager) {
@@ -46,7 +46,7 @@ class InstalledApps(private val packages: PackageManager) {
         } catch (_: PackageManager.NameNotFoundException) {
             return null
         }
-        return InstalledApp(app, info.versionName.orEmpty(), record(app.packageName))
+        return InstalledApp(app, info.versionName.orEmpty(), record(app.packageName), info.lastUpdateTime)
     }
 
     fun all(): List<InstalledApp> = TargetApp.entries.mapNotNull(::find)

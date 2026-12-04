@@ -98,7 +98,21 @@ class ApkInstaller(private val context: Context) {
             // The same extras as KingInstaller, which is known to work on Samsung and Pixel phones.
             putExtra("installerPackageName", InstallRecord.PLAY_STORE)
             putExtra("android.intent.extra.INSTALL_REASON", 1)
+            // Straight to Android's own installer: other apps that install APKs (KingInstaller) would
+            // otherwise make Android ask which app to use, and only Android's own gives the right record.
+            systemInstaller(this)?.let(::setPackage)
         }
+    }
+
+    /** The system app among those that handle [intent], e.g. `com.google.android.packageinstaller`. */
+    private fun systemInstaller(intent: Intent): String? {
+        val candidates = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            packages.queryIntentActivities(intent, PackageManager.ResolveInfoFlags.of(PackageManager.MATCH_SYSTEM_ONLY.toLong()))
+        } else {
+            @Suppress("DEPRECATION")
+            packages.queryIntentActivities(intent, PackageManager.MATCH_SYSTEM_ONLY)
+        }
+        return candidates.firstOrNull()?.activityInfo?.packageName
     }
 
     private fun certificates(info: PackageInfo): Set<String> {

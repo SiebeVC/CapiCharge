@@ -10,6 +10,11 @@
     <queries>
         <package android:name="be.capicharge" />
         <package android:name="be.capicharge.debug" />
+        <!-- To find Android's own package installer among the apps that install APKs (e.g. KingInstaller). -->
+        <intent>
+            <action android:name="android.intent.action.INSTALL_PACKAGE" />
+            <data android:mimeType="application/vnd.android.package-archive" android:scheme="content" />
+        </intent>
     </queries>
 
     <application
