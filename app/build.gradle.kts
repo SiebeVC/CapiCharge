@@ -1,32 +1,11 @@
-import java.util.Properties
-
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
 }
 
-/**
- * Release signing (P6.2, ADR-4): from the git-ignored `keystore.properties` on a PC
- * (created by `scripts/create-release-keystore.sh`), or from the CAPI_* environment
- * variables that the release workflow fills from repository secrets. Without either,
- * release builds stay unsigned.
- */
-val releaseSigning: Map<String, String>? = run {
-    val file = rootProject.file("keystore.properties")
-    if (file.exists()) {
-        val props = Properties().apply { file.inputStream().use(::load) }
-        listOf("storeFile", "storePassword", "keyAlias", "keyPassword").associateWith { props.getProperty(it).orEmpty() }
-    } else {
-        val env = mapOf(
-            "storeFile" to "CAPI_KEYSTORE_FILE",
-            "storePassword" to "CAPI_KEYSTORE_PASSWORD",
-            "keyAlias" to "CAPI_KEY_ALIAS",
-            "keyPassword" to "CAPI_KEY_PASSWORD",
-        ).mapValues { System.getenv(it.value).orEmpty() }
-        env.takeIf { values -> values.values.all { it.isNotEmpty() } }
-    }
-}
+@Suppress("UNCHECKED_CAST")
+val releaseSigning = rootProject.extra["releaseSigning"] as Map<String, String>?
 
 android {
     namespace = "be.capicharge"
@@ -39,8 +18,9 @@ android {
         applicationId = "be.capicharge"
         minSdk = 26
         targetSdk = 36
-        versionCode = 4
-        versionName = "1.1.0"
+        // One version for the app and CapiCharge Installer, set in gradle.properties.
+        versionCode = providers.gradleProperty("capicharge.versionCode").get().toInt()
+        versionName = providers.gradleProperty("capicharge.versionName").get()
     }
 
     signingConfigs {

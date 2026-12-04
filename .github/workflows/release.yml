@@ -1,7 +1,7 @@
 name: Release
 
 # P6.3: pushing a tag vX.Y.Z builds, tests and signs the app and publishes a GitHub Release
-# with capicharge-X.Y.Z.apk and its SHA-256 (arc42 §7.1). The tag must match versionName.
+# with capicharge-X.Y.Z.apk and its SHA-256 (arc42 §7.1). The tag must match capicharge.versionName in gradle.properties.
 
 on:
   push:
@@ -32,9 +32,9 @@ jobs:
         id: version
         run: |
           version="${GITHUB_REF_NAME#v}"
-          declared="$(grep -m1 'versionName' app/build.gradle.kts | sed -E 's/.*"(.*)".*/\1/')"
+          declared="$(grep -m1 '^capicharge.versionName=' gradle.properties | cut -d= -f2)"
           if [ "$version" != "$declared" ]; then
-            echo "::error::Tag $GITHUB_REF_NAME doesn't match versionName $declared in app/build.gradle.kts"
+            echo "::error::Tag $GITHUB_REF_NAME doesn't match capicharge.versionName $declared in gradle.properties"
             exit 1
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"

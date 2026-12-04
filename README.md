@@ -129,9 +129,9 @@ only be installed by uninstalling first, which deletes the user's tabs and login
   gives a signed APK on that PC.
 - **GitHub Actions** signs with the repository secrets `CAPI_KEYSTORE_BASE64`, `CAPI_KEYSTORE_PASSWORD`,
   `CAPI_KEY_ALIAS` and `CAPI_KEY_PASSWORD` (already set; the password is in `~/.capicharge/BACKUP-README.txt`).
-- **To release:** raise `versionCode` and `versionName` in `app/build.gradle.kts`, commit, then tag and push:
+- **To release:** raise `capicharge.versionCode` and `capicharge.versionName` in `gradle.properties`, commit, then tag and push:
   ```
   git tag v0.2.0 && git push origin v0.2.0
   ```
   The `Release` workflow tests, builds and signs the app and publishes `capicharge-0.2.0.apk` with its SHA-256.
-  The tag must match `versionName`.
+  The tag must match `capicharge.versionName`.
