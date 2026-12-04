@@ -1,0 +1,44 @@
+# CapiCharge
+
+> CapiCharge is a free web browser for the car screen through Android Auto. It runs on an ordinary Android phone
+> (8.0 or newer, no root) and draws websites on the car's touchscreen. It isn't in the Play Store (Google doesn't
+> allow browsers for Android Auto there); it's installed with its own app, CapiCharge Installer, without a PC.
+
+## What it does
+
+- Any website on the Android Auto car screen, using Android System WebView (Chrome's engine)
+- Tabs that survive unplugging and restarts, including logins; up to eight pinned sites on Home
+- Typing on the car's keyboard or on the phone ("Send to car")
+- Protected (Widevine) video in full screen; a desktop-site switch
+- Ad and tracker blocking with EasyList and EasyPrivacy, on by default
+- Light and dark mode, following the car
+- A phone app to manage pins and settings and to hear about new versions
+
+## Limits
+
+- No driving lock: use it when parked or charging
+- Needs a touchscreen car; not for Android Automotive (Android built into the car)
+- No downloads, file uploads or browsing history
+
+## Install (about 5 minutes, on the phone)
+
+1. Download capicharge-installer-<version>.apk from https://github.com/SiebeVC/CapiCharge/releases/latest and open it.
+2. Open CapiCharge Installer and tap Install at the latest version. It installs CapiCharge through Android's own
+   installer with the Play Store recorded as installer, which Android Auto requires.
+3. In Android Auto's developer settings (tap Version ten times), check Unknown sources.
+4. Connect to the car: CapiCharge is in the Android Auto launcher.
+
+Updates go through CapiCharge Installer too and keep tabs and logins.
+
+## Links
+
+- Website: https://siebevc.github.io/CapiCharge/
+- Source code and README: https://github.com/SiebeVC/CapiCharge
+- Releases (APKs): https://github.com/SiebeVC/CapiCharge/releases
+- Architecture: https://github.com/SiebeVC/CapiCharge/tree/main/docs/arc42
+- Problems: https://github.com/SiebeVC/CapiCharge/issues
+
+## Privacy
+
+No account, no analytics. Apart from the sites you open, the app only contacts GitHub (daily, for new versions) and
+easylist.to (weekly, for the ad-blocking lists).

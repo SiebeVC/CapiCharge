@@ -11,7 +11,157 @@
   <meta name="theme-color" content="#F3F5F8">
   <meta property="og:title" content="CapiCharge · a web browser for Android Auto">
   <meta property="og:description" content="A web browser for the car screen through Android Auto, installed with its own installer app. No root, no PC.">
-  <meta property="og:image" content="assets/icon-512.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="CapiCharge">
+  <meta property="og:url" content="https://siebevc.github.io/CapiCharge/">
+  <meta property="og:image" content="https://siebevc.github.io/CapiCharge/assets/icon-512.png">
+  <meta property="og:image:alt" content="CapiCharge logo: a capybara with a charging plug">
+  <meta name="twitter:card" content="summary">
+  <link rel="alternate" type="text/markdown" href="llms.txt" title="CapiCharge for AI assistants">
+  <script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebSite",
+   "@id": "https://siebevc.github.io/CapiCharge/#website",
+   "url": "https://siebevc.github.io/CapiCharge/",
+   "name": "CapiCharge",
+   "inLanguage": "en"
+  },
+  {
+   "@type": "SoftwareApplication",
+   "@id": "https://siebevc.github.io/CapiCharge/#app",
+   "name": "CapiCharge",
+   "description": "A web browser for the car screen through Android Auto. Tabs, pinned sites, video with Widevine DRM, ad blocking and day/night mode. Installed with its own installer app: no root, no Play Store, no PC.",
+   "applicationCategory": "BrowserApplication",
+   "operatingSystem": "Android 8.0 or newer, with Android Auto",
+   "softwareVersion": "1.2.0",
+   "url": "https://siebevc.github.io/CapiCharge/",
+   "downloadUrl": "https://github.com/SiebeVC/CapiCharge/releases/latest",
+   "installUrl": "https://github.com/SiebeVC/CapiCharge/releases/latest",
+   "image": "https://siebevc.github.io/CapiCharge/assets/icon-512.png",
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "EUR"
+   },
+   "featureList": [
+    "Any website on the Android Auto car screen",
+    "Tabs that survive restarts, with logins",
+    "Pinned sites on the home screen",
+    "Typing on the car keyboard or the phone",
+    "Protected (Widevine) video in full screen",
+    "Ad and tracker blocking (EasyList, EasyPrivacy)",
+    "Light and dark, following the car",
+    "No root, no Play Store, no PC"
+   ],
+   "author": {
+    "@type": "Person",
+    "name": "SiebeVC",
+    "url": "https://github.com/SiebeVC"
+   },
+   "codeRepository": "https://github.com/SiebeVC/CapiCharge"
+  },
+  {
+   "@type": "HowTo",
+   "name": "Install CapiCharge, a web browser for Android Auto",
+   "totalTime": "PT5M",
+   "step": [
+    {
+     "@type": "HowToStep",
+     "position": 1,
+     "name": "Get CapiCharge Installer",
+     "text": "On the phone, download capicharge-installer-<version>.apk from the latest GitHub release, open it and allow your browser to install apps.",
+     "url": "https://siebevc.github.io/CapiCharge/#install"
+    },
+    {
+     "@type": "HowToStep",
+     "position": 2,
+     "name": "Install CapiCharge with it",
+     "text": "Open CapiCharge Installer, allow it to install apps, tap Install at the latest version and confirm. It should say Shows in Android Auto.",
+     "url": "https://siebevc.github.io/CapiCharge/#install"
+    },
+    {
+     "@type": "HowToStep",
+     "position": 3,
+     "name": "Allow it in Android Auto",
+     "text": "In the Android Auto settings, tap Version ten times for developer mode, then in Developer settings check Unknown sources.",
+     "url": "https://siebevc.github.io/CapiCharge/#install"
+    },
+    {
+     "@type": "HowToStep",
+     "position": 4,
+     "name": "Connect to the car",
+     "text": "CapiCharge appears in the Android Auto launcher from the next connection.",
+     "url": "https://siebevc.github.io/CapiCharge/#install"
+    }
+   ]
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Can I use a web browser on Android Auto?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes. CapiCharge shows ordinary websites on the car screen through Android Auto, with tabs, pinned sites, typing on the car's keyboard or your phone, and ad blocking. The car needs a touchscreen."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Does CapiCharge need root?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "No. It works on an ordinary, unrooted Android phone (Android 8.0 or newer) with Android Auto."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Do I need a PC to install it?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "No. Download CapiCharge Installer on the phone and install CapiCharge with it. It installs CapiCharge through Android's own installer with the Play Store recorded as installer, so Android Auto shows it. Installing the installer with adb from a PC works too."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Can I watch videos in the car with it?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes, including protected (Widevine) streams, in full screen. VRT MAX and VTM GO were tested. Only watch when you're parked or charging."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Why isn't CapiCharge in the Play Store?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Google doesn't allow web browsers for Android Auto in the Play Store, so CapiCharge is published on GitHub instead."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Is CapiCharge free?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes. It's free, has no account, ads or analytics, and its source code is on GitHub."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Does it work in cars with Android built in (Android Automotive)?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "No. It's for Android Auto, where the phone drives the car screen. Cars with only a rotary knob or touchpad aren't supported either."
+     }
+    }
+   ]
+  }
+ ]
+}
+  </script>
   <link rel="icon" type="image/png" href="assets/capicharge-logo-256.png">
   <link rel="preload" href="assets/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -44,6 +194,7 @@
   <nav aria-label="Site">
     <a href="#what">What it does</a>
     <a href="#install">Install</a>
+    <a href="#faq">Questions</a>
     <a href="https://github.com/SiebeVC/CapiCharge">GitHub</a>
   </nav>
 </header>
@@ -159,6 +310,19 @@
         <li><b>A WebView</b><span>The page and the browser's controls are drawn there; touches on the car screen go to the page.</span></li>
       </ol>
       <p class="more">Each decision is in the <a href="https://github.com/SiebeVC/CapiCharge/tree/main/docs/arc42">architecture documentation</a>; what's done and what's next is in the <a href="https://github.com/SiebeVC/CapiCharge/blob/main/docs/planning.md">planning</a>.</p>
+    </div>
+  </section>
+
+  <section id="faq" class="band" aria-labelledby="faq-title">
+    <h2 id="faq-title">Questions</h2>
+    <div class="faq">
+      <div><h3>Can I use a web browser on Android Auto?</h3><p>Yes. CapiCharge shows ordinary websites on the car screen through Android Auto, with tabs, pinned sites, typing on the car&#x27;s keyboard or your phone, and ad blocking. The car needs a touchscreen.</p></div>
+      <div><h3>Does CapiCharge need root?</h3><p>No. It works on an ordinary, unrooted Android phone (Android 8.0 or newer) with Android Auto.</p></div>
+      <div><h3>Do I need a PC to install it?</h3><p>No. Download CapiCharge Installer on the phone and install CapiCharge with it. It installs CapiCharge through Android&#x27;s own installer with the Play Store recorded as installer, so Android Auto shows it. Installing the installer with adb from a PC works too.</p></div>
+      <div><h3>Can I watch videos in the car with it?</h3><p>Yes, including protected (Widevine) streams, in full screen. VRT MAX and VTM GO were tested. Only watch when you&#x27;re parked or charging.</p></div>
+      <div><h3>Why isn&#x27;t CapiCharge in the Play Store?</h3><p>Google doesn&#x27;t allow web browsers for Android Auto in the Play Store, so CapiCharge is published on GitHub instead.</p></div>
+      <div><h3>Is CapiCharge free?</h3><p>Yes. It&#x27;s free, has no account, ads or analytics, and its source code is on GitHub.</p></div>
+      <div><h3>Does it work in cars with Android built in (Android Automotive)?</h3><p>No. It&#x27;s for Android Auto, where the phone drives the car screen. Cars with only a rotary knob or touchpad aren&#x27;t supported either.</p></div>
     </div>
   </section>
 
