@@ -50,9 +50,12 @@ any screen.
 - compileSdk is 37.2 (current AndroidX/Compose need it); install `platforms;android-37.2` with the SDK manager.
 - Needs JDK 17+. The `java` on PATH may be too old; use Android Studio's JDK:
   `JAVA_HOME="/c/Program Files/Android/Android Studio/jbr"`.
-- **Installing on the phone:** always use `scripts/install-as-play.sh <module>` (e.g. `app`, `spike`). It installs with
-  `adb install -i com.android.vending`, so the app looks like it came from the Play Store. Never use
-  `./gradlew installDebug` or a plain `adb install`. Android Auto 18.1 still denies adb installs unless its developer
+- **Installing on the phone:** always use `scripts/install-as-play.sh <module>` (e.g. `app`, `spike`). For the app it
+  pushes the Dev APK to CapiCharge Installer (P6.9; installed with adb first if missing), which hands it to Android's own
+  package installer with the Play Store as installer, so the MG4 keeps showing the app; confirm on the phone if asked.
+  `--adb` installs with `adb install -i com.android.vending` instead: no confirmation, but the car hides the app until
+  the next install through the installer (fine for the DHU, which doesn't check). Never use `./gradlew installDebug`
+  or a plain `adb install` for the app. Android Auto 18.1 still denies apps from unknown sources unless its developer
   setting *Unknown sources* is on (ADR-4); the setting applies from the next car/DHU connection.
 - A project hook (`.claude/hooks/test-before-push.js`) runs `gradlew test` before every `git push` and blocks the push
   if any test fails. Fix the tests; don't bypass the hook.
