@@ -23,3 +23,15 @@ class DrivingState {
     /** Debug builds: a speed in km/h, as if from the car (`DebugLoadReceiver --ef speed`). */
     var testSpeed: ((Float) -> Unit)? = null
 }
+
+/** "15 seconds", "1 minute", "1 minute 30 seconds": the driving lock's unlock time in words (X.11). */
+fun durationLabel(seconds: Int): String {
+    val minutes = seconds / 60
+    val rest = seconds % 60
+    fun unit(n: Int, word: String) = "$n $word" + if (n == 1) "" else "s"
+    return when {
+        minutes == 0 -> unit(rest, "second")
+        rest == 0 -> unit(minutes, "minute")
+        else -> unit(minutes, "minute") + " " + unit(rest, "second")
+    }
+}

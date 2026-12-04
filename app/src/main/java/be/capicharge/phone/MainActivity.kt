@@ -44,6 +44,7 @@ import be.capicharge.adblock.Domains
 import be.capicharge.appGraph
 import be.capicharge.browser.Urls
 import be.capicharge.session.PinnedSite
+import be.capicharge.session.SettingsRepository
 import be.capicharge.update.UpdateState
 import kotlinx.coroutines.launch
 import be.capicharge.ui.LogoTile
@@ -76,6 +77,7 @@ class MainActivity : ComponentActivity() {
                 val listsDate by graph.adBlocker.listsDate.collectAsState()
                 val drivingLock by graph.settings.drivingLock.collectAsState(initial = false)
                 val pauseWhenLocked by graph.settings.pauseWhenLocked.collectAsState(initial = false)
+                val unlockAfter by graph.settings.unlockAfterSeconds.collectAsState(initial = SettingsRepository.UNLOCK_AFTER_DEFAULT)
                 val speedSource by graph.driving.source.collectAsState()
                 var speedAllowed by remember { mutableStateOf(hasSpeedPermissions()) }
                 val askSpeed = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
@@ -128,12 +130,13 @@ class MainActivity : ComponentActivity() {
                             onBlockAgain = { site -> scope.launch { graph.settings.blockAdsAgain(site) } },
                         )
                         DrivingLockSection(
-                            drivingLock, pauseWhenLocked, speedAllowed, speedSource,
+                            drivingLock, pauseWhenLocked, unlockAfter, speedAllowed, speedSource,
                             onChange = { on ->
                                 scope.launch { graph.settings.setDrivingLock(on) }
                                 if (on && !speedAllowed) askSpeed.launch(SPEED_PERMISSIONS)
                             },
                             onPauseChange = { on -> scope.launch { graph.settings.setPauseWhenLocked(on) } },
+                            onUnlockAfterChange = { seconds -> scope.launch { graph.settings.setUnlockAfterSeconds(seconds) } },
                             onAllowLocation = { askSpeed.launch(SPEED_PERMISSIONS) },
                         )
                         BrowsingDataSection(onClear = {

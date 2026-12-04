@@ -135,9 +135,11 @@ Two input paths, one broker (`TextInputBroker`):
   behave the same whether the car is parked or moving, and nothing is measured.
 - On (*Settings → Driving → Lock while driving* on the phone), `car.DrivingMonitor` listens to the car's speed
   (`CarHardwareManager` → `CarInfo.addSpeedListener`, raw or display speed, whichever the car fills) and to the phone's
-  GPS as fallback; the car's speed wins while it arrived in the last 5 seconds. `car.DrivingDetector` (unit tested) locks
-  at 10 km/h or more and unlocks after 15 seconds at 3 km/h or less; speeds in between and missing samples keep the
-  state. The state is in `AppGraph.driving`, so the phone shows where the speed came from.
+  GPS as fallback; the car's speed wins while it arrived in the last 5 seconds. `car.GpsSpeedFilter` cleans the GPS
+  speed: a speed within the GPS's own error or with a position fix worse than 25 m counts as 0, and the result is the
+  median of the last 5 samples, so a parked phone's wandering GPS neither locks nor keeps the lock. `car.DrivingDetector`
+  (both unit tested) locks at 10 km/h or more and unlocks after the user's *Unlock after standing still* time (10 s to
+  2 min, 15 s by default) at 3 km/h or less; speeds in between and missing samples keep the state. The state is in `AppGraph.driving`, so the phone shows where the speed came from.
 - Locked, `BrowserHost` draws `DrivingLockScreen` over everything (full-screen video included), ignores scroll, fling and
   zoom, and Reload does nothing. The tabs keep running: sound keeps playing unless *Pause sound while locked* is on,
   which pauses every page's media once when the lock starts. Debug builds take a fake speed:

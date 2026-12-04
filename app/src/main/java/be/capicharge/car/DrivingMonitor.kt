@@ -34,6 +34,7 @@ private const val TICK_MS = 1_000L
  */
 class DrivingMonitor(private val carContext: CarContext, private val state: DrivingState) {
     private val detector = DrivingDetector()
+    private val gpsFilter = GpsSpeedFilter()
     private val main = Handler(Looper.getMainLooper())
     private var running = false
     private var carSpeedAt = 0L
@@ -57,13 +58,25 @@ class DrivingMonitor(private val carContext: CarContext, private val state: Driv
     private val gpsListener = LocationListener { location: Location ->
         if (!location.hasSpeed()) return@LocationListener
         if (SystemClock.elapsedRealtime() - carSpeedAt < CAR_FRESH_MS) return@LocationListener
-        onSpeed(location.speed * 3.6f, SpeedSource.PHONE)
+        // The GPS wanders while parked: drop speeds within its own error and smooth out spikes.
+        val speedError = if (location.hasSpeedAccuracy()) location.speedAccuracyMetersPerSecond else null
+        val positionError = if (location.hasAccuracy()) location.accuracy else null
+        onSpeed(gpsFilter.onSample(location.speed, speedError, positionError), SpeedSource.PHONE)
     }
+
+    /** How long the car must stand still before the lock lifts (the user's setting). */
+    var stopAfterMs: Long
+        get() = detector.stopAfterMs
+        set(value) {
+            detector.stopAfterMs = value
+            if (detector.tick(SystemClock.elapsedRealtime())) publish()
+        }
 
     fun start() {
         if (running) return
         running = true
         detector.reset()
+        gpsFilter.reset()
         state.source.value = null
         state.testSpeed = { kmh -> onSpeed(kmh, SpeedSource.TEST) }
         startCarSpeed()
@@ -86,6 +99,7 @@ class DrivingMonitor(private val carContext: CarContext, private val state: Driv
 
     private fun onSpeed(kmh: Float, source: SpeedSource) {
         if (!running) return
+        if (state.source.value != source) Log.i(TAG, "speed from $source: ${"%.1f".format(kmh)} km/h")
         state.source.value = source
         if (detector.onSpeed(kmh, SystemClock.elapsedRealtime())) publish()
     }

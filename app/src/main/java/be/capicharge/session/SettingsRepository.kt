@@ -3,6 +3,7 @@ package be.capicharge.session
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -33,6 +34,13 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
 
     /** Pause the pages' audio and video when the driving lock starts (X.11); otherwise sound keeps playing. */
     val pauseWhenLocked: Flow<Boolean> = dataStore.data.map { it[PAUSE_WHEN_LOCKED] ?: false }
+
+    /** How long the car must stand still before the driving lock lifts (X.11), in seconds: 10 s to 2 min, 15 s by default. */
+    val unlockAfterSeconds: Flow<Int> = dataStore.data.map { (it[UNLOCK_AFTER] ?: UNLOCK_AFTER_DEFAULT).coerceIn(UNLOCK_AFTER_RANGE) }
+
+    suspend fun setUnlockAfterSeconds(seconds: Int) {
+        dataStore.edit { it[UNLOCK_AFTER] = seconds.coerceIn(UNLOCK_AFTER_RANGE) }
+    }
 
     suspend fun setDrivingLock(on: Boolean) {
         dataStore.edit { it[DRIVING_LOCK] = on }
@@ -77,6 +85,10 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         private val ADS_ALLOWED_ON = stringSetPreferencesKey("ads_allowed_on")
         private val DRIVING_LOCK = booleanPreferencesKey("driving_lock")
         private val PAUSE_WHEN_LOCKED = booleanPreferencesKey("pause_when_locked")
+        private val UNLOCK_AFTER = intPreferencesKey("unlock_after_s")
+
+        const val UNLOCK_AFTER_DEFAULT = 15
+        val UNLOCK_AFTER_RANGE = 10..120
 
         /** Fills a search engine template with an URL-encoded query. */
         fun searchUrl(template: String, query: String): String =

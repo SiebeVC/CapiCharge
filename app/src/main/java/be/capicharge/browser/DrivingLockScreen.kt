@@ -32,7 +32,7 @@ import be.capicharge.ui.theme.CapiType
  * (X.5) and isn't built. Shown over everything while the car moves; the tabs stay as they were.
  */
 @Composable
-fun DrivingLockScreen(d: CarDimens, soundPlays: Boolean) {
+fun DrivingLockScreen(d: CarDimens, soundPlays: Boolean, unlockAfterSeconds: Int) {
     val c = Capi.colors
     BoxWithConstraints(Modifier.fillMaxSize().padding(d.screenPadding), contentAlignment = Alignment.Center) {
         val art = minOf(maxHeight * 0.75f, maxWidth * 0.35f)
@@ -50,8 +50,8 @@ fun DrivingLockScreen(d: CarDimens, soundPlays: Boolean) {
                     color = c.text,
                 )
                 Text(
-                    if (soundPlays) "The sound keeps playing. CapiCharge is back when you've stopped for 15 seconds."
-                    else "Sound is paused. CapiCharge is back when you've stopped for 15 seconds.",
+                    (if (soundPlays) "The sound keeps playing. " else "Sound is paused. ") +
+                        "CapiCharge is back when you've stopped for ${durationLabel(unlockAfterSeconds)}.",
                     style = CapiType.body,
                     color = c.textSecondary,
                 )
@@ -82,6 +82,6 @@ private fun DrivingChip() {
 @Composable
 private fun DrivingLockPreview() = CapiTheme(dark = true) {
     androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().background(Capi.colors.bg)) {
-        DrivingLockScreen(CarLayout.choose(720, 1f, covered = false).dimens, soundPlays = true)
+        DrivingLockScreen(CarLayout.choose(720, 1f, covered = false).dimens, soundPlays = true, unlockAfterSeconds = 15)
     }
 }

@@ -56,6 +56,7 @@ fun BrowserContent(
     coveredRightPx: Int = 0,
     drivingLocked: Boolean = false,
     lockSoundPlays: Boolean = true,
+    lockUnlockAfterSeconds: Int = 15,
 ) {
     val c = Capi.colors
     val pinList by pins.collectAsState(initial = emptyList())
@@ -68,7 +69,7 @@ fun BrowserContent(
         CompositionLocalProvider(LocalDensity provides Density(layout.density, carDensity.fontScale)) {
             Screens(tabs, pinList, actions, overviewScroll, layout.dimens)
             // Over everything, full-screen video included (X.11).
-            if (drivingLocked) Cover { DrivingLockScreen(layout.dimens, lockSoundPlays) }
+            if (drivingLocked) Cover { DrivingLockScreen(layout.dimens, lockSoundPlays, lockUnlockAfterSeconds) }
         }
     }
 }

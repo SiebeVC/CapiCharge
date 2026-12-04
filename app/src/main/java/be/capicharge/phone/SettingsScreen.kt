@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
@@ -31,6 +32,15 @@ import be.capicharge.ui.Body
 import be.capicharge.ui.PhoneButton
 import be.capicharge.R
 import be.capicharge.browser.SpeedSource
+import be.capicharge.browser.durationLabel
+import be.capicharge.session.SettingsRepository
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import kotlin.math.roundToInt
 import be.capicharge.session.SearchEngines
 import be.capicharge.ui.theme.Capi
 import be.capicharge.ui.theme.CapiShape
@@ -156,23 +166,26 @@ fun AdBlockSection(
 fun DrivingLockSection(
     on: Boolean,
     pause: Boolean,
+    unlockAfterSeconds: Int,
     permissionsAllowed: Boolean,
     source: SpeedSource?,
     onChange: (Boolean) -> Unit,
     onPauseChange: (Boolean) -> Unit,
+    onUnlockAfterChange: (Int) -> Unit,
     onAllowLocation: () -> Unit,
 ) {
     val c = Capi.colors
     SettingsCard("DRIVING") {
         SwitchRow(
             "Lock while driving",
-            "Covers the car screen while the car moves and comes back after standing still for 15 seconds. " +
+            "Covers the car screen while the car moves and comes back once the car has stood still for a while. " +
                 "The speed comes from the car, or from the phone's location if the car doesn't send it. " +
                 "CapiCharge can't tell a driver from a passenger, so this is your choice.",
             on,
             onChange,
         )
         if (on) {
+            UnlockAfterSlider(unlockAfterSeconds, onUnlockAfterChange)
             SwitchRow(
                 "Pause sound while locked",
                 "Pauses video and audio on the pages when the lock starts. Off: the sound keeps playing.",
@@ -191,6 +204,43 @@ fun DrivingLockSection(
         }
     }
 }
+
+/** How long the car stands still before the lock lifts: 10 s to 2 min in 5 s steps; saved when the finger lets go. */
+@Composable
+private fun UnlockAfterSlider(seconds: Int, onChange: (Int) -> Unit) {
+    val c = Capi.colors
+    val range = SettingsRepository.UNLOCK_AFTER_RANGE
+    var value by remember(seconds) { mutableFloatStateOf(seconds.toFloat()) }
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text("Unlock after standing still", style = CapiType.button, color = c.text)
+        Body(
+            "${durationLabel(value.roundToInt())}. Short enough to browse once parked or charging, " +
+                "long enough that a red light doesn't unlock it.",
+        )
+        Slider(
+            value = value,
+            onValueChange = { value = (it / STEP_SECONDS).roundToInt() * STEP_SECONDS.toFloat() },
+            onValueChangeFinished = { onChange(value.roundToInt()) },
+            valueRange = range.first.toFloat()..range.last.toFloat(),
+            steps = (range.last - range.first) / STEP_SECONDS - 1,
+            modifier = Modifier.heightIn(min = CapiSize.minTouch),
+            colors = SliderDefaults.colors(
+                thumbColor = c.accent,
+                activeTrackColor = c.accent,
+                inactiveTrackColor = c.control,
+                // It snaps to 5 s steps; 22 tick dots would only clutter the track.
+                activeTickColor = Color.Transparent,
+                inactiveTickColor = Color.Transparent,
+            ),
+        )
+        Row {
+            Text(durationLabel(range.first), style = CapiType.caption, color = c.textMuted, modifier = Modifier.weight(1f))
+            Text(durationLabel(range.last), style = CapiType.caption, color = c.textMuted)
+        }
+    }
+}
+
+private const val STEP_SECONDS = 5
 
 /** A section label with a card under it, like the other phone sections. */
 @Composable
@@ -248,7 +298,7 @@ private fun SettingsPreview() = CapiTheme(dark = true) {
         SearchEngineSection(SearchEngines.all.first().template, onSelect = {})
         DesktopSiteSection(on = true, onChange = {})
         AdBlockSection(true, 1796297460000L, "nieuwsblad.be", setOf("vtmgo.be"), {}, {}, {})
-        DrivingLockSection(true, false, false, SpeedSource.CAR, {}, {}, {})
+        DrivingLockSection(true, false, 15, false, SpeedSource.CAR, {}, {}, {}, {})
         BrowsingDataSection(onClear = {})
     }
 }

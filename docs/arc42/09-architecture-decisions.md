@@ -121,7 +121,9 @@ themselves or for a shared car.
 the design's *Driving lock* screen while the car moves: everything is covered, nothing scrolls, Reload does nothing; the
 tabs stay as they were. Speed comes from the car through the Car App Library (`CarInfo` speed, permission `CAR_SPEED`);
 when the car doesn't send it, from the phone's GPS (location permission, asked when the lock is turned on). The lock
-starts at 10 km/h and lifts after 15 seconds at 3 km/h or less, so red lights don't unlock it. Sound keeps playing
+starts at 10 km/h and lifts after the car stood still (3 km/h or less) for a time the user chooses, 10 s to 2 min
+(15 s by default), so red lights don't unlock it. The phone's GPS speed is filtered first (speeds within its own error
+count as 0, then the median of 5 s), because a parked phone's GPS wanders. Sound keeps playing
 unless *Pause sound while locked* is on. No passenger mode: CapiCharge can't tell a driver from a passenger, so turning
 the lock on is the user's choice.
 

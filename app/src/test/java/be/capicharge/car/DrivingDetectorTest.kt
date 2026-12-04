@@ -58,4 +58,23 @@ class DrivingDetectorTest {
         detector.tick(120_000)
         assertTrue(detector.driving)
     }
+
+    @Test
+    fun `the user's unlock time is used`() {
+        detector.stopAfterMs = 60_000
+        detector.onSpeed(50f, 0)
+        detector.onSpeed(0f, 1_000)
+        detector.tick(45_000)
+        assertTrue(detector.driving)
+        detector.tick(61_000)
+        assertFalse(detector.driving)
+    }
+
+    @Test
+    fun `unlock times read as words`() {
+        org.junit.Assert.assertEquals("15 seconds", be.capicharge.browser.durationLabel(15))
+        org.junit.Assert.assertEquals("1 minute", be.capicharge.browser.durationLabel(60))
+        org.junit.Assert.assertEquals("1 minute 30 seconds", be.capicharge.browser.durationLabel(90))
+        org.junit.Assert.assertEquals("2 minutes", be.capicharge.browser.durationLabel(120))
+    }
 }

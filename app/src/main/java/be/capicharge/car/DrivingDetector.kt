@@ -5,14 +5,14 @@ package be.capicharge.car
  * tests cover it.
  *
  * - At [MOVING_KMH] or faster: driving, at once.
- * - At [STILL_KMH] or slower for [stopAfterMs] in a row: parked. A red light or a short queue
- *   doesn't unlock; parking or charging does.
+ * - At [STILL_KMH] or slower for [stopAfterMs] in a row (the user's choice, 10 s to 2 min): parked.
+ *   With the default 15 s, a red light or a short queue doesn't unlock; parking or charging does.
  * - In between (crawling in traffic, GPS jitter while parked): the state stays as it is.
  *
  * No samples (a tunnel without the car's speed) keeps the state too: the lock never lifts because
  * the speed went missing.
  */
-class DrivingDetector(private val stopAfterMs: Long = STOP_AFTER_MS) {
+class DrivingDetector(var stopAfterMs: Long = STOP_AFTER_MS) {
     var driving = false
         private set
 

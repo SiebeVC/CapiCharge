@@ -50,10 +50,13 @@ class BrowserSession : Session() {
             graph.settings.drivingLock.collect { on -> if (on) monitor.start() else monitor.stop() }
         }
         lifecycleScope.launch {
-            combine(graph.driving.locked, graph.settings.pauseWhenLocked) { locked, pause -> locked to pause }
-                .collect { (locked, pause) ->
+            graph.settings.unlockAfterSeconds.collect { seconds -> monitor.stopAfterMs = seconds * 1000L }
+        }
+        lifecycleScope.launch {
+            combine(graph.driving.locked, graph.settings.pauseWhenLocked, graph.settings.unlockAfterSeconds, ::Triple)
+                .collect { (locked, pause, seconds) ->
                     val wasLocked = host.drivingLocked
-                    host.setDrivingLock(locked, soundPlays = !pause)
+                    host.setDrivingLock(locked, soundPlays = !pause, unlockAfterSeconds = seconds)
                     if (locked && !wasLocked && pause) host.tabs.pauseMedia()
                 }
         }

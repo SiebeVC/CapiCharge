@@ -49,6 +49,7 @@ class BrowserHost(
     var drivingLocked by mutableStateOf(false)
         private set
     private var lockSoundPlays by mutableStateOf(true)
+    private var lockUnlockAfter by mutableStateOf(15)
 
     /**
      * Pixels at the right of the surface that Android Auto covers with its own cards (split
@@ -108,7 +109,7 @@ class BrowserHost(
                 CapiTheme(dark = dark) {
                     BrowserContent(
                         tabs, pins, actions ?: error("actions not set"), overviewScroll, coveredLeft, coveredRight,
-                        drivingLocked, lockSoundPlays,
+                        drivingLocked, lockSoundPlays, lockUnlockAfter,
                     )
                 }
             }
@@ -154,9 +155,10 @@ class BrowserHost(
         coveredRight = (width - right).takeIf { it > COVER_MIN_PX } ?: 0
     }
 
-    fun setDrivingLock(locked: Boolean, soundPlays: Boolean) {
+    fun setDrivingLock(locked: Boolean, soundPlays: Boolean, unlockAfterSeconds: Int) {
         drivingLocked = locked
         lockSoundPlays = soundPlays
+        lockUnlockAfter = unlockAfterSeconds
         if (locked) wheel.stopFling()
     }
 
