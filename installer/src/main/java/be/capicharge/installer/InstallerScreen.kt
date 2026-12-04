@@ -1,6 +1,9 @@
 package be.capicharge.installer
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,6 +18,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -139,27 +146,11 @@ fun InstallerScreen(state: InstallerState, actions: InstallerActions) {
                     PhoneButton("Try again", filled = false, enabled = idle, onClick = actions::reload)
                 }
                 is ReleaseList.Loaded -> {
-                    if (list.releases.isEmpty()) Body("There's no release on GitHub yet.")
-                    list.releases.forEachIndexed { index, item ->
-                        val label = installLabel(item, release)
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(
-                                buildString {
-                                    append("CapiCharge ${item.version}")
-                                    if (index == 0) append(" · latest")
-                                    if (item.prerelease) append(" · pre-release")
-                                },
-                                style = CapiType.button,
-                                color = c.text,
-                            )
-                            Body("${item.date} · ${item.apkSize / 1_000_000} MB")
-                            if (label != null) {
-                                PhoneButton(label, filled = index == 0, enabled = idle) { actions.install(item) }
-                            } else {
-                                Body("Older than the installed version. Going back to an older version comes later (X.10).")
-                            }
-                        }
-                    }
+                    val latest = list.releases.firstOrNull()
+                    if (latest == null) Body("There's no release on GitHub yet.")
+                    latest?.let { LatestRelease(it, installLabel(it, release), idle) { actions.install(it) } }
+                    val older = list.releases.drop(1)
+                    if (older.isNotEmpty()) OlderReleases(older, release, idle, actions::install)
                 }
             }
         }
@@ -167,6 +158,62 @@ fun InstallerScreen(state: InstallerState, actions: InstallerActions) {
         PhoneCard("APK FILE") {
             Body("Install a CapiCharge APK that's already on this phone, such as your own build.")
             PhoneButton("Choose an APK file", filled = false, enabled = idle, onClick = actions::pickFile)
+        }
+    }
+}
+
+/** The newest release, with a full-width button. */
+@Composable
+private fun LatestRelease(item: AppRelease, label: String?, idle: Boolean, onInstall: () -> Unit) {
+    val c = Capi.colors
+    Text(
+        "CapiCharge ${item.version} · latest" + if (item.prerelease) " · pre-release" else "",
+        style = CapiType.button,
+        color = c.text,
+    )
+    Body("${item.date} · ${item.apkSize / 1_000_000} MB")
+    if (label != null) PhoneButton(label, filled = true, enabled = idle, onClick = onInstall)
+}
+
+/** Older releases, folded away: one compact line each once opened. */
+@Composable
+private fun OlderReleases(items: List<AppRelease>, installed: InstalledApp?, idle: Boolean, onInstall: (AppRelease) -> Unit) {
+    val c = Capi.colors
+    var open by rememberSaveable { mutableStateOf(false) }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .clickable { open = !open },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text("Older versions (${items.size})", style = CapiType.caption, color = c.textSecondary, modifier = Modifier.weight(1f))
+        Text(if (open) "▴" else "▾", style = CapiType.button, color = c.textSecondary)
+    }
+    if (!open) return
+    items.forEach { item ->
+        val label = installLabel(item, installed)
+        Row(
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                "${item.version} · ${item.date}" + if (item.prerelease) " · pre-release" else "",
+                style = CapiType.caption,
+                color = c.textSecondary,
+                modifier = Modifier.weight(1f),
+            )
+            if (label != null) {
+                val modifier = Modifier.heightIn(min = 48.dp).padding(start = 12.dp)
+                Box(
+                    modifier = if (idle) modifier.clickable { onInstall(item) } else modifier,
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(label.substringBefore(' '), style = CapiType.caption, color = if (idle) c.accent else c.textMuted)
+                }
+            } else {
+                Text("needs X.10", style = CapiType.caption, color = c.textMuted)
+            }
         }
     }
 }
