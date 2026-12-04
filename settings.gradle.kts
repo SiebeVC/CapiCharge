@@ -15,4 +15,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "CapiCharge"
 include(":app")
+include(":ui")
 include(":spike")

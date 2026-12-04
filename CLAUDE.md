@@ -30,7 +30,8 @@ any screen.
   templates doesn't apply: we draw on the navigation surface (ADR-1).
 - **Theme:** use the colours, fonts (Space Grotesk, Inter, Newsreader), radii, sizes and spacing from `tokens.json` /
   `Theme.kt`. Never hard-code a colour or size that has a token. Dark is the default; light follows the car's day mode.
-- **Toolkit:** Jetpack Compose (ADR-8). Copy `Theme.kt` into package `be.capicharge.ui.theme`. `tokens.json` stays the
+- **Toolkit:** Jetpack Compose (ADR-8). Copy `Theme.kt` into package `be.capicharge.ui.theme` (module `ui`, shared by
+  the app and CapiCharge Installer). `tokens.json` stays the
   source of truth; change it first when the design changes.
 - **Sizes:** touch targets at least 64 dp. Site icons fall back to a letter monogram on a pastel tile.
 - **Logo:** the app icon is the design's adaptive icon from `app-icon/android/res/` (copied into `app/src/main/res`);

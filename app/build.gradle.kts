@@ -94,6 +94,7 @@ dependencies {
     // Lets the car app run on phones projecting to Android Auto.
     runtimeOnly(libs.androidx.car.app.projected)
 
+    implementation(project(":ui"))
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.foundation)

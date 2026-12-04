@@ -7,7 +7,7 @@ import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
-import be.capicharge.R
+import be.capicharge.ui.R
 
 // Type tokens from docs/design/design/tokens.json ("font" and "type"). Sizes are the design's
 // px values at 1920 x 720, used as sp; scaling to real car screens is checked in P7.4.

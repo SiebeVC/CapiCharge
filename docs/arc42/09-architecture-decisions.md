@@ -111,7 +111,7 @@ driving. CapiCharge can't change that.
 **Context.** The design ships its colour tokens as a Compose `Theme.kt`. The car-screen UI has several custom screens.
 
 **Decision.** Build the UI inside the `Presentation` with Jetpack Compose, using `Theme.kt` and `tokens.json` from
-`docs/design/design/` as the source of truth (package `be.capicharge.ui.theme`). The `WebView` is embedded with
+`docs/design/design/` as the source of truth (package `be.capicharge.ui.theme` in the library module `ui`, which the installer app uses too). The `WebView` is embedded with
 `AndroidView`.
 
 **Consequences.** Adds the Compose compiler plugin and libraries. Design changes are made in the tokens first, then in
