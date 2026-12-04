@@ -48,6 +48,9 @@ class PhoneMediaState {
     /** Car drags scroll the grid through this. */
     var grid = LazyGridState(); private set
 
+    /** Full screen in the viewer: fill the screen (edges cropped) instead of fitting the whole picture. */
+    var fill by mutableStateOf(false)
+
     /** The video playing now, so the driving lock can pause it. */
     var player: VideoView? = null
 

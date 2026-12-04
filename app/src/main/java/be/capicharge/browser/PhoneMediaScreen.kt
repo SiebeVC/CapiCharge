@@ -1,6 +1,23 @@
 package be.capicharge.browser
 
 import android.widget.VideoView
+import android.media.MediaPlayer
+import android.os.SystemClock
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -178,89 +195,207 @@ private fun Message(text: String) {
     Text(text, style = CapiType.body, color = Capi.colors.textSecondary, modifier = Modifier.padding(top = 8.dp))
 }
 
-/** One photo or video over the whole screen, with back, previous and next. */
+/** The viewer's controls hide after this long without a touch, while a video plays or a photo shows. */
+private const val HIDE_AFTER_MS = 3_000L
+
+/** The speed button cycles through these. */
+private val SPEEDS = listOf(1f, 1.25f, 1.5f, 2f, 0.5f)
+
+/** Video players draw their controls over the picture on a dark scrim; no design token covers that. */
+private val Scrim = Color.Black
+private val OnVideo = Color.White
+
+/** Whether the viewer's controls show, and when they were last touched (for hiding them). */
+private class ControlsState {
+    var shown by mutableStateOf(true)
+    var touchedAt by mutableLongStateOf(SystemClock.uptimeMillis())
+
+    /** Any touch on a control: show them and start the hide countdown again. */
+    fun poke() {
+        shown = true
+        touchedAt = SystemClock.uptimeMillis()
+    }
+
+    /** A tap on the picture itself. */
+    fun toggle() {
+        if (shown) shown = false else poke()
+    }
+}
+
+/**
+ * One photo or video over the whole screen, like a phone's player: the controls lie over the
+ * picture and hide after [HIDE_AFTER_MS] while it plays; a tap on the picture shows or hides them.
+ * The full-screen button fills the screen (cropping the edges) or fits the whole picture.
+ */
 @Composable
 private fun Viewer(state: PhoneMediaState, library: PhoneMediaLibrary, d: CarDimens) {
-    val c = Capi.colors
     val items = state.items ?: return
     val index = state.viewing ?: return
     val item = items.getOrNull(index) ?: return
-    // Photos and videos are shown on black, like the pages' full-screen video.
-    Box(Modifier.fillMaxSize().background(Color.Black)) {
+    val controls = remember { ControlsState() }
+    // Photos "play" too: their controls hide the same way. A paused video keeps them.
+    var playing by remember(item.id) { mutableStateOf(item.kind == MediaKind.PHOTO) }
+    LaunchedEffect(controls.shown, controls.touchedAt, playing) {
+        if (controls.shown && playing) {
+            delay(HIDE_AFTER_MS)
+            controls.shown = false
+        }
+    }
+    Box(Modifier.fillMaxSize().background(Scrim).clipToBounds()) {
         key(item.kind, item.id) {
             when (item.kind) {
-                MediaKind.PHOTO -> PhotoView(item, library)
-                MediaKind.VIDEO -> VideoPlayer(item, state, d)
+                MediaKind.PHOTO -> {
+                    PhotoView(item, library, state.fill)
+                    TapLayer(controls)
+                    Fade(controls.shown, Modifier.align(Alignment.BottomEnd).padding(d.screenPadding)) {
+                        FillButton(state, controls)
+                    }
+                }
+                MediaKind.VIDEO -> VideoPlayer(item, state, controls, d, onPlaying = { playing = it })
             }
         }
-        Row(
-            modifier = Modifier.align(Alignment.TopStart).fillMaxWidth().padding(d.screenPadding),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            RoundButton(R.drawable.ic_back, "Back to the photos", c.surface, c.text, onClick = state::back)
-            Text(
-                item.name,
-                style = CapiType.body,
-                color = Color.White,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
-            Spacer(Modifier.width(d.actionCorner))
+        Fade(controls.shown, Modifier.align(Alignment.TopStart).fillMaxWidth()) {
+            TopBar(item, index, items.size, d, onBack = state::back)
         }
         if (index > 0) {
-            RoundButton(
-                R.drawable.ic_back, "Previous", c.surface, c.text,
-                modifier = Modifier.align(Alignment.CenterStart).padding(start = d.screenPadding),
-            ) { state.viewing = index - 1 }
+            Fade(controls.shown, Modifier.align(Alignment.CenterStart).padding(start = d.screenPadding)) {
+                OverlayButton(R.drawable.ic_back, "Previous") { state.viewing = index - 1 }
+            }
         }
         if (index < items.lastIndex) {
-            RoundButton(
-                R.drawable.ic_forward, "Next", c.surface, c.text,
-                modifier = Modifier.align(Alignment.CenterEnd).padding(end = d.screenPadding),
-            ) { state.viewing = index + 1 }
+            Fade(controls.shown, Modifier.align(Alignment.CenterEnd).padding(end = d.screenPadding)) {
+                OverlayButton(R.drawable.ic_forward, "Next") { state.viewing = index + 1 }
+            }
         }
     }
 }
 
+/** Catches taps on the picture to show or hide the controls. */
 @Composable
-private fun PhotoView(item: MediaItem, library: PhoneMediaLibrary) {
+private fun TapLayer(controls: ControlsState) {
+    Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { controls.toggle() } })
+}
+
+@Composable
+private fun Fade(visible: Boolean, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    AnimatedVisibility(visible, modifier = modifier, enter = fadeIn(), exit = fadeOut()) { content() }
+}
+
+@Composable
+private fun TopBar(item: MediaItem, index: Int, count: Int, d: CarDimens, onBack: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(Brush.verticalGradient(listOf(Scrim.copy(alpha = 0.7f), Color.Transparent)))
+            .padding(d.screenPadding),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        OverlayButton(R.drawable.ic_back, "Back to the photos", onClick = onBack)
+        Text(
+            item.name,
+            style = CapiType.button,
+            color = OnVideo,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        Text("${index + 1} of $count", style = CapiType.caption, color = OnVideo.copy(alpha = 0.8f))
+        // Android Auto's action button floats here.
+        Spacer(Modifier.width(d.actionCorner))
+    }
+}
+
+@Composable
+private fun PhotoView(item: MediaItem, library: PhoneMediaLibrary, fill: Boolean) {
     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         val width = constraints.maxWidth
         val height = constraints.maxHeight
         val photo by produceState<ImageBitmap?>(null, item.id) { value = library.photo(item, width, height) }
-        photo?.let { Image(it, contentDescription = item.name, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize()) }
+        photo?.let {
+            Image(
+                it,
+                contentDescription = item.name,
+                contentScale = if (fill) ContentScale.Crop else ContentScale.Fit,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
     }
 }
 
 @Composable
-private fun VideoPlayer(item: MediaItem, state: PhoneMediaState, d: CarDimens) {
+private fun VideoPlayer(
+    item: MediaItem,
+    state: PhoneMediaState,
+    controls: ControlsState,
+    d: CarDimens,
+    onPlaying: (Boolean) -> Unit,
+) {
     val c = Capi.colors
     var view by remember { mutableStateOf<VideoView?>(null) }
+    var player by remember { mutableStateOf<MediaPlayer?>(null) }
+    var videoSize by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     var playing by remember { mutableStateOf(false) }
+    var ended by remember { mutableStateOf(false) }
+    var failed by remember { mutableStateOf(false) }
     var position by remember { mutableIntStateOf(0) }
     var duration by remember { mutableIntStateOf(item.durationMs.toInt()) }
-    var failed by remember { mutableStateOf(false) }
+    var seeking by remember { mutableStateOf<Float?>(null) }
+    var muted by remember { mutableStateOf(false) }
+    var speed by remember { mutableFloatStateOf(1f) }
 
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        AndroidView(factory = { context ->
-            VideoView(context).apply {
-                setOnPreparedListener { player ->
-                    duration = player.duration
-                    start()
-                }
-                setOnErrorListener { _, _, _ ->
-                    failed = true
-                    true
-                }
-                setVideoURI(item.uri)
-                view = this
-                state.player = this
-            }
-        })
-        if (failed) Text("This video can't be played here.", style = CapiType.body, color = Color.White)
+    fun applySpeed() {
+        // Setting a speed starts a paused MediaPlayer, so only while it plays.
+        runCatching { player?.let { it.playbackParams = it.playbackParams.setSpeed(speed) } }
     }
+    fun play() {
+        val v = view ?: return
+        ended = false
+        v.start()
+        applySpeed()
+    }
+
+    BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        val density = LocalDensity.current
+        // Fit: the whole picture with black bars. Fill: no bars, the edges cropped.
+        val size = videoSize?.let { (w, h) ->
+            val scale = if (state.fill) {
+                maxOf(constraints.maxWidth.toFloat() / w, constraints.maxHeight.toFloat() / h)
+            } else {
+                minOf(constraints.maxWidth.toFloat() / w, constraints.maxHeight.toFloat() / h)
+            }
+            with(density) { (w * scale).toDp() to (h * scale).toDp() }
+        }
+        AndroidView(
+            factory = { context ->
+                VideoView(context).apply {
+                    setOnPreparedListener { mp ->
+                        player = mp
+                        duration = mp.duration
+                        if (mp.videoWidth > 0 && mp.videoHeight > 0) videoSize = mp.videoWidth to mp.videoHeight
+                        mp.setOnVideoSizeChangedListener { _, w, h -> if (w > 0 && h > 0) videoSize = w to h }
+                        if (muted) mp.setVolume(0f, 0f)
+                        play()
+                    }
+                    setOnCompletionListener {
+                        ended = true
+                        controls.poke()
+                    }
+                    setOnErrorListener { _, _, _ ->
+                        failed = true
+                        true
+                    }
+                    setVideoURI(item.uri)
+                    view = this
+                    state.player = this
+                }
+            },
+            modifier = if (size != null) Modifier.requiredSize(size.first, size.second) else Modifier.fillMaxSize(),
+        )
+        if (player == null && !failed) CircularProgressIndicator(color = OnVideo)
+        if (failed) Text("This video can't be played here.", style = CapiType.body, color = OnVideo)
+    }
+    TapLayer(controls)
     DisposableEffect(Unit) {
         onDispose {
             view?.stopPlayback()
@@ -270,72 +405,172 @@ private fun VideoPlayer(item: MediaItem, state: PhoneMediaState, d: CarDimens) {
     LaunchedEffect(Unit) {
         while (true) {
             view?.let {
-                position = it.currentPosition
-                playing = it.isPlaying
+                if (seeking == null) position = it.currentPosition
+                if (playing != it.isPlaying) {
+                    playing = it.isPlaying
+                    onPlaying(playing)
+                    // Paused (by the driving lock, say): show the controls.
+                    if (!playing) controls.poke()
+                }
             }
-            delay(300)
+            delay(250)
         }
     }
 
-    Box(Modifier.fillMaxSize().padding(d.screenPadding), contentAlignment = Alignment.BottomCenter) {
-        Row(
-            modifier = Modifier.clip(RoundedCornerShape(CapiShape.panel)).background(c.surface.copy(alpha = 0.9f)).padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            PillButton("−10 s") { view?.let { it.seekTo((it.currentPosition - SKIP_MS).coerceAtLeast(0)) } }
-            RoundButton(
-                if (playing) R.drawable.ic_pause else R.drawable.ic_play,
-                if (playing) "Pause" else "Play",
-                c.accent,
-                c.onAccent,
-                size = CapiSize.control,
-            ) {
-                view?.let { if (it.isPlaying) it.pause() else it.start() }
+    Box(Modifier.fillMaxSize()) {
+        // Middle: back 10 s, play / pause / again, forward 10 s.
+        Fade(controls.shown, Modifier.align(Alignment.Center)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(40.dp)) {
+                SeekButton(R.drawable.ic_seek_back, "Back 10 seconds") {
+                    controls.poke()
+                    view?.let { it.seekTo((it.currentPosition - SKIP_MS).coerceAtLeast(0)) }
+                }
+                val (icon, label) = when {
+                    ended -> R.drawable.ic_replay to "Play again"
+                    playing -> R.drawable.ic_pause to "Pause"
+                    else -> R.drawable.ic_play to "Play"
+                }
+                Box(
+                    modifier = Modifier
+                        .size(CapiSize.control + 24.dp)
+                        .clip(CircleShape)
+                        .background(c.accent)
+                        .clickable(onClickLabel = label) {
+                            controls.poke()
+                            if (playing) view?.pause() else play()
+                        },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(painterResource(icon), contentDescription = label, tint = c.onAccent, modifier = Modifier.size(40.dp))
+                }
+                SeekButton(R.drawable.ic_seek_forward, "Forward 10 seconds") {
+                    controls.poke()
+                    view?.let { it.seekTo(minOf(it.currentPosition + SKIP_MS, it.duration)) }
+                }
             }
-            PillButton("+10 s") { view?.let { it.seekTo(minOf(it.currentPosition + SKIP_MS, it.duration)) } }
-            Text(
-                "${durationText(position.toLong())} / ${durationText(duration.toLong())}",
-                style = CapiType.body,
-                color = c.textSecondary,
-                modifier = Modifier.widthIn(min = 140.dp).padding(end = 12.dp),
-            )
+        }
+        // Bottom: the seek bar, the time, sound, speed and full screen.
+        Fade(controls.shown, Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(Brush.verticalGradient(listOf(Color.Transparent, Scrim.copy(alpha = 0.75f))))
+                    .padding(start = d.screenPadding, end = d.screenPadding, bottom = d.screenPadding / 2, top = 24.dp),
+            ) {
+                Slider(
+                    value = (seeking ?: position.toFloat()).coerceIn(0f, duration.coerceAtLeast(1).toFloat()),
+                    onValueChange = {
+                        controls.poke()
+                        seeking = it
+                    },
+                    onValueChangeFinished = {
+                        seeking?.let { view?.seekTo(it.toInt()) }
+                        seeking?.let { position = it.toInt() }
+                        seeking = null
+                        ended = false
+                    },
+                    valueRange = 0f..duration.coerceAtLeast(1).toFloat(),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = CapiSize.minTouch),
+                    colors = SliderDefaults.colors(
+                        thumbColor = c.accent,
+                        activeTrackColor = c.accent,
+                        inactiveTrackColor = OnVideo.copy(alpha = 0.3f),
+                    ),
+                )
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(
+                        "${durationText((seeking?.toLong() ?: position.toLong()))} / ${durationText(duration.toLong())}",
+                        style = CapiType.button,
+                        color = OnVideo,
+                        modifier = Modifier.weight(1f),
+                    )
+                    OverlayButton(
+                        if (muted) R.drawable.ic_volume_off else R.drawable.ic_volume,
+                        if (muted) "Sound on" else "Sound off",
+                    ) {
+                        controls.poke()
+                        muted = !muted
+                        val volume = if (muted) 0f else 1f
+                        player?.setVolume(volume, volume)
+                    }
+                    OverlayPill(if (speed == speed.toInt().toFloat()) "${speed.toInt()}×" else "$speed×", "Playback speed") {
+                        controls.poke()
+                        speed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.size]
+                        if (playing) applySpeed()
+                    }
+                    FillButton(state, controls)
+                }
+            }
         }
     }
 }
 
+/** Full screen: fill the screen (cropping the edges) or fit the whole picture. Kept for the next photo or video. */
 @Composable
-private fun RoundButton(
-    icon: Int,
-    label: String,
-    background: Color,
-    tint: Color,
-    modifier: Modifier = Modifier,
-    size: Dp = CapiSize.minTouch,
-    onClick: () -> Unit,
-) {
+private fun FillButton(state: PhoneMediaState, controls: ControlsState) {
+    OverlayButton(
+        if (state.fill) R.drawable.ic_fullscreen_exit else R.drawable.ic_fullscreen,
+        if (state.fill) "Show the whole picture" else "Full screen",
+    ) {
+        controls.poke()
+        state.fill = !state.fill
+    }
+}
+
+/** A round button over the picture: a light icon on a dark, see-through circle. */
+@Composable
+private fun OverlayButton(icon: Int, label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Box(
-        modifier = modifier.size(size).clip(CircleShape).background(background).clickable(onClickLabel = label, onClick = onClick),
+        modifier = modifier
+            .size(CapiSize.minTouch)
+            .clip(CircleShape)
+            .background(Scrim.copy(alpha = 0.45f))
+            .clickable(onClickLabel = label, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(painterResource(icon), contentDescription = label, tint = tint, modifier = Modifier.size(size * 0.42f))
+        Icon(painterResource(icon), contentDescription = label, tint = OnVideo, modifier = Modifier.size(30.dp))
+    }
+}
+
+/** Back or forward 10 seconds: the circular arrow with "10" inside. */
+@Composable
+private fun SeekButton(icon: Int, label: String, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .size(CapiSize.control)
+            .clip(CircleShape)
+            .background(Scrim.copy(alpha = 0.45f))
+            .clickable(onClickLabel = label, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(painterResource(icon), contentDescription = label, tint = OnVideo, modifier = Modifier.size(52.dp))
+        Text("10", style = CapiType.caption.copy(fontWeight = FontWeight(700)), color = OnVideo)
     }
 }
 
 @Composable
-private fun PillButton(label: String, onClick: () -> Unit) {
-    val c = Capi.colors
-    val shape = RoundedCornerShape(CapiShape.button)
+private fun OverlayPill(text: String, label: String, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .heightIn(min = CapiSize.minTouch)
-            .widthIn(min = CapiSize.minTouch)
-            .clip(shape)
-            .border(1.dp, c.borderStrong, shape)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 18.dp),
+            .widthIn(min = CapiSize.minTouch + 16.dp)
+            .clip(RoundedCornerShape(CapiShape.button))
+            .background(Scrim.copy(alpha = 0.45f))
+            .clickable(onClickLabel = label, onClick = onClick)
+            .padding(horizontal = 16.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, style = CapiType.button, color = c.text)
+        Text(text, style = CapiType.button, color = OnVideo)
+    }
+}
+
+/** The grid's round Back button, in the theme's colours. */
+@Composable
+private fun RoundButton(icon: Int, label: String, background: Color, tint: Color, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier.size(CapiSize.minTouch).clip(CircleShape).background(background).clickable(onClickLabel = label, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(painterResource(icon), contentDescription = label, tint = tint, modifier = Modifier.size(CapiSize.minTouch * 0.42f))
     }
 }
