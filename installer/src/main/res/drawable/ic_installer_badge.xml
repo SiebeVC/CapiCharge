@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Download badge at the lower right, inside the visible 72 dp circle (108 dp grid). Colours: the
+     design's accent (#6EE7D8) and onAccent (#06201C). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FF06201C"
+        android:pathData="M70,70 m-13,0 a13,13 0 1,0 26,0 a13,13 0 1,0 -26,0" />
+    <path
+        android:fillColor="#FF6EE7D8"
+        android:pathData="M70,70 m-11,0 a11,11 0 1,0 22,0 a11,11 0 1,0 -22,0" />
+    <path
+        android:pathData="M70,63 L70,74 M64.5,69.5 L70,75 L75.5,69.5 M64,78 L76,78"
+        android:strokeColor="#FF06201C"
+        android:strokeWidth="2.6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

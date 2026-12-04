@@ -1,0 +1,201 @@
+package be.capicharge.installer
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import be.capicharge.ui.Body
+import be.capicharge.ui.LogoTile
+import be.capicharge.ui.PhoneButton
+import be.capicharge.ui.PhoneCard
+import be.capicharge.ui.Wordmark
+import be.capicharge.ui.theme.Capi
+import be.capicharge.ui.theme.CapiTheme
+import be.capicharge.ui.theme.CapiType
+
+/** The release list from GitHub. */
+sealed interface ReleaseList {
+    data object Loading : ReleaseList
+    data class Failed(val reason: String) : ReleaseList
+    data class Loaded(val releases: List<AppRelease>) : ReleaseList
+}
+
+/** Everything the screen shows. */
+data class InstallerState(
+    val installed: List<InstalledApp> = emptyList(),
+    val releases: ReleaseList = ReleaseList.Loading,
+    val mayInstall: Boolean = true,
+    /** Download or install in progress: what's happening, and 0..1 when known. */
+    val busy: Pair<String, Float?>? = null,
+    /** The outcome of the last action. */
+    val message: String? = null,
+)
+
+/** What the buttons do. */
+interface InstallerActions {
+    fun install(release: AppRelease)
+    fun makeVisible(app: InstalledApp)
+    fun pickFile()
+    fun allowInstalling()
+    fun reload()
+}
+
+/** What installing [release] would do, for its button; null when it can't (an older version, X.10). */
+fun installLabel(release: AppRelease, installed: InstalledApp?): String? {
+    if (installed == null) return "Install ${release.version}"
+    val order = Versions.compare(release.version, installed.version)
+    return when {
+        order > 0 -> "Update to ${release.version}"
+        order == 0 -> "Reinstall ${release.version}"
+        else -> null
+    }
+}
+
+@Composable
+fun InstallerScreen(state: InstallerState, actions: InstallerActions) {
+    val c = Capi.colors
+    val idle = state.busy == null
+    val release = state.installed.firstOrNull { it.app == TargetApp.RELEASE }
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(c.bg)
+            .safeDrawingPadding()
+            .verticalScroll(rememberScrollState())
+            .padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(28.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            LogoTile(painterResource(R.drawable.ic_capicharge_logo))
+            Spacer(Modifier.width(14.dp))
+            Wordmark()
+        }
+        Text("Installer", style = CapiType.screenTitle, color = c.text)
+        Text(
+            "Installs CapiCharge so Android Auto shows it: through Android's own installer, as if it came " +
+                "from the Play Store.",
+            style = CapiType.body,
+            color = c.textSecondary,
+        )
+
+        state.busy?.let { (text, progress) ->
+            PhoneCard("WORKING") {
+                Body(text)
+                if (progress != null) {
+                    LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth(), color = c.accent, trackColor = c.track)
+                } else {
+                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth(), color = c.accent, trackColor = c.track)
+                }
+            }
+        }
+        state.message?.let { message -> PhoneCard("RESULT") { Body(message) } }
+
+        if (!state.mayInstall) {
+            PhoneCard("PERMISSION") {
+                Body("Android asks once whether this installer may install apps. Turn on \"Allow from this source\" and come back.")
+                PhoneButton("Allow installing apps", filled = true, onClick = actions::allowInstalling)
+            }
+        }
+
+        PhoneCard("ON THIS PHONE") {
+            if (state.installed.isEmpty()) Body("CapiCharge isn't installed yet. Pick a version below.")
+            state.installed.forEach { app ->
+                Text("${app.app.label} ${app.version}", style = CapiType.button, color = c.text)
+                if (app.record.visibleInCar) {
+                    Text("Shows in Android Auto", style = CapiType.caption, color = c.accent)
+                } else {
+                    Text(
+                        if (app.record.initiating == InstallRecord.ADB_SHELL) "Hidden in Android Auto: installed with adb"
+                        else "Hidden in Android Auto: not installed as a Play Store app",
+                        style = CapiType.caption,
+                        color = c.warning,
+                    )
+                    PhoneButton("Make visible in Android Auto", filled = true, enabled = idle) { actions.makeVisible(app) }
+                }
+            }
+        }
+
+        PhoneCard("VERSIONS") {
+            when (val list = state.releases) {
+                ReleaseList.Loading -> Body("Loading the releases from GitHub…")
+                is ReleaseList.Failed -> {
+                    Body("Couldn't load the releases: ${list.reason}")
+                    PhoneButton("Try again", filled = false, enabled = idle, onClick = actions::reload)
+                }
+                is ReleaseList.Loaded -> {
+                    if (list.releases.isEmpty()) Body("There's no release on GitHub yet.")
+                    list.releases.forEachIndexed { index, item ->
+                        val label = installLabel(item, release)
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(
+                                buildString {
+                                    append("CapiCharge ${item.version}")
+                                    if (index == 0) append(" · latest")
+                                    if (item.prerelease) append(" · pre-release")
+                                },
+                                style = CapiType.button,
+                                color = c.text,
+                            )
+                            Body("${item.date} · ${item.apkSize / 1_000_000} MB")
+                            if (label != null) {
+                                PhoneButton(label, filled = index == 0, enabled = idle) { actions.install(item) }
+                            } else {
+                                Body("Older than the installed version. Going back to an older version comes later (X.10).")
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        PhoneCard("APK FILE") {
+            Body("Install a CapiCharge APK that's already on this phone, such as your own build.")
+            PhoneButton("Choose an APK file", filled = false, enabled = idle, onClick = actions::pickFile)
+        }
+    }
+}
+
+private val previewActions = object : InstallerActions {
+    override fun install(release: AppRelease) = Unit
+    override fun makeVisible(app: InstalledApp) = Unit
+    override fun pickFile() = Unit
+    override fun allowInstalling() = Unit
+    override fun reload() = Unit
+}
+
+private val previewState = InstallerState(
+    installed = listOf(
+        InstalledApp(TargetApp.RELEASE, "1.1.0", InstallRecord(InstallRecord.ADB_SHELL, InstallRecord.PLAY_STORE)),
+    ),
+    releases = ReleaseList.Loaded(
+        listOf(
+            AppRelease("1.2.0", "2026-12-04", "", 18_600_000, false),
+            AppRelease("1.1.0", "2026-11-28", "", 18_500_000, false),
+            AppRelease("1.0.0", "2026-11-20", "", 18_100_000, false),
+        ),
+    ),
+)
+
+@Preview(name = "Dark", widthDp = 400, heightDp = 1400)
+@Composable
+private fun InstallerDarkPreview() = CapiTheme(dark = true) { InstallerScreen(previewState, previewActions) }
+
+@Preview(name = "Light", widthDp = 400, heightDp = 1400)
+@Composable
+private fun InstallerLightPreview() = CapiTheme(dark = false) { InstallerScreen(previewState, previewActions) }

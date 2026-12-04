@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Downloaded releases and picked APK files. -->
+    <cache-path name="apks" path="apks/" />
+    <!-- APKs pushed by scripts/install-as-play.sh (adb can write here, other apps can't). -->
+    <external-files-path name="pushed" path="." />
+</paths>

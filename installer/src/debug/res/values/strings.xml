@@ -1,0 +1,4 @@
+<resources>
+    <!-- Own builds (be.capicharge.installer.debug) next to the released installer. -->
+    <string name="app_name">CapiCharge Installer Dev</string>
+</resources>
