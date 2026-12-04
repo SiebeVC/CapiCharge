@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://siebevc.github.io/CapiCharge/sitemap.xml
