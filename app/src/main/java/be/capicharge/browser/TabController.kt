@@ -91,6 +91,11 @@ class TabController(private val repository: TabRepository, private val scope: Co
         }
 
     /** Reloads the open pages on sites where [affected] says blocking changed (X.2). */
+    /** Pauses audio and video on every open page (X.11). */
+    fun pauseMedia() {
+        tabs.forEach { it.webView?.evaluateJavascript(PAUSE_MEDIA_SCRIPT, null) }
+    }
+
     fun reloadPages(affected: (site: String) -> Boolean) {
         tabs.forEach { tab ->
             val site = Domains.siteOfUrl(tab.url) ?: return@forEach

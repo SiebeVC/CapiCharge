@@ -8,6 +8,8 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import be.capicharge.appGraph
 import be.capicharge.browser.BrowserHost
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
 /**
@@ -33,7 +35,31 @@ class BrowserSession : Session() {
         val graph = carContext.appGraph
         val host = BrowserHost(carContext, graph.tabs, graph.shortcuts.pins)
         graph.carInput = host::onInput
+        watchDriving(host)
         return BrowserScreen(carContext, host).also { screen = it }
+    }
+
+    /**
+     * The optional driving lock (X.11): measures only while the setting is on, covers the car
+     * screen while driving and, if the user chose so, pauses the pages' sound when it starts.
+     */
+    private fun watchDriving(host: BrowserHost) {
+        val graph = carContext.appGraph
+        val monitor = DrivingMonitor(carContext, graph.driving)
+        lifecycleScope.launch {
+            graph.settings.drivingLock.collect { on -> if (on) monitor.start() else monitor.stop() }
+        }
+        lifecycleScope.launch {
+            combine(graph.driving.locked, graph.settings.pauseWhenLocked) { locked, pause -> locked to pause }
+                .collect { (locked, pause) ->
+                    val wasLocked = host.drivingLocked
+                    host.setDrivingLock(locked, soundPlays = !pause)
+                    if (locked && !wasLocked && pause) host.tabs.pauseMedia()
+                }
+        }
+        lifecycle.addObserver(object : DefaultLifecycleObserver {
+            override fun onDestroy(owner: LifecycleOwner) = monitor.stop()
+        })
     }
 
     override fun onCarConfigurationChanged(newConfiguration: Configuration) {

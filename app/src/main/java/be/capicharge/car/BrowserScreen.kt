@@ -121,7 +121,7 @@ class BrowserScreen(carContext: CarContext, private val host: BrowserHost) : Scr
         // The template needs at least one action; everything else is drawn on the surface, so the
         // page can use the full height.
         val actions = ActionStrip.Builder()
-            .addAction(iconAction(R.drawable.ic_reload) { host.tabs.active?.reload() })
+            .addAction(iconAction(R.drawable.ic_reload) { if (!host.drivingLocked) host.tabs.active?.reload() })
             .build()
 
         return NavigationTemplate.Builder()

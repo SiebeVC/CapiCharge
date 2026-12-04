@@ -45,6 +45,11 @@ class BrowserHost(
 
     private var dark by mutableStateOf(true)
 
+    /** The optional driving lock (X.11) covers everything; [lockSoundPlays] tells the lock screen what it says. */
+    var drivingLocked by mutableStateOf(false)
+        private set
+    private var lockSoundPlays by mutableStateOf(true)
+
     /**
      * Pixels at the right of the surface that Android Auto covers with its own cards (split
      * screen on wide displays, e.g. the media card). The UI stays out of them.
@@ -101,7 +106,10 @@ class BrowserHost(
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
             setContent {
                 CapiTheme(dark = dark) {
-                    BrowserContent(tabs, pins, actions ?: error("actions not set"), overviewScroll, coveredLeft, coveredRight)
+                    BrowserContent(
+                        tabs, pins, actions ?: error("actions not set"), overviewScroll, coveredLeft, coveredRight,
+                        drivingLocked, lockSoundPlays,
+                    )
                 }
             }
         }
@@ -146,12 +154,20 @@ class BrowserHost(
         coveredRight = (width - right).takeIf { it > COVER_MIN_PX } ?: 0
     }
 
+    fun setDrivingLock(locked: Boolean, soundPlays: Boolean) {
+        drivingLocked = locked
+        lockSoundPlays = soundPlays
+        if (locked) wheel.stopFling()
+    }
+
     fun setDarkMode(isDark: Boolean) {
         dark = isDark
     }
 
     /** Car touch input, already in surface pixels (= virtual display pixels) (§8.3, P2.3). */
     fun onInput(input: BrowserInput) {
+        // Locked while driving (X.11): taps reach the lock screen, which swallows them; nothing scrolls.
+        if (drivingLocked && input !is BrowserInput.Tap) return
         if (input is BrowserInput.Tap) {
             wheel.stopFling()
             return tap(input.x, input.y)

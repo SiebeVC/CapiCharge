@@ -59,8 +59,8 @@ private val NARROW_WIDTH = 640.dp
 /**
  * The Home screen (P3.5, design: *Home · Pinned sites*): header with logo, wordmark and the tab
  * counter (P5.3), "Where to, next?", search bar and the pinned-site grid with "Edit pins". The
- * design's tab strip on Home (the Browsing screen has one), "Parked" chip (no driving lock,
- * ADR-7), voice button, "Pick up where you left off", Read aloud and History (extras) aren't
+ * design's tab strip on Home (the Browsing screen has one), "Parked" chip (the optional
+ * driving lock has its own screen, ADR-7), voice button, "Pick up where you left off", Read aloud and History (extras) aren't
  * built here.
  */
 @Composable
