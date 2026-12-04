@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CapiCharge · a web browser for Android Auto</title>
-  <meta name="description" content="CapiCharge is a web browser for the car screen through Android Auto, installed with adb. No root, no Play Store.">
+  <meta name="description" content="CapiCharge is a web browser for the car screen through Android Auto, installed with its own installer app. No root, no Play Store, no PC.">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#F3F5F8">
   <meta property="og:title" content="CapiCharge · a web browser for Android Auto">
-  <meta property="og:description" content="A web browser for the car screen through Android Auto, installed with adb. No root needed.">
+  <meta property="og:description" content="A web browser for the car screen through Android Auto, installed with its own installer app. No root, no PC.">
   <meta property="og:image" content="assets/icon-512.png">
   <link rel="icon" type="image/png" href="assets/capicharge-logo-256.png">
   <link rel="preload" href="assets/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -74,10 +74,10 @@
     <div class="hero-copy">
       <div>
         <h1 id="hero-title">A web browser for Android&nbsp;Auto.</h1>
-        <p>It runs on the car screen as a navigation app. You install it once from a PC with adb. No root, no Play&nbsp;Store.</p>
+        <p>It runs on the car screen as a navigation app. Its own installer app puts it on your phone so Android Auto shows it. No root, no Play&nbsp;Store, no PC.</p>
       </div>
       <div class="hero-actions">
-        <a class="button" href="https://github.com/SiebeVC/CapiCharge/releases/latest">Download the APK</a>
+        <a class="button" href="https://github.com/SiebeVC/CapiCharge/releases/latest">Download the installer</a>
         <a class="button button-quiet" href="#install">How to install</a>
       </div>
     </div>
@@ -111,26 +111,21 @@
   <section id="install" class="install" aria-labelledby="install-title">
     <div class="install-inner">
       <div class="install-head">
-        <h2 id="install-title">Install it in about ten minutes</h2>
-        <p>Once. You need an Android phone (8.0 or newer) with Android Auto, a USB cable and a Windows, macOS or Linux PC.</p>
-        <a class="button" href="https://github.com/SiebeVC/CapiCharge/releases/latest">Download the APK</a>
+        <h2 id="install-title">Install it in five minutes</h2>
+        <p>Once, on the phone itself. You need an Android phone (8.0 or newer) with Android&nbsp;Auto. No PC, no cable.</p>
+        <a class="button" href="https://github.com/SiebeVC/CapiCharge/releases/latest">Download the installer</a>
       </div>
 
       <ol class="steps">
         <li>
-          <h3>Get adb</h3>
-          <p>Download the <a href="https://developer.android.com/tools/releases/platform-tools">SDK Platform-Tools</a>, unzip them (for example to <code>C:\platform-tools</code>) and open a terminal in that folder. On macOS and Linux, type <code>./adb</code> where it says <code>adb</code>.</p>
+          <h3>Get CapiCharge Installer</h3>
+          <p>On the phone, download <code>capicharge-installer-&lt;version&gt;.apk</code> from the <a href="https://github.com/SiebeVC/CapiCharge/releases/latest">latest release</a> and open it. Allow your browser to install apps when Android asks, then tap <b>Install</b>.</p>
+          <p class="small">If Play Protect warns about an unknown app, choose <b>More details › Install anyway</b>.</p>
         </li>
         <li>
-          <h3>Turn on USB debugging</h3>
-          <p>On the phone: <b>Settings › About phone</b>, tap <b>Build number</b> seven times, then turn on <b>USB debugging</b> in <b>Developer options</b>. Connect the phone, allow debugging, and check it shows up:</p>
-          <div class="cmd"><pre>adb devices</pre><button type="button" class="copy" data-copy="adb devices" aria-label="Copy command"><svg aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span></button></div>
-        </li>
-        <li>
-          <h3>Install the app</h3>
-          <p>Put the APK from the <a href="https://github.com/SiebeVC/CapiCharge/releases/latest">latest release</a> in the same folder and run:</p>
-          <div class="cmd"><pre>adb install -r -i com.android.vending capicharge-&lt;version&gt;.apk</pre><button type="button" class="copy" data-copy="adb install -r -i com.android.vending capicharge-<version>.apk" aria-label="Copy command"><svg aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span></button></div>
-          <p class="small"><code>-i com.android.vending</code> records the Play Store as the installer. Android Auto hides apps that didn't come from there.</p>
+          <h3>Install CapiCharge with it</h3>
+          <p>Open <b>CapiCharge Installer</b>, allow it to install apps, tap <b>Install</b> at the latest version and confirm. It should then say <b>Shows in Android Auto</b>.</p>
+          <p class="small">Android Auto only shows apps from the Play Store. The installer hands CapiCharge to Android&rsquo;s own installer with the Play&nbsp;Store recorded as installer, so the car accepts it.</p>
         </li>
         <li>
           <h3>Allow it in Android Auto</h3>
@@ -138,14 +133,15 @@
         </li>
         <li>
           <h3>Connect to the car</h3>
-          <p>The setting applies from the next connection. If CapiCharge isn't in the launcher, add it under <b>Customize launcher</b>.</p>
+          <p>The setting applies from the next connection. If CapiCharge isn&rsquo;t in the launcher, add it under <b>Customize launcher</b>.</p>
         </li>
       </ol>
 
       <div class="update">
         <h3>Updating</h3>
-        <p>Download the new APK and run the same <code>adb install -r</code> command. <strong>Don't uninstall first</strong>: that deletes your tabs, pins and logins.</p>
-        <p class="small">The <a href="https://github.com/SiebeVC/CapiCharge#install-on-your-phone">README</a> has the same steps with a few more details.</p>
+        <p>CapiCharge tells you on the phone when a new version is out. Tap <b>Open CapiCharge Installer</b>, then <b>Update</b>: your tabs, pins and logins stay. <strong>Don&rsquo;t uninstall first</strong>: that deletes them.</p>
+        <p>Car doesn&rsquo;t show CapiCharge? Open CapiCharge Installer: if it says <b>Hidden in Android Auto</b>, tap <b>Make visible</b>.</p>
+        <p class="small">Prefer a PC? <code>adb install capicharge-installer-&lt;version&gt;.apk</code> works too. The <a href="https://github.com/SiebeVC/CapiCharge#install-on-your-phone">README</a> has the same steps with a few more details.</p>
       </div>
     </div>
   </section>
