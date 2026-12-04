@@ -11,20 +11,16 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -40,9 +36,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import be.capicharge.R
@@ -52,9 +45,9 @@ import be.capicharge.browser.Urls
 import be.capicharge.session.PinnedSite
 import be.capicharge.update.UpdateState
 import kotlinx.coroutines.launch
+import be.capicharge.ui.LogoTile
 import be.capicharge.ui.Wordmark
 import be.capicharge.ui.theme.Capi
-import be.capicharge.ui.theme.CapiShape
 import be.capicharge.ui.theme.CapiTheme
 import be.capicharge.ui.theme.CapiType
 
@@ -187,15 +180,7 @@ fun PhoneHome(sections: @Composable () -> Unit = {}) {
 private fun Header() {
     val c = Capi.colors
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(
-            modifier = Modifier
-                .size(56.dp)
-                .background(c.surfaceRaised, RoundedCornerShape(CapiShape.logoTile))
-                .border(2.dp, c.accent, RoundedCornerShape(CapiShape.logoTile)),
-            contentAlignment = Alignment.Center,
-        ) {
-            Image(painterResource(R.drawable.ic_capicharge_logo), contentDescription = null, Modifier.size(40.dp))
-        }
+        LogoTile(painterResource(R.drawable.ic_capicharge_logo))
         Spacer(Modifier.width(14.dp))
         Wordmark()
     }

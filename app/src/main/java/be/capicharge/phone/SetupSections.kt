@@ -1,24 +1,22 @@
 package be.capicharge.phone
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import be.capicharge.ui.PhoneCard
+import be.capicharge.ui.Body
+import be.capicharge.ui.PhoneButton
+import be.capicharge.ui.Command
 import be.capicharge.update.Release
 import be.capicharge.update.UpdateState
 import be.capicharge.ui.theme.Capi
-import be.capicharge.ui.theme.CapiShape
 import be.capicharge.ui.theme.CapiTheme
 import be.capicharge.ui.theme.CapiType
 
@@ -65,51 +63,12 @@ fun SetupSection() {
 }
 
 @Composable
-internal fun PhoneCard(label: String, content: @Composable () -> Unit) {
-    val c = Capi.colors
-    val shape = RoundedCornerShape(CapiShape.card)
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(label, style = CapiType.sectionLabel, color = c.textMuted)
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(shape)
-                .background(c.surface)
-                .border(1.dp, c.border, shape)
-                .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) { content() }
-    }
-}
-
-@Composable
-internal fun Body(text: String) {
-    Text(text, style = CapiType.caption, color = Capi.colors.textSecondary)
-}
-
-@Composable
 private fun Step(number: Int, text: String) {
     val c = Capi.colors
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Text("$number.", style = CapiType.caption, color = c.accent)
         Body(text)
     }
-}
-
-/** A command to type on the PC, in a monospace box. */
-@Composable
-private fun Command(text: String) {
-    val c = Capi.colors
-    Text(
-        text,
-        style = CapiType.caption.copy(fontFamily = FontFamily.Monospace),
-        color = c.text,
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(CapiShape.button))
-            .background(c.surfaceRaised)
-            .padding(12.dp),
-    )
 }
 
 @Preview(widthDp = 400, heightDp = 900)

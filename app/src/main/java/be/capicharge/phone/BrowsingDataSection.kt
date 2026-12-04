@@ -2,12 +2,9 @@ package be.capicharge.phone
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -16,15 +13,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import be.capicharge.ui.PhoneButton
 import be.capicharge.ui.theme.Capi
 import be.capicharge.ui.theme.CapiShape
-import be.capicharge.ui.theme.CapiSize
 import be.capicharge.ui.theme.CapiTheme
 import be.capicharge.ui.theme.CapiType
 
@@ -74,25 +69,6 @@ fun BrowsingDataSection(onClear: () -> Unit) {
                 }
             }
         }
-    }
-}
-
-@Composable
-internal fun PhoneButton(label: String, filled: Boolean, onClick: () -> Unit) {
-    val c = Capi.colors
-    val shape = RoundedCornerShape(CapiShape.button)
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = CapiSize.minTouch)
-            .clip(shape)
-            .background(if (filled) c.accent else c.surface)
-            .border(1.dp, if (filled) c.accent else c.borderStrong, shape)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 20.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(label, style = CapiType.button, color = if (filled) c.onAccent else c.text, textAlign = TextAlign.Center)
     }
 }
 
