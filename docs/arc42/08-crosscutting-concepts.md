@@ -69,7 +69,7 @@ carry, such as the wordmark gradient, live in `Brand.kt`, taken from `tokens.jso
 | `onScroll(dx, dy)` | 2, pan mode only | A simulated finger drag on the WebView (`TouchScroller`): `ACTION_DOWN`, then `ACTION_MOVE` by (-dx, -dy) |
 | `onFling(vx, vy)` | 2, pan mode only | Lifts the simulated finger (`ACTION_UP`); Chromium flings with the drag's own speed |
 | `onScroll` / `onFling` on Flutter web apps | 2 | Mouse-wheel `ACTION_SCROLL` events over the page centre (`WheelScroller`); a fling is played out as 24 slowing wheel steps |
-| `onScale(fx, fy, factor)` | 2 | `WebView.zoomBy(factor)`; a factor of exactly 2.0 is Android Auto's double-tap zoom and is ignored |
+| `onScale(fx, fy, factor)` | 2 | `WebView.zoomBy(factor)`; a factor of exactly 2.0 is Android Auto's double-tap zoom and is ignored. Reload zooms all the way out again |
 
 - The manifest sets `androidx.car.app.minCarApiLevel = 5` so `onClick` is always available.
 - The Car App Library documents scroll and fling as pan-mode events. In the P0 spike (Android Auto 18.1, Car API level 8,
@@ -154,6 +154,12 @@ Two input paths, one broker (`TextInputBroker`):
 - Sites must see a browser, not an embedded WebView: the user agent drops the WebView markers (`; wv`, `Version/4.0`),
   and a document-start script (`androidx.webkit`) adds an empty `window.chrome`. Without it VRT MAX took the WebView for
   Safari and chose a FairPlay stream that can't play.
+- WebView's Widevine only accepts the robustness `SW_SECURE_CRYPTO` (or none), not `SW_SECURE_DECODE` or `HW_*`.
+  Players such as Shaka ask for `SW_SECURE_DECODE` on non-Android browsers, so with desktop site (X.1) on VRT MAX found
+  no usable DRM. A second document-start script retries refused Widevine requests (`requestMediaKeySystemAccess` and
+  `mediaCapabilities.decodingInfo`) with `SW_SECURE_DECODE` lowered to `SW_SECURE_CRYPTO`; `HW_*` requests still fail.
+- WebView has no `speechSynthesis`, which every browser has. A third document-start script adds a silent one; VTM GO
+  called `speechSynthesis.cancel()` unchecked at play and showed its error page ("Sorry, een fout aan onze kant").
 - Release host validator: only Google's Android Auto hosts (`hosts_allowlist_sample`) may bind the service.
 - Nothing is sent anywhere except the websites visited, the GitHub update check and the weekly filter-list download
   from easylist.to (no data about the user or the pages goes with it).

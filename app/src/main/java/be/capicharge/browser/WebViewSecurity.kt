@@ -68,6 +68,87 @@ fun capiUserAgent(webViewUserAgent: String, desktopSite: Boolean): String =
 const val CHROME_OBJECT_SCRIPT = "if (!window.chrome) { window.chrome = {}; }"
 
 /**
+ * Runs at the start of every page and frame. WebView's Widevine only accepts the robustness
+ * `SW_SECURE_CRYPTO` (or none); `SW_SECURE_DECODE` and every `HW_*` level are refused. Players
+ * such as Shaka ask for `SW_SECURE_DECODE` on any browser that isn't Android, so with desktop site
+ * (X.1) on, VRT MAX found no usable DRM and showed "Schakel videobeveiliging (DRM) in". When a
+ * Widevine request is refused, this asks again with `SW_SECURE_DECODE` lowered to
+ * `SW_SECURE_CRYPTO`, for both `requestMediaKeySystemAccess` and `mediaCapabilities.decodingInfo`
+ * (Shaka uses the latter). `HW_*` requests still fail, so a player never believes it has hardware
+ * DRM and picks streams the licence server would refuse.
+ */
+const val DRM_FALLBACK_SCRIPT = """
+(function () {
+  if (window.capiDrmFallback) return;
+  window.capiDrmFallback = true;
+  function isWidevine(keySystem) { return String(keySystem).indexOf('com.widevine.') === 0; }
+  function lower(cap) {
+    return cap && cap.robustness === 'SW_SECURE_DECODE'
+      ? Object.assign({}, cap, { robustness: 'SW_SECURE_CRYPTO' }) : cap;
+  }
+  function lowerAll(caps) { return caps && caps.map(lower); }
+  function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+
+  var request = navigator.requestMediaKeySystemAccess;
+  if (request) navigator.requestMediaKeySystemAccess = function (keySystem, configs) {
+    var self = this;
+    return request.call(self, keySystem, configs).catch(function (error) {
+      if (!isWidevine(keySystem) || !Array.isArray(configs)) throw error;
+      var lowered = configs.map(function (config) {
+        return Object.assign({}, config, {
+          videoCapabilities: lowerAll(config.videoCapabilities),
+          audioCapabilities: lowerAll(config.audioCapabilities)
+        });
+      });
+      if (same(lowered, configs)) throw error;
+      return request.call(self, keySystem, lowered).catch(function () { throw error; });
+    });
+  };
+
+  var capabilities = navigator.mediaCapabilities;
+  var decodingInfo = capabilities && capabilities.decodingInfo;
+  if (decodingInfo) capabilities.decodingInfo = function (config) {
+    var self = this;
+    return decodingInfo.call(self, config).then(function (result) {
+      var keys = config && config.keySystemConfiguration;
+      if (result.supported || !keys || !isWidevine(keys.keySystem)) return result;
+      var lowered = Object.assign({}, keys, { video: lower(keys.video), audio: lower(keys.audio) });
+      if (same(lowered, keys)) return result;
+      return decodingInfo.call(self, Object.assign({}, config, { keySystemConfiguration: lowered }))
+        .then(function (retry) { return retry.supported ? retry : result; }, function () { return result; });
+    });
+  };
+})();
+"""
+
+/**
+ * Runs at the start of every page and frame. WebView has no `speechSynthesis` (text-to-speech),
+ * which every browser has, so sites call it without checking. VTM GO calls
+ * `speechSynthesis.cancel()` when playback starts; the `ReferenceError` sent it to its error page
+ * ("Sorry, een fout aan onze kant"). This adds a silent one that speaks nothing and has no voices.
+ */
+const val SPEECH_STUB_SCRIPT = """
+(function () {
+  if ('speechSynthesis' in window) return;
+  var noop = function () {};
+  var synthesis = {
+    speaking: false, pending: false, paused: false, onvoiceschanged: null,
+    speak: noop, cancel: noop, pause: noop, resume: noop,
+    getVoices: function () { return []; },
+    addEventListener: noop, removeEventListener: noop,
+    dispatchEvent: function () { return true; }
+  };
+  Object.defineProperty(window, 'speechSynthesis', { value: synthesis, configurable: true });
+  if (!window.SpeechSynthesisUtterance) {
+    window.SpeechSynthesisUtterance = function (text) {
+      this.text = text || ''; this.lang = ''; this.voice = null;
+      this.volume = 1; this.rate = 1; this.pitch = 1;
+    };
+  }
+})();
+"""
+
+/**
  * True on Flutter web apps (e.g. Telenet TV after signing in). They handle input themselves and
  * don't scroll from simulated touch drags, only from wheel events (§8.3).
  */

@@ -49,6 +49,9 @@ private const val PREVIEW_SCALE = 0.4f
 /** Pages that grow after loading (lazy content) get a second try at the restored scroll position. */
 private const val SCROLL_RETRY_MS = 600L
 
+/** Each `zoomOut()` step is 0.8×, so 20 steps take even a 50× zoom back to the page's minimum. */
+private const val MAX_ZOOM_OUT_STEPS = 20
+
 /** Text fields on the page, reported by [FIELD_SCRIPT] (P4.3). */
 interface FieldListener {
     fun onFieldFocused(field: TextTarget.WebField)
@@ -325,7 +328,13 @@ class BrowserTab(
         view.dispatchKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_ENTER, 0))
     }
 
+    /**
+     * Reloads and zooms all the way out: WebView keeps the zoom through a reload, and a page
+     * zoomed in by accident (up to its `maximum-scale`, e.g. 5× on play.tv) is hard to pinch back
+     * on a car screen.
+     */
     fun reload() {
+        webView?.let { view -> repeat(MAX_ZOOM_OUT_STEPS) { if (!view.zoomOut()) return@let } }
         if (error != null) retry() else webView?.reload()
     }
 
@@ -356,6 +365,8 @@ class BrowserTab(
             }
             if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
                 WebViewCompat.addDocumentStartJavaScript(this, CHROME_OBJECT_SCRIPT, setOf("*"))
+                WebViewCompat.addDocumentStartJavaScript(this, DRM_FALLBACK_SCRIPT, setOf("*"))
+                WebViewCompat.addDocumentStartJavaScript(this, SPEECH_STUB_SCRIPT, setOf("*"))
                 WebViewCompat.addDocumentStartJavaScript(this, FIELD_SCRIPT, setOf("*"))
                 WebViewCompat.addDocumentStartJavaScript(this, COSMETIC_SCRIPT, setOf("*"))
             }

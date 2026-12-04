@@ -25,6 +25,10 @@ import be.capicharge.browser.BrowserInput
  *
  *     adb shell am broadcast -n be.capicharge.debug/be.capicharge.debug.DebugLoadReceiver --es js 'document.title'
  *
+ * Zoom the page as if pinched on the car screen:
+ *
+ *     adb shell am broadcast -n be.capicharge.debug/be.capicharge.debug.DebugLoadReceiver --ef zoom 5
+ *
  * Replay a car scroll gesture: total distance in px, split into steps 16 ms apart, the way
  * Android Auto delivers a drag (`--ei` values; positive dy scrolls the content up):
  *
@@ -41,6 +45,13 @@ class DebugLoadReceiver : BroadcastReceiver() {
             ?: intent.getStringExtra("js64")?.let { String(Base64.decode(it, Base64.DEFAULT)) }
         js?.let { js ->
             graph.tabs.active?.webView?.evaluateJavascript(js) { Log.i("CapiDebug", it) }
+        }
+
+        // Zoom the page like a pinch from the car (--ef zoom 5 zooms in 5x; capped by the page's maximum-scale).
+        val zoom = intent.getFloatExtra("zoom", 0f)
+        if (zoom > 0f) {
+            graph.tabs.active?.webView?.zoomBy(zoom)
+            return
         }
 
         // A mouse wheel turn on the page centre (--ei wheel <clicks>, positive scrolls down).
