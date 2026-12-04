@@ -100,6 +100,7 @@ class MainActivity : ComponentActivity() {
                     UpdateSection(
                         update,
                         graph.versionName,
+                        onOpenInstaller = installerIntent()?.let { intent -> { startActivity(intent) } },
                         onOpenRelease = { url -> startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) },
                         onCheckNow = { scope.launch { graph.updates.check(force = true) } },
                     )
@@ -136,6 +137,10 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+
+    /** CapiCharge Installer's start screen (P6.9), the released one first; null when it isn't on the phone. */
+    private fun installerIntent(): Intent? =
+        INSTALLER_PACKAGES.firstNotNullOfOrNull(packageManager::getLaunchIntentForPackage)
 
     /** The "Type for the car" notification needs this permission on Android 13+ (P4.7). */
     private fun askForNotifications() {
@@ -193,3 +198,6 @@ private fun PhoneHomeDarkPreview() = CapiTheme(dark = true) { PhoneHome() }
 @Preview(name = "Light", widthDp = 400, heightDp = 800)
 @Composable
 private fun PhoneHomeLightPreview() = CapiTheme(dark = false) { PhoneHome() }
+
+/** CapiCharge Installer (P6.9): the released app and own builds. */
+private val INSTALLER_PACKAGES = listOf("be.capicharge.installer", "be.capicharge.installer.debug")

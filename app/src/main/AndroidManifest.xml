@@ -8,6 +8,12 @@
     <!-- "Type for the car" notification with an inline reply field (P4.7). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- CapiCharge Installer (P6.9), which the update notice opens (Android 11+ package visibility). -->
+    <queries>
+        <package android:name="be.capicharge.installer" />
+        <package android:name="be.capicharge.installer.debug" />
+    </queries>
+
     <application
         android:name=".CapiChargeApp"
         android:allowBackup="true"

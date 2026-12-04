@@ -46,8 +46,8 @@ object Versions {
 
 /**
  * Update check (P6.5, §7.3): asks GitHub for the latest release at most once a day, while the
- * phone screen is open. Nothing is downloaded or installed: the phone screen says how to install
- * the new APK with adb. The last answer is kept, so the screen shows it without a new request.
+ * phone screen is open. Nothing is downloaded or installed here: the phone screen sends the user
+ * to CapiCharge Installer (P6.9). The last answer is kept, so the screen shows it without a new request.
  */
 class UpdateChecker(
     private val dataStore: DataStore<Preferences>,
@@ -93,15 +93,19 @@ class UpdateChecker(
         private val LATEST_PAGE = stringPreferencesKey("update_latest_page")
         private val LATEST_APK = stringPreferencesKey("update_latest_apk")
 
-        /** Reads a GitHub "latest release" response; [Release.apkUrl] is the first `.apk` asset. */
+        /**
+         * Reads a GitHub "latest release" response; [Release.apkUrl] is the app's own APK,
+         * `capicharge-<version>.apk`, not CapiCharge Installer's next to it (P6.9).
+         */
         fun parseRelease(json: String): Release {
             val release = JSONObject(json)
+            val version = release.getString("tag_name").removePrefix("v")
             val assets = release.optJSONArray("assets")
             val apk = (0 until (assets?.length() ?: 0))
                 .map { assets!!.getJSONObject(it).optString("browser_download_url") }
-                .firstOrNull { it.endsWith(".apk") }
+                .firstOrNull { it.substringAfterLast('/') == "capicharge-$version.apk" }
             return Release(
-                version = release.getString("tag_name").removePrefix("v"),
+                version = version,
                 pageUrl = release.optString("html_url", RELEASES_PAGE),
                 apkUrl = apk,
             )

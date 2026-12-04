@@ -103,6 +103,7 @@ class UpdateCheckerTest {
             {"tag_name": "v0.3.1", "html_url": "https://github.com/SiebeVC/CapiCharge/releases/tag/v0.3.1",
              "assets": [
                {"browser_download_url": "https://github.com/x/capicharge-0.3.1.apk.sha256"},
+               {"browser_download_url": "https://github.com/x/capicharge-installer-0.3.1.apk"},
                {"browser_download_url": "https://github.com/x/capicharge-0.3.1.apk"}
              ]}
             """.trimIndent(),
