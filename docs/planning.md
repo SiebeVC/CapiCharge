@@ -31,7 +31,7 @@ flowchart LR
 | [P5](#p5-tabs-and-sessions) | Several tabs, everything restored | Tabs and logins survive disconnects and reboots |
 | [P6](#p6-distribution) | Install and update with adb as a Play Store app | Signed releases on GitHub, update check, setup guide |
 | [P7](#p7-polish-and-v10) | Ready for daily use | Car-UI polish, performance, tests, v1.0.0 release |
-| [X](#x-extras-after-v10) | Optional extras from the design, after v1.0 | Reader view, read aloud, private tabs, voice, history, send to phone |
+| [X](#x-extras-after-v10) | Optional extras from the design, after v1.0 | Reader view, read aloud, private tabs, voice, history, send to phone, driving lock, phone photos and videos |
 
 ---
 
@@ -177,6 +177,7 @@ order once P7 is done. Each one updates the arc42 docs when it's built.
 | X.9 | Send to phone: open the current page on the phone (notification with the link) | S | P5 | Tapping it in the car shows the page on the phone |
 | X.10 | Install an older version (downgrade): Android refuses an older version over a newer one, so the app first backs up its data (tabs, pinned sites, settings, and the WebView profile with logins), uninstalls itself and installs the chosen release through the installer of P6.9; the older version then restores the backup. The backup is in a version-independent format (an older app can't open a newer database), stays on the phone, holds login cookies so it is deleted after the restore, and only versions that have the restore can be downgraded to | M | P6.9 | Going back one release keeps tabs, pins, settings and logins, and the app still shows in the car |
 | 🚧 X.11 | Optional driving lock, off by default (ADR-7 changed): *Lock while driving* in the phone settings covers the car screen with the design's *Driving lock* screen (sleeping capybara, "Driving" chip, "Eyes on the road."; no read-aloud player before X.5) while the car moves. Speed from the car (`CAR_SPEED`), the phone's GPS as fallback; locks at 10 km/h, lifts after standing still for a time the user sets with a slider (10 s – 2 min, 15 s by default); the GPS speed is filtered against parked-GPS wander. Sound keeps playing unless *Pause sound while locked* is on. Phone shows the speed source. Debug: `--ef speed` | M | P7 | In the MG4 the lock starts when driving off, stays at a red light and lifts 15 s after parking |
+| ✅ X.12 | Phone photos and videos (§8.7): *Photos button in the car* on the phone's Settings page (off by default, asks for the photos and videos permission) adds a Photos button to Home in the car. It opens a grid of the phone's photos and videos (Android's media library, newest first) and shows a photo or plays a video full screen, with previous / next, ±10 s and pause; the driving lock's *Pause sound* pauses it too. A page's upload button (`<input type=file>`) opens the same grid in the car as its picker, limited to what the page accepts; one file, no camera | M | P5 | On the DHU: the button opens the grid, a video plays, a page's upload button receives the chosen photo, and cancelling leaves the button working |
 
 ## Later (not planned)
 

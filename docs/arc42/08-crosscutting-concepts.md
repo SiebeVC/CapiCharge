@@ -175,6 +175,11 @@ Two input paths, one broker (`TextInputBroker`):
 - Nothing is sent anywhere except the websites visited, the GitHub update check and the weekly filter-list download
   from easylist.to (no data about the user or the pages goes with it).
 - Ads and trackers are blocked by default (§8.8).
+- The phone's photos and videos (X.12) are read through Android's media library (`media.PhoneMediaLibrary`), only
+  after the user allows it on the phone, and never changed. A page gets a file only when the user picks one in the
+  car's picker after the page's upload button asked (`WebChromeClient.onShowFileChooser`); the page sees just that
+  file. The picker offers only the kinds the page's `accept` list names, and always answers the page (`null` on
+  cancel), or its upload button stops working.
 
 ## 8.8 Ad and Tracker Blocking
 

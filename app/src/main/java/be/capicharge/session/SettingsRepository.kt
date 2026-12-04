@@ -42,6 +42,13 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         dataStore.edit { it[UNLOCK_AFTER] = seconds.coerceIn(UNLOCK_AFTER_RANGE) }
     }
 
+    /** Home's Photos button in the car (X.12): the phone's photos and videos. Off by default. */
+    val phoneMedia: Flow<Boolean> = dataStore.data.map { it[PHONE_MEDIA] ?: false }
+
+    suspend fun setPhoneMedia(on: Boolean) {
+        dataStore.edit { it[PHONE_MEDIA] = on }
+    }
+
     suspend fun setDrivingLock(on: Boolean) {
         dataStore.edit { it[DRIVING_LOCK] = on }
     }
@@ -86,6 +93,7 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         private val DRIVING_LOCK = booleanPreferencesKey("driving_lock")
         private val PAUSE_WHEN_LOCKED = booleanPreferencesKey("pause_when_locked")
         private val UNLOCK_AFTER = intPreferencesKey("unlock_after_s")
+        private val PHONE_MEDIA = booleanPreferencesKey("phone_media_button")
 
         const val UNLOCK_AFTER_DEFAULT = 15
         val UNLOCK_AFTER_RANGE = 10..120

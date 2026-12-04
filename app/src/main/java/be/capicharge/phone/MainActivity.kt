@@ -43,6 +43,8 @@ import be.capicharge.R
 import be.capicharge.adblock.Domains
 import be.capicharge.appGraph
 import be.capicharge.browser.Urls
+import be.capicharge.media.MEDIA_PERMISSIONS
+import be.capicharge.media.hasMediaAccess
 import be.capicharge.session.PinnedSite
 import be.capicharge.session.SettingsRepository
 import be.capicharge.update.UpdateState
@@ -82,6 +84,11 @@ class MainActivity : ComponentActivity() {
                 var speedAllowed by remember { mutableStateOf(hasSpeedPermissions()) }
                 val askSpeed = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
                     speedAllowed = hasSpeedPermissions()
+                }
+                val phoneMedia by graph.settings.phoneMedia.collectAsState(initial = false)
+                var mediaAllowed by remember { mutableStateOf(hasMediaAccess(this)) }
+                val askMedia = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+                    mediaAllowed = hasMediaAccess(this)
                 }
                 // The site open in the car, for "Allow ads on …" (X.2).
                 val carSite = graph.tabs.active?.takeIf { !it.showingHome }?.url?.let(Domains::siteOfUrl)
@@ -138,6 +145,14 @@ class MainActivity : ComponentActivity() {
                             onPauseChange = { on -> scope.launch { graph.settings.setPauseWhenLocked(on) } },
                             onUnlockAfterChange = { seconds -> scope.launch { graph.settings.setUnlockAfterSeconds(seconds) } },
                             onAllowLocation = { askSpeed.launch(SPEED_PERMISSIONS) },
+                        )
+                        PhoneMediaSection(
+                            phoneMedia, mediaAllowed,
+                            onChange = { on ->
+                                scope.launch { graph.settings.setPhoneMedia(on) }
+                                if (on && !mediaAllowed) askMedia.launch(MEDIA_PERMISSIONS)
+                            },
+                            onAllow = { askMedia.launch(MEDIA_PERMISSIONS) },
                         )
                         BrowsingDataSection(onClear = {
                             graph.scope.launch { graph.tabs.clearBrowsingData(applicationContext) }

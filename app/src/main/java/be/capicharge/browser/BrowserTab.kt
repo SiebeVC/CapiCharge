@@ -16,6 +16,9 @@ import android.webkit.CookieManager
 import android.webkit.PermissionRequest
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebChromeClient
+import be.capicharge.media.kindsFor
+import android.webkit.ValueCallback
+import android.net.Uri
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -113,6 +116,9 @@ class BrowserTab(
 
     /** The page closed its own window (`window.close()`), e.g. a sign-in popup that finished. */
     var onCloseWindow: () -> Unit = {}
+
+    /** A file input on the page wants a photo or video (X.12): false when nobody can show the picker. */
+    var onPickFile: (FilePick) -> Boolean = { false }
 
     /** Told about focused and tapped text fields on the page. */
     var fieldListener: FieldListener? = null
@@ -541,6 +547,24 @@ class BrowserTab(
         override fun onHideCustomView() {
             fullscreenCallback = null
             fullscreenView = null
+        }
+
+        /**
+         * An upload button (`<input type=file>`, X.12): the car's own picker of the phone's photos
+         * and videos, since Android's file picker would open on the phone. One file, even for
+         * `multiple`; the camera (`capture`) isn't offered.
+         */
+        override fun onShowFileChooser(
+            view: WebView,
+            callback: ValueCallback<Array<Uri>>,
+            params: FileChooserParams,
+        ): Boolean {
+            val site = view.url?.let { Uri.parse(it).host }?.removePrefix("www.")
+            val request = FilePick(kindsFor(params.acceptTypes.orEmpty().toList()), site) { uri ->
+                callback.onReceiveValue(uri?.let { arrayOf(it) })
+            }
+            if (!onPickFile(request)) request.finish(null)
+            return true
         }
 
         override fun onReceivedTitle(view: WebView, title: String?) {

@@ -36,6 +36,7 @@ class BrowserSession : Session() {
         val host = BrowserHost(carContext, graph.tabs, graph.shortcuts.pins)
         graph.carInput = host::onInput
         watchDriving(host)
+        lifecycleScope.launch { graph.settings.phoneMedia.collect { on -> host.mediaButton = on } }
         return BrowserScreen(carContext, host).also { screen = it }
     }
 
@@ -57,7 +58,10 @@ class BrowserSession : Session() {
                 .collect { (locked, pause, seconds) ->
                     val wasLocked = host.drivingLocked
                     host.setDrivingLock(locked, soundPlays = !pause, unlockAfterSeconds = seconds)
-                    if (locked && !wasLocked && pause) host.tabs.pauseMedia()
+                    if (locked && !wasLocked && pause) {
+                        host.tabs.pauseMedia()
+                        host.media.pause()
+                    }
                 }
         }
         lifecycle.addObserver(object : DefaultLifecycleObserver {

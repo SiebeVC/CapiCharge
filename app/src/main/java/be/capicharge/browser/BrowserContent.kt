@@ -31,6 +31,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import android.view.ViewGroup
+import be.capicharge.media.PhoneMediaLibrary
 import be.capicharge.session.PinnedSite
 import be.capicharge.session.Sites
 import be.capicharge.ui.theme.Capi
@@ -57,6 +58,9 @@ fun BrowserContent(
     drivingLocked: Boolean = false,
     lockSoundPlays: Boolean = true,
     lockUnlockAfterSeconds: Int = 15,
+    media: PhoneMediaState = PhoneMediaState(),
+    library: PhoneMediaLibrary? = null,
+    mediaButton: Boolean = false,
 ) {
     val c = Capi.colors
     val pinList by pins.collectAsState(initial = emptyList())
@@ -67,7 +71,9 @@ fun BrowserContent(
         val layout = CarLayout.choose(constraints.maxHeight, carDensity.density, covered = coveredLeftPx > 0 || coveredRightPx > 0)
         // Only the Compose UI is scaled; pages keep the car's density.
         CompositionLocalProvider(LocalDensity provides Density(layout.density, carDensity.fontScale)) {
-            Screens(tabs, pinList, actions, overviewScroll, layout.dimens)
+            Screens(tabs, pinList, actions, overviewScroll, layout.dimens, media.takeIf { mediaButton })
+            // The phone's photos and videos (X.12), over the page whose upload button asked too.
+            if (media.isOpen && library != null) Cover { PhoneMediaScreen(media, library, layout.dimens) }
             // Over everything, full-screen video included (X.11).
             if (drivingLocked) Cover { DrivingLockScreen(layout.dimens, lockSoundPlays, lockUnlockAfterSeconds) }
         }
@@ -81,6 +87,7 @@ private fun Screens(
     actions: BrowserActions,
     overviewScroll: ScrollState,
     d: CarDimens,
+    mediaButton: PhoneMediaState?,
 ) {
     Box(Modifier.fillMaxSize()) {
         // Saved tabs are still loading (a few ms after app start).
@@ -90,7 +97,10 @@ private fun Screens(
         val pinned = pinList.any { Sites.samePage(it.url, tab.url) }
         BrowsingScreen(tabs, tab, pinned, actions, d)
         if (tab.showingHome) {
-            Cover { HomeScreen(pinList, actions, d, tabCount = tabs.tabs.size, onShowTabs = tabs::showOverview) }
+            Cover { HomeScreen(
+                    pinList, actions, d, tabCount = tabs.tabs.size, onShowTabs = tabs::showOverview,
+                    onShowMedia = mediaButton?.let { it::openWatch },
+                ) }
         }
         if (tabs.showingOverview) {
             Cover { TabOverview(tabs, pinList, d, overviewScroll) }

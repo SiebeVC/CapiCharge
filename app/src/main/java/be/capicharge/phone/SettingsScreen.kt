@@ -205,6 +205,30 @@ fun DrivingLockSection(
     }
 }
 
+/**
+ * The phone's photos and videos in the car (X.12): Home's Photos button, off by default. Pages'
+ * upload buttons use the same picker in the car whether the button is on or not; both need
+ * [allowed].
+ */
+@Composable
+fun PhoneMediaSection(on: Boolean, allowed: Boolean, onChange: (Boolean) -> Unit, onAllow: () -> Unit) {
+    SettingsCard("PHOTOS AND VIDEOS") {
+        SwitchRow(
+            "Photos button in the car",
+            "Adds a Photos button to Home in the car, to look at this phone's photos and play its videos on the car screen.",
+            on,
+            onChange,
+        )
+        Body(
+            "When a website asks for a file (an upload button), the car shows the same photos and videos to choose from.",
+        )
+        if (!allowed) {
+            Body("CapiCharge needs access to your photos and videos for both. It only reads them.")
+            PhoneButton("Allow photos and videos", filled = true, onClick = onAllow)
+        }
+    }
+}
+
 /** How long the car stands still before the lock lifts: 10 s to 2 min in 5 s steps; saved when the finger lets go. */
 @Composable
 private fun UnlockAfterSlider(seconds: Int, onChange: (Int) -> Unit) {
@@ -299,6 +323,7 @@ private fun SettingsPreview() = CapiTheme(dark = true) {
         DesktopSiteSection(on = true, onChange = {})
         AdBlockSection(true, 1796297460000L, "nieuwsblad.be", setOf("vtmgo.be"), {}, {}, {})
         DrivingLockSection(true, false, 15, false, SpeedSource.CAR, {}, {}, {}, {})
+        PhoneMediaSection(on = true, allowed = false, onChange = {}, onAllow = {})
         BrowsingDataSection(onClear = {})
     }
 }

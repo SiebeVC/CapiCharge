@@ -50,6 +50,9 @@ class TabController(private val repository: TabRepository, private val scope: Co
             active?.fieldListener = value
         }
 
+    /** A page's upload button wants a photo or video (X.12); the car screen shows its picker. */
+    var onPickFile: (FilePick) -> Boolean = { false }
+
     /** Icons of every tab's pages, to store favicons of pinned sites. */
     var onIcon: (pageUrl: String, icon: Bitmap) -> Unit = { _, _ -> }
 
@@ -113,6 +116,7 @@ class TabController(private val repository: TabRepository, private val scope: Co
         }
         onNewWindow = { openWindow(opener = this) }
         onCloseWindow = { close(this) }
+        onPickFile = { this@TabController.onPickFile(it) }
     }
 
     // --- Surface ---

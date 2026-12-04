@@ -64,7 +64,14 @@ private val NARROW_WIDTH = 640.dp
  * built here.
  */
 @Composable
-fun HomeScreen(pins: List<PinnedSite>, actions: BrowserActions, d: CarDimens, tabCount: Int, onShowTabs: () -> Unit) {
+fun HomeScreen(
+    pins: List<PinnedSite>,
+    actions: BrowserActions,
+    d: CarDimens,
+    tabCount: Int,
+    onShowTabs: () -> Unit,
+    onShowMedia: (() -> Unit)? = null,
+) {
     val c = Capi.colors
     var editing by remember { mutableStateOf(false) }
 
@@ -88,6 +95,11 @@ fun HomeScreen(pins: List<PinnedSite>, actions: BrowserActions, d: CarDimens, ta
                 Spacer(Modifier.size(20.dp))
             } else {
                 Spacer(Modifier.weight(1f))
+            }
+            // The phone's photos and videos (X.12), when switched on in the phone's settings.
+            if (onShowMedia != null) {
+                PhotosButton(onShowMedia)
+                Spacer(Modifier.size(12.dp))
             }
             // The design's tab counter; on compact screens it stays clear of Android Auto's button.
             TabCounterButton(tabCount, d, onClick = onShowTabs)
@@ -118,6 +130,24 @@ fun HomeScreen(pins: List<PinnedSite>, actions: BrowserActions, d: CarDimens, ta
             }
         }
     }
+    }
+}
+
+/** Opens the phone's photos and videos (X.12); styled like the tab counter next to it. */
+@Composable
+private fun PhotosButton(onClick: () -> Unit) {
+    val c = Capi.colors
+    val shape = RoundedCornerShape(20.dp)
+    Box(
+        modifier = Modifier
+            .size(CapiSize.minTouch)
+            .clip(shape)
+            .background(c.surface)
+            .border(1.dp, c.borderStrong, shape)
+            .clickable(onClickLabel = "Photos and videos", onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(painterResource(R.drawable.ic_photos), contentDescription = "Photos and videos", tint = c.text, modifier = Modifier.size(30.dp))
     }
 }
 
@@ -290,7 +320,7 @@ private object NoActions : BrowserActions {
 
 @Preview(name = "Home · regular", widthDp = 1920, heightDp = 720)
 @Composable
-private fun HomeRegularPreview() = CapiTheme(dark = true) { HomeScreen(previewPins, NoActions, CarDimens.Regular, tabCount = 3, onShowTabs = {}) }
+private fun HomeRegularPreview() = CapiTheme(dark = true) { HomeScreen(previewPins, NoActions, CarDimens.Regular, tabCount = 3, onShowTabs = {}, onShowMedia = {}) }
 
 @Preview(name = "Home · compact", widthDp = 800, heightDp = 400)
 @Composable

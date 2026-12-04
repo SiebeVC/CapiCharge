@@ -21,6 +21,7 @@ import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import be.capicharge.media.PhoneMediaLibrary
 import be.capicharge.session.PinnedSite
 import be.capicharge.ui.theme.CapiTheme
 import kotlinx.coroutines.flow.Flow
@@ -50,6 +51,18 @@ class BrowserHost(
         private set
     private var lockSoundPlays by mutableStateOf(true)
     private var lockUnlockAfter by mutableStateOf(15)
+
+    /** The phone's photos and videos (X.12): the grid and viewer, and Home's Photos button (a setting). */
+    val media = PhoneMediaState()
+    private val library = PhoneMediaLibrary(context)
+    var mediaButton by mutableStateOf(false)
+
+    init {
+        tabs.onPickFile = { request ->
+            // Without a car screen nobody can choose.
+            if (presentation == null) false else true.also { media.openPick(request) }
+        }
+    }
 
     /**
      * Pixels at the right of the surface that Android Auto covers with its own cards (split
@@ -109,7 +122,7 @@ class BrowserHost(
                 CapiTheme(dark = dark) {
                     BrowserContent(
                         tabs, pins, actions ?: error("actions not set"), overviewScroll, coveredLeft, coveredRight,
-                        drivingLocked, lockSoundPlays, lockUnlockAfter,
+                        drivingLocked, lockSoundPlays, lockUnlockAfter, media, library, mediaButton,
                     )
                 }
             }
@@ -126,6 +139,7 @@ class BrowserHost(
 
     fun detach() {
         if (presentation == null && virtualDisplay == null) return
+        media.close()
         presentation?.dismiss()
         composeView?.disposeComposition()
         tabs.detach()
@@ -173,6 +187,10 @@ class BrowserHost(
         if (input is BrowserInput.Tap) {
             wheel.stopFling()
             return tap(input.x, input.y)
+        }
+        if (media.isOpen) {
+            if (input is BrowserInput.Scroll && media.viewing == null) media.grid.dispatchRawDelta(input.distanceY)
+            return
         }
         if (tabs.showingOverview) {
             if (input is BrowserInput.Scroll) overviewScroll.dispatchRawDelta(input.distanceY)
