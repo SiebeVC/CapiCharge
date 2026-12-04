@@ -1,75 +1,68 @@
 # CapiCharge
 
 A web browser for the car screen through Android Auto, built on the
-[Android for Cars App Library](https://developer.android.com/training/cars/apps). It's installed with adb
-(no Play Store, no root). Website: **[siebevc.github.io/CapiCharge](https://siebevc.github.io/CapiCharge/)**. Architecture: [`docs/arc42/`](docs/arc42/), planning:
+[Android for Cars App Library](https://developer.android.com/training/cars/apps). It's installed with its own
+installer app, CapiCharge Installer (no Play Store, no root, no PC). Website: **[siebevc.github.io/CapiCharge](https://siebevc.github.io/CapiCharge/)**. Architecture: [`docs/arc42/`](docs/arc42/), planning:
 [`docs/planning.md`](docs/planning.md), design: [`docs/design/design/`](docs/design/design/README.md).
 
 ## Install on your phone
 
-CapiCharge isn't in the Play Store. You install it once from a PC with **adb** (Android's command-line tool); no root
-needed. It takes about 10 minutes. You need an Android phone with Android Auto, a USB cable and a Windows, macOS or
-Linux PC.
+CapiCharge isn't in the Play Store, and Android Auto only shows apps that came from there. **CapiCharge Installer**
+solves that: it installs CapiCharge through Android's own installer with the Play Store recorded as installer, the way
+KingInstaller does. You only need the phone; no root, no PC. It takes about 5 minutes.
 
-### 1. Get adb on the PC
+### 1. Install CapiCharge Installer
 
-Download the [SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools) for your PC and unzip
-them, e.g. to `C:\platform-tools`. Open a terminal **in that folder** (on Windows: open the folder in Explorer, type
-`cmd` in the address bar and press Enter). On macOS and Linux, type `./adb` instead of `adb` in the commands below.
+1. On the phone, open the [latest release](https://github.com/SiebeVC/CapiCharge/releases/latest) and download
+   `capicharge-installer-<version>.apk`.
+2. Open the downloaded file. Android asks whether your browser (or Files app) may install apps: allow it, go back and
+   tap **Install**. If Play Protect warns about an unknown app, choose *More details → Install anyway*.
 
-### 2. Turn on USB debugging on the phone
+### 2. Install CapiCharge with it
 
-1. Open *Settings → About phone → Software information* and tap *Build number* 7 times, until it says you're a
-   developer. (On phones other than Samsung, *Build number* is directly under *About phone*.)
-2. Open *Settings → Developer options* and turn on **USB debugging**.
-3. Connect the phone to the PC with the USB cable. Tap **Allow** on the phone's "Allow USB debugging?" question
-   (tick *Always allow from this computer*).
-4. Check on the PC:
-   ```
-   adb devices
-   ```
-   The phone should be listed as `device`. If it says `unauthorized`, look for the question on the phone again.
+1. Open **CapiCharge Installer**. The first time, Android asks whether it may install apps: turn on *Allow from this
+   source* and go back.
+2. Tap **Install** at the latest version and confirm Android's question. CapiCharge Installer downloads the APK from
+   GitHub, checks it's signed with CapiCharge's key and installs it.
+3. Under *On this phone* it should now say **Shows in Android Auto**.
 
-### 3. Install CapiCharge
-
-1. Download `capicharge-<version>.apk` from the [latest release](https://github.com/SiebeVC/CapiCharge/releases/latest)
-   into the platform-tools folder.
-2. Install it as if it came from the Play Store (replace `<version>`, e.g. `1.1.0`):
-   ```
-   adb install -r -i com.android.vending capicharge-<version>.apk
-   ```
-   It should end with `Success`.
-
-Why not just open the APK on the phone? Android Auto only shows apps that came from the Play Store; `-i
-com.android.vending` records the Play Store as the installer.
-
-### 4. Allow CapiCharge in Android Auto
+### 3. Allow CapiCharge in Android Auto
 
 1. On the phone, open the Android Auto settings (*Settings → Connected devices → Android Auto*, or search for
    "Android Auto" in Settings).
 2. Scroll down and tap **Version** 10 times, then confirm to turn on developer mode.
 3. Tap **⋮** (top right) → **Developer settings** and check **Unknown sources**.
 
-### 5. Connect to the car
+### 4. Connect to the car
 
-Plug the phone into the car (or connect wirelessly). The setting applies from this connection on: CapiCharge appears in
-the Android Auto app launcher. If it doesn't, add it in the launcher's *Customize launcher* (on the phone: Android Auto
-settings → *Customize launcher*).
+Plug the phone into the car (or connect wirelessly). From this connection on, CapiCharge appears in the Android Auto app
+launcher. If it doesn't, add it in the launcher's *Customize launcher* (on the phone: Android Auto settings →
+*Customize launcher*).
 
 On the phone, open **CapiCharge** to pin sites, send addresses to the car and change settings (search engine, desktop
 site, ad blocking). The phone screen also shows these steps under *Settings → Setup*.
 
 ### Updates
 
-CapiCharge's phone screen tells you when a new release is out (it checks once a day). Download the new APK and run the
-same `adb install -r -i com.android.vending …` command: it installs over the old version, so your tabs, pinned sites
-and logins stay. Don't uninstall first; that deletes them.
+CapiCharge's phone screen tells you when a new release is out (it checks once a day). Tap **Open CapiCharge Installer**
+and then **Update to …**: it installs over the old version, so your tabs, pinned sites and logins stay. Don't uninstall
+first; that deletes them.
+
+If CapiCharge is installed but hidden in the car (for example because it was installed with adb), CapiCharge Installer
+shows **Make visible in Android Auto**: that reinstalls the same version the right way, keeping your data.
+
+### With a PC instead
+
+You can also install CapiCharge Installer from a PC with [adb](https://developer.android.com/tools/releases/platform-tools)
+and USB debugging on: `adb install capicharge-installer-<version>.apk`. Don't install CapiCharge itself with adb: even
+with `-i com.android.vending`, Android records that adb started the install and Android Auto hides the app.
 
 ### Your own build
 
 Developers can build and install the debug version, **CapiCharge Dev** (`be.capicharge.debug`), next to a release with
-`scripts/install-as-play.sh app` (see *Build* below). It's signed with a different key, so it can't update a release
-install.
+`scripts/install-as-play.sh app` (see *Build* below). The script pushes the APK to CapiCharge Installer (installing a
+Dev build of the installer first if needed) and has it do the install. It's signed with a different key, so it can't
+update a release install.
 
 ## Structure
 
@@ -82,9 +75,11 @@ app/src/main/java/be/capicharge/
 ├── phone/                          Phone companion screen (Compose)
 ├── update/                         Daily check for a newer GitHub release
 ├── adblock/                        Ad and tracker blocking with EasyList / EasyPrivacy (lists in assets/adblock/)
-└── ui/                             Site icons, wordmark; theme/: design tokens, fonts and CapiTheme
+└── ui/                             Site icons
+ui/                                 Shared library: theme (tokens, fonts, CapiTheme), wordmark, phone building blocks
+installer/                          CapiCharge Installer: installs CapiCharge so Android Auto shows it (P6.9)
 spike/                              Throw-away P0 spike, removed after P0.4
-scripts/install-as-play.sh          Build and install a module on the phone with adb
+scripts/install-as-play.sh          Build a module and install it on the phone (the app through CapiCharge Installer)
 scripts/create-release-keystore.sh  Create the release signing key (once)
 ```
 
@@ -98,7 +93,8 @@ Needs JDK 17 or newer (the JDK that ships with Android Studio works) and SDK pla
 
 ## Test on the Desktop Head Unit (DHU)
 
-1. Install on a phone as a Play Store app: `scripts/install-as-play.sh app` (needs USB debugging). Own builds are
+1. Install on a phone: `scripts/install-as-play.sh app` (needs USB debugging; `--adb` skips the installer, which is
+   fine for the DHU because it doesn't check the installer). Own builds are
    **CapiCharge Dev** (`be.capicharge.debug`, with the DEV icon), so they sit next to a release build.
 2. On the phone, open Android Auto settings, tap the version number 10 times to
    turn on developer mode. In **⋮ → Developer settings**, check **Unknown sources**
@@ -133,5 +129,6 @@ only be installed by uninstalling first, which deletes the user's tabs and login
   ```
   git tag v0.2.0 && git push origin v0.2.0
   ```
-  The `Release` workflow tests, builds and signs the app and publishes `capicharge-0.2.0.apk` with its SHA-256.
+  The `Release` workflow tests, builds and signs the app and CapiCharge Installer and publishes `capicharge-0.2.0.apk`
+  and `capicharge-installer-0.2.0.apk`, each with its SHA-256.
   The tag must match `capicharge.versionName`.

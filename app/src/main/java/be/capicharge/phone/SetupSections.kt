@@ -13,15 +13,11 @@ import androidx.compose.ui.unit.dp
 import be.capicharge.ui.PhoneCard
 import be.capicharge.ui.Body
 import be.capicharge.ui.PhoneButton
-import be.capicharge.ui.Command
 import be.capicharge.update.Release
 import be.capicharge.update.UpdateState
 import be.capicharge.ui.theme.Capi
 import be.capicharge.ui.theme.CapiTheme
 import be.capicharge.ui.theme.CapiType
-
-/** The adb command that installs a release over the current app, keeping its data (§7.3). */
-fun installCommand(version: String) = "adb install -r -i com.android.vending capicharge-$version.apk"
 
 /**
  * Updates (P6.5, P6.9): the result of the daily GitHub check. CapiCharge installs nothing itself:
@@ -60,15 +56,14 @@ fun UpdateSection(
     }
 }
 
-/** Setup guide (P6.6, §7.2): what a fresh phone needs, also for installing updates later. */
+/** Setup guide (P6.6, §7.2): what a fresh phone needs. CapiCharge Installer does installs and updates (P6.9). */
 @Composable
 fun SetupSection() {
     PhoneCard("SETUP") {
-        Step(1, "Turn on USB debugging: Settings → About phone → Software information, tap Build number 7 times, then Developer options → USB debugging.")
-        Step(2, "Connect the phone to a PC with adb and install CapiCharge as a Play Store app:")
-        Command(installCommand("<version>"))
-        Step(3, "In Android Auto settings, tap Version 10 times, then ⋮ → Developer settings → check Unknown sources.")
-        Step(4, "Connect to the car again: CapiCharge appears in the app launcher (or add it in Customize launcher).")
+        Step(1, "Install CapiCharge with CapiCharge Installer (capicharge-installer-<version>.apk from the GitHub release). It records the Play Store as installer, so Android Auto shows CapiCharge. Updates go through it too.")
+        Step(2, "In Android Auto settings, tap Version 10 times, then ⋮ → Developer settings → check Unknown sources.")
+        Step(3, "Connect to the car again: CapiCharge appears in the app launcher (or add it in Customize launcher).")
+        Step(4, "Is CapiCharge missing in the car? Open CapiCharge Installer: if it says \"Hidden in Android Auto\", tap Make visible.")
     }
 }
 

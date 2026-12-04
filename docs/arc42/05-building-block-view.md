@@ -28,9 +28,10 @@ flowchart TB
 | `car` | `CarAppService`, `Session`, the template screens (`NavigationTemplate`, `SearchTemplate`, `ListTemplate`), surface lifecycle, input translation | `browser`, `session`, Car App Library |
 | `browser` | Owns the `VirtualDisplay` + `Presentation`, the `WebView`s (one per tab), the Compose screens (Home, Browsing, Tab overview), navigation commands (load, back, forward, reload) and the `TextInputBroker` | `session`, Android WebView |
 | `session` | Repositories for tabs and shortcuts (Room) and settings (DataStore). Exposes `Flow`s | Room, DataStore |
-| `phone` | Launcher activity: manage shortcuts, "Send to car" for URLs and text, settings, setup guide (USB debugging, adb install) | `session`, `browser` (`TextInputBroker`), `update` |
-| `update` | Compares the installed version with the latest GitHub Release and tells the user to reinstall with adb | HTTPS |
-| `ui` (module) | The design's theme: `CapiTheme`, colours, fonts and sizes from `tokens.json`. A library module, so CapiCharge Installer looks the same | Compose |
+| `phone` | Launcher activity: manage shortcuts, "Send to car" for URLs and text, settings, setup guide (CapiCharge Installer) | `session`, `browser` (`TextInputBroker`), `update` |
+| `update` | Compares the installed version with the latest GitHub Release and sends the user to CapiCharge Installer | HTTPS |
+| `ui` (module) | The design's theme: `CapiTheme`, colours, fonts and sizes from `tokens.json`, the wordmark and the phone building blocks. A library module, so CapiCharge Installer looks the same | Compose |
+| `installer` (app module) | CapiCharge Installer (P6.9, ADR-4): lists the GitHub releases, downloads and checks an APK and hands it to Android's package installer with the Play Store as installer; shows whether CapiCharge is visible in Android Auto | `ui`, HTTPS |
 | `adblock` | Ad and tracker blocking (X.2, §8.8): parses EasyList and EasyPrivacy (`FilterSet`), answers "block this request?" and "which CSS hides ad boxes here?" (`AdBlocker`), and keeps the lists up to date (`FilterLists`). Plain Kotlin apart from `FilterLists`, so the JVM tests cover it | HTTPS |
 
 Rule: **only `car` imports `androidx.car.app`**. `browser` receives a plain `Surface` plus size and density, and input as

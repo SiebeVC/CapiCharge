@@ -48,7 +48,7 @@ copy cookies.
 **Consequences.** Schema migrations are needed with each schema change. Room schemas are exported and committed.
 `browser.db` version 2 dropped its unused `tabs` table when the tabs moved to `tabs.db` (P5).
 
-## ADR-4: Install with adb as if from the Play Store
+## ADR-4: Install through Android's installer as if from the Play Store
 
 **Context.** No Play Store listing (F5). Android Auto only shows apps installed by the Play Store, unless the user turns
 on *Unknown sources* in Android Auto's developer settings. Updates must install over the existing app without losing
@@ -67,8 +67,20 @@ Release. The app checks the Releases API and tells the user when a newer version
 logs `Package DENIED; failed all other checks`. With *Unknown sources* on, the app is accepted. The setting is applied
 on the next connection to a head unit, not immediately.
 
-**Consequences.** *Unknown sources* must be turned on once per phone, in addition to the adb install. Every install and
-update needs a PC with adb and USB debugging on. The signing key must be kept safe and never change. Losing it means
+**Finding (MG4, 2026-12-04).** The MG4 hid CapiCharge even with *Unknown sources* on, until it was reinstalled with
+KingInstaller. That gives the record `initiatingPackageName=com.google.android.packageinstaller`,
+`installerPackageName=com.android.vending`: KingInstaller hands the APK to Android's own package installer
+(`ACTION_INSTALL_PACKAGE`) and names the Play Store with `EXTRA_INSTALLER_PACKAGE_NAME`.
+
+**Decision (updated, P6.9).** Install and update through **CapiCharge Installer** (module `installer`), which does the
+same: it downloads a release from GitHub (or takes an APK file, or one that `scripts/install-as-play.sh` pushes), checks
+it and hands it to the system package installer with the Play Store named as installer. It shows whether each installed
+CapiCharge is visible in Android Auto and can reinstall it ("Make visible"). The installer itself is an ordinary
+sideloaded app, published as `capicharge-installer-<version>.apk` in every release, so no PC is needed.
+
+**Consequences.** *Unknown sources* stays on once per phone. CapiCharge Installer needs the user's one-time
+"Install unknown apps" permission, and each install is confirmed in Android's dialog. Plain adb installs remain for the
+DHU only (`install-as-play.sh --adb`). The signing key must be kept safe and never change. Losing it means
 uninstalling (losing tabs and logins) to update. Back up the keystore outside GitHub.
 
 ## ADR-5: Use Android System WebView
