@@ -5,6 +5,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import be.capicharge.adblock.AdBlocker
 import be.capicharge.adblock.FilterLists
 import be.capicharge.browser.BrowserInput
+import be.capicharge.browser.DrivingState
 import be.capicharge.browser.TabController
 import be.capicharge.browser.TextInputBroker
 import be.capicharge.phone.PhoneKeyboardNotifier
@@ -52,6 +53,9 @@ class AppGraph(context: Context) {
 
     /** Text from the car keyboard and the phone (P4.1). */
     val textInput = TextInputBroker()
+
+    /** The optional driving lock's live state (X.11). */
+    val driving = DrivingState()
 
     init {
         scope.launch { settings.searchEngine.collect { textInput.searchTemplate = it } }

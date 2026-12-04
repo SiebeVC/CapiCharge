@@ -28,6 +28,20 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
     /** Sites where ads are allowed because blocking broke them (X.2), e.g. `nieuwsblad.be`. */
     val adsAllowedOn: Flow<Set<String>> = dataStore.data.map { it[ADS_ALLOWED_ON].orEmpty() }
 
+    /** Optional driving lock (X.11, ADR-7): cover the car screen while the car moves. Off unless turned on. */
+    val drivingLock: Flow<Boolean> = dataStore.data.map { it[DRIVING_LOCK] ?: false }
+
+    /** Pause the pages' audio and video when the driving lock starts (X.11); otherwise sound keeps playing. */
+    val pauseWhenLocked: Flow<Boolean> = dataStore.data.map { it[PAUSE_WHEN_LOCKED] ?: false }
+
+    suspend fun setDrivingLock(on: Boolean) {
+        dataStore.edit { it[DRIVING_LOCK] = on }
+    }
+
+    suspend fun setPauseWhenLocked(on: Boolean) {
+        dataStore.edit { it[PAUSE_WHEN_LOCKED] = on }
+    }
+
     suspend fun setSearchEngine(template: String) {
         require("%s" in template) { "Search engine template must contain %s" }
         dataStore.edit { it[SEARCH_ENGINE] = template }
@@ -61,6 +75,8 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         private val DESKTOP_SITE = booleanPreferencesKey("desktop_site")
         private val AD_BLOCKING = booleanPreferencesKey("ad_blocking")
         private val ADS_ALLOWED_ON = stringSetPreferencesKey("ads_allowed_on")
+        private val DRIVING_LOCK = booleanPreferencesKey("driving_lock")
+        private val PAUSE_WHEN_LOCKED = booleanPreferencesKey("pause_when_locked")
 
         /** Fills a search engine template with an URL-encoded query. */
         fun searchUrl(template: String, query: String): String =

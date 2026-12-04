@@ -5,6 +5,10 @@
     <!-- Navigation apps get a drawable surface on the car screen (ADR-1). -->
     <uses-permission android:name="androidx.car.app.NAVIGATION_TEMPLATES" />
     <uses-permission android:name="androidx.car.app.ACCESS_SURFACE" />
+    <!-- Optional driving lock (X.11, ADR-7): the car's speed, and the phone's GPS when the car doesn't send it. -->
+    <uses-permission android:name="com.google.android.gms.permission.CAR_SPEED" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <!-- "Type for the car" notification with an inline reply field (P4.7). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
